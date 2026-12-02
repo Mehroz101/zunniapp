@@ -149,7 +149,7 @@ export default async function AIToolsArchivePage() {
                 Get Updates When New Tools Launch
               </h2>
               <p className="mt-2 mb-6 text-sm text-slate-600 dark:text-slate-400">
-                Receive occasional email updates when we add new utilities and guides.
+                Receive occasional email updates when we add new tools and articles.
               </p>
               <NewsletterForm />
             </div>

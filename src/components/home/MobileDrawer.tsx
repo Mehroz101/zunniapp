@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { X, ChevronDown } from 'lucide-react';
 import { MEGA_MENUS } from './navData';
@@ -83,7 +83,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
                       type="button"
                       onClick={() => setExpandedSection(isExpanded ? null : menu.key)}
                       className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                      aria-label={`Toggle ${menu.label} subcategories`}
+                      aria-label={`Toggle ${menu.label} links`}
                       aria-expanded={isExpanded}
                     >
                       <ChevronDown
@@ -93,25 +93,16 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-1 pl-2 space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800/50 animate-fadeIn">
-                      {menu.categories.map((category) => (
-                        <div key={category.title} className="space-y-1">
-                          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                            {category.title}
-                          </div>
-                          <div className="space-y-0.5">
-                            {category.items.map((item) => (
-                              <Link
-                                key={item.name}
-                                href={item.href}
-                                onClick={onClose}
-                                className="min-h-[38px] flex items-center px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-[#FF8A00] transition-colors"
-                              >
-                                <span className="truncate">{item.name}</span>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
+                    <div className="mt-1 pl-2 space-y-0.5 pt-2 border-t border-slate-100 dark:border-slate-800/50 animate-fadeIn">
+                      {menu.items.map((item) => (
+                        <Link
+                          key={item.name}
+                          href={item.href}
+                          onClick={onClose}
+                          className="min-h-[38px] flex items-center px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-[#FF8A00] transition-colors"
+                        >
+                          <span className="truncate">{item.name}</span>
+                        </Link>
                       ))}
                     </div>
                   )}

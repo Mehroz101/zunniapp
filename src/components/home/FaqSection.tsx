@@ -32,7 +32,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'Can I read practical tutorials and updates alongside the tools?',
     answer:
-      'Yes. Visit the Blog section in the top navigation for walkthroughs, comparisons, glossary definitions, and updates.',
+      'Yes. Visit the Blog section in the top navigation for articles, walkthroughs, and updates.',
   },
 ];
 

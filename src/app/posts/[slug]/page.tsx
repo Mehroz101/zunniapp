@@ -1,5 +1,4 @@
-import { permanentRedirect, notFound } from 'next/navigation';
-import { getArticlePublicPath, getCmsArticleBySlug } from '@/lib/cms';
+import { permanentRedirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,11 +8,5 @@ interface PageProps {
 
 export default async function GenericPostRedirectPage({ params }: PageProps) {
   const { slug } = await params;
-  const article = await getCmsArticleBySlug(slug);
-
-  if (!article) {
-    notFound();
-  }
-
-  permanentRedirect(getArticlePublicPath(article.slug, article.contentType));
+  permanentRedirect(`/blog/${slug}`);
 }

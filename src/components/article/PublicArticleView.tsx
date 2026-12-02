@@ -59,10 +59,10 @@ const FORMAT_META: Record<
   { path: string; shortLabel: string; sectionLabel: string }
 > = {
   blog: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
-  guide: { path: '/guides', shortLabel: 'Guides', sectionLabel: 'Guides' },
-  news: { path: '/news', shortLabel: 'News', sectionLabel: 'News' },
-  glossary: { path: '/glossary', shortLabel: 'Glossary', sectionLabel: 'Glossary' },
-  compare: { path: '/compare', shortLabel: 'Compare', sectionLabel: 'Comparisons' },
+  guide: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
+  news: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
+  glossary: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
+  compare: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
 };
 
 export function PublicArticleView({

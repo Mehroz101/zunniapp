@@ -1,18 +1,12 @@
-import type { Metadata } from 'next';
-import { buildArticlePageMetadata, UnifiedArticlePage } from '@/lib/article-page';
+import { permanentRedirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
-interface PageProps {
+export default async function CompareSingleRedirectPage({
+  params,
+}: {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+}) {
   const { slug } = await params;
-  return buildArticlePageMetadata(slug, 'compare');
-}
-
-export default async function CompareSinglePage({ params }: PageProps) {
-  const { slug } = await params;
-  return <UnifiedArticlePage slug={slug} format="compare" />;
+  permanentRedirect(`/blog/${slug}`);
 }

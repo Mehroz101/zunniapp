@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-  contentTypeToFormatKey,
   extractArticleHeadings,
-  formatKeyToContentType,
   getArticlePublicPath,
   getCmsArticleBySlug,
   getCmsArticles,
@@ -22,61 +20,17 @@ import {
   type RelatedArticleItem,
 } from '@/components/article/PublicArticleView';
 
-const FORMAT_DETAILS: Record<
-  CmsFormatKey,
-  {
-    viewType: ArticleFormatType;
-    sectionLabel: string;
-    titleSuffix: string;
-    fallbackDescription: string;
-    schemaType: 'TechArticle' | 'NewsArticle';
-  }
-> = {
-  blog: {
-    viewType: 'blog',
-    sectionLabel: 'Blog',
-    titleSuffix: 'Blog',
-    fallbackDescription: 'Read technical articles, AI analysis, and developer workflows on TOOLty.',
-    schemaType: 'TechArticle',
-  },
-  guides: {
-    viewType: 'guide',
-    sectionLabel: 'Guides',
-    titleSuffix: 'Technical Guides',
-    fallbackDescription: 'Comprehensive technical guides and engineering architectures on TOOLty.',
-    schemaType: 'TechArticle',
-  },
-  news: {
-    viewType: 'news',
-    sectionLabel: 'News',
-    titleSuffix: 'AI News',
-    fallbackDescription: 'Breaking AI developer news and frontier model releases on TOOLty.',
-    schemaType: 'NewsArticle',
-  },
-  glossary: {
-    viewType: 'glossary',
-    sectionLabel: 'Glossary',
-    titleSuffix: 'AI Glossary',
-    fallbackDescription: 'Clear definitions, architecture notes, and AI terminology on TOOLty.',
-    schemaType: 'TechArticle',
-  },
-  compare: {
-    viewType: 'compare',
-    sectionLabel: 'Compare',
-    titleSuffix: 'Comparisons',
-    fallbackDescription: 'Head-to-head AI tool and developer utility comparisons on TOOLty.',
-    schemaType: 'TechArticle',
-  },
+const BLOG_CFG: {
+  viewType: ArticleFormatType;
+  sectionLabel: string;
+  titleSuffix: string;
+  fallbackDescription: string;
+} = {
+  viewType: 'blog',
+  sectionLabel: 'Blog',
+  titleSuffix: 'Blog',
+  fallbackDescription: 'Read technical articles, tutorials, and tool workflows on TOOLty.',
 };
-
-function toViewType(contentType: string, fallback: ArticleFormatType): ArticleFormatType {
-  const upper = contentType.toUpperCase();
-  if (upper === 'NEWS') return 'news';
-  if (upper === 'GUIDE') return 'guide';
-  if (upper === 'GLOSSARY') return 'glossary';
-  if (upper === 'COMPARISON' || upper === 'COMPARE') return 'compare';
-  return fallback;
-}
 
 function resolveAbsoluteImage(img?: string | null): string {
   const siteUrl = getCanonicalSiteUrl();
@@ -87,10 +41,9 @@ function resolveAbsoluteImage(img?: string | null): string {
 
 export async function buildArticlePageMetadata(
   slug: string,
-  format: CmsFormatKey
+  _format: CmsFormatKey = 'blog'
 ): Promise<Metadata> {
   const siteUrl = getCanonicalSiteUrl();
-  const cfg = FORMAT_DETAILS[format];
   const article = await getCmsArticleBySlug(slug);
 
   if (!article) {
@@ -98,16 +51,14 @@ export async function buildArticlePageMetadata(
       .replace(/-/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
     return {
-      title: `${fallbackTitle} | ${cfg.titleSuffix}`,
-      description: cfg.fallbackDescription,
+      title: `${fallbackTitle} | ${BLOG_CFG.titleSuffix}`,
+      description: BLOG_CFG.fallbackDescription,
     };
   }
 
-  const canonicalFormat = contentTypeToFormatKey(article.contentType);
-  const canonicalCfg = FORMAT_DETAILS[canonicalFormat] || cfg;
-  const pageTitle = article.seoMeta?.title || `${article.title} | ${canonicalCfg.titleSuffix}`;
+  const pageTitle = article.seoMeta?.title || `${article.title} | ${BLOG_CFG.titleSuffix}`;
   const pageDescription =
-    article.seoMeta?.description || article.excerpt || canonicalCfg.fallbackDescription;
+    article.seoMeta?.description || article.excerpt || BLOG_CFG.fallbackDescription;
   const defaultCanonical = `${siteUrl}${getArticlePublicPath(article.slug, article.contentType)}`;
   const rawCanonical = article.seoMeta?.canonical;
   const isExternalCanonical =
@@ -147,33 +98,27 @@ export async function buildArticlePageMetadata(
 
 export async function UnifiedArticlePage({
   slug,
-  format,
+  format = 'blog',
 }: {
   slug: string;
-  format: CmsFormatKey;
+  format?: CmsFormatKey;
 }) {
-  const cfg = FORMAT_DETAILS[format];
-  const article = await getCmsArticleBySlug(slug);
+  if (format !== 'blog') {
+    permanentRedirect(`/blog/${slug}`);
+  }
 
+  const article = await getCmsArticleBySlug(slug);
   if (!article) {
     notFound();
   }
 
-  // Enforce a single canonical URL per contentType (prevents /blog/x vs /news/x duplicate URLs)
-  const canonicalFormat = contentTypeToFormatKey(article.contentType);
-  if (canonicalFormat !== format) {
-    permanentRedirect(getArticlePublicPath(article.slug, article.contentType));
-  }
-
   const siteUrl = getCanonicalSiteUrl();
-  const targetContentType = formatKeyToContentType(format);
-  const relatedRaw = await getCmsArticles(targetContentType, 4);
+  const relatedRaw = await getCmsArticles('ALL', 6);
   const filteredRelated = relatedRaw
     .filter((r) => r.slug.toLowerCase() !== article.slug.toLowerCase())
     .slice(0, 3);
 
-  const viewType = toViewType(article.contentType, cfg.viewType);
-  const canonicalUrl = `${siteUrl}/${format}/${article.slug}`;
+  const canonicalUrl = `${siteUrl}/blog/${article.slug}`;
   const imageUrl = resolveAbsoluteImage(article.coverImage || article.seoMeta?.ogImage);
   const tocItems = extractArticleHeadings(article.content);
 
@@ -183,7 +128,7 @@ export async function UnifiedArticlePage({
     slug: article.slug,
     excerpt: article.excerpt,
     content: article.content,
-    type: viewType,
+    type: 'blog',
     category: article.categoryName,
     featuredImage: article.coverImage || undefined,
     tags: article.tags,
@@ -203,52 +148,28 @@ export async function UnifiedArticlePage({
     slug: r.slug,
     category: r.categoryName,
     readingTime: r.readingTimeMins,
-    type: toViewType(r.contentType, cfg.viewType),
+    type: 'blog',
     createdAt: r.publishedAt || r.createdAt,
     featuredImage: r.coverImage || undefined,
   }));
 
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', item: siteUrl },
-    { name: cfg.sectionLabel, item: `${siteUrl}/${format}` },
+    { name: BLOG_CFG.sectionLabel, item: `${siteUrl}/blog` },
     { name: article.title, item: canonicalUrl },
   ]);
 
-  const articleSchema =
-    cfg.schemaType === 'NewsArticle'
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'NewsArticle',
-          headline: article.title,
-          description: article.excerpt,
-          articleSection: article.categoryName,
-          image: imageUrl,
-          datePublished: article.publishedAt,
-          dateModified: article.updatedAt,
-          author: {
-            '@type': 'Organization',
-            name: article.authorName || 'TOOLty News Desk',
-            url: siteUrl,
-          },
-          publisher: {
-            '@type': 'Organization',
-            name: 'TOOLty',
-            url: siteUrl,
-            logo: { '@type': 'ImageObject', url: `${siteUrl}/icon.svg` },
-          },
-          mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
-        }
-      : buildTechArticleSchema({
-          headline: article.title,
-          description: article.excerpt,
-          url: canonicalUrl,
-          publishedAt: article.publishedAt,
-          modifiedAt: article.updatedAt,
-          authorName: article.authorName,
-          imageUrl,
-          articleSection: article.categoryName,
-          keywords: article.tags,
-        });
+  const articleSchema = buildTechArticleSchema({
+    headline: article.title,
+    description: article.excerpt,
+    url: canonicalUrl,
+    publishedAt: article.publishedAt,
+    modifiedAt: article.updatedAt,
+    authorName: article.authorName,
+    imageUrl,
+    articleSection: article.categoryName,
+    keywords: article.tags,
+  });
 
   return (
     <>

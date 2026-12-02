@@ -117,27 +117,12 @@ export function Footer() {
 
           <div>
             <h4 className="mb-4 text-xs font-bold text-slate-900 dark:text-slate-100">
-              Blog &amp; Reference
+              Blog
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/blog" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link href="/news" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  News &amp; Updates
-                </Link>
-              </li>
-              <li>
-                <Link href="/glossary" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  Glossary
-                </Link>
-              </li>
-              <li>
-                <Link href="/compare" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  Tool Comparisons
+                  All Blog Articles
                 </Link>
               </li>
               <li>

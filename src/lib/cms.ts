@@ -59,9 +59,8 @@ export function formatKeyToContentType(format: CmsFormatKey): CmsContentType {
   return 'BLOG';
 }
 
-export function getArticlePublicPath(slug: string, contentType?: string | null): string {
-  const key = contentTypeToFormatKey(contentType);
-  return `/${key}/${slug}`;
+export function getArticlePublicPath(slug: string, _contentType?: string | null): string {
+  return `/blog/${slug}`;
 }
 
 function getDashboardApiBase(): string {
@@ -121,7 +120,7 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
     raw.categoryName ||
     raw.contentCategory?.name ||
     (Array.isArray(raw.categories) && raw.categories[0]) ||
-    'AI News';
+    'General';
 
   const contentType = normalizeContentType(raw.contentType || raw.type);
   const coverImage = raw.coverImage || raw.coverImageUrl || raw.ogImage || raw.featuredImage || null;

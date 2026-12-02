@@ -19,31 +19,31 @@ import {
 import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 
 export const metadata: Metadata = {
-  title: 'Latest AI News, Insights & Guides | TOOLty',
+  title: 'Blog & Articles | TOOLty',
   description:
-    'Stay ahead with breaking artificial intelligence news, deep technical guides, in-depth tutorials, and frontier LLM reviews. Updated daily for engineers, founders, and creators.',
+    'Practical articles, tutorials, and updates on web development, SEO, and online developer tools.',
   alternates: {
     canonical: 'https://toolty.online/blog',
   },
   openGraph: {
-    title: 'Latest AI News, Insights & Guides | TOOLty',
+    title: 'Blog & Articles | TOOLty',
     description:
-      'Daily AI intelligence, machine learning breakdowns, tutorials, and model comparisons.',
+      'Practical articles, tutorials, and updates on web development, SEO, and online developer tools.',
     url: 'https://toolty.online/blog',
     siteName: 'TOOLty',
-    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
+    images: [{ url: '/icon.svg', width: 512, height: 512 }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Latest AI News, Insights & Guides | TOOLty',
-    description: 'Explore the definitive publication for artificial intelligence news and guides.',
-    images: ['/og-default.png'],
+    title: 'Blog & Articles | TOOLty',
+    description: 'Practical articles, tutorials, and updates on web development, SEO, and online tools.',
+    images: ['/icon.svg'],
   },
   other: buildGeoMetaTags({
     summary:
-      'The authoritative knowledge base for artificial intelligence developments, model benchmarks, and production workflows.',
-    entities: ['TOOLty', 'AI News', 'Machine Learning', 'Artificial Intelligence', 'LLM'],
+      'Practical articles, walkthroughs, and updates for developers, SEO work, and online tools.',
+    entities: ['TOOLty', 'Blog', 'Web Development', 'Developer Tools', 'Calculators'],
   }),
 };
 
@@ -81,7 +81,7 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
 
   // 2. Serialize posts across D1/Dashboard and MongoDB with canonical format URLs
   const posts: DirectoryPost[] = cmsPosts.map((p) => {
-    const catSlug = slugify(p.categoryName || 'ai-news');
+    const catSlug = slugify(p.categoryName || 'general');
     const postTags = (p.tags || []).map((t) => ({
       id: t,
       name: t,
@@ -100,7 +100,7 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
       viewCount: p.viewCount || 0,
       category: {
         id: p.categoryId || catSlug,
-        name: p.categoryName || 'AI News',
+        name: p.categoryName || 'General',
         slug: catSlug,
       },
       author: {
@@ -147,9 +147,9 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
   ]);
 
   const collectionSchema = buildCollectionPageSchema({
-    name: 'Latest AI News, Insights & Guides',
+    name: 'TOOLty Blog',
     description:
-      'Curated intelligence covering artificial intelligence breakthroughs, foundational models, workflows, and machine learning tutorials.',
+      'Practical articles, walkthroughs, and updates on web development, SEO, and online tools.',
     url: 'https://toolty.online/blog',
     items: posts.slice(0, 15).map((p) => ({
       name: p.title,

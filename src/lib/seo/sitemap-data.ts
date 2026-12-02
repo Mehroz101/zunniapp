@@ -72,10 +72,6 @@ export async function buildDynamicSitemapEntries(): Promise<MetadataRoute.Sitema
     { url: `${baseUrl}/calculators/finance`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/calculators/scientific`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/blog`, lastModified: latestEditorialDate || now, changeFrequency: 'daily', priority: 0.95 },
-    { url: `${baseUrl}/guides`, lastModified: latestByFormat.guides || now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/news`, lastModified: latestByFormat.news || now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/glossary`, lastModified: latestByFormat.glossary || now, changeFrequency: 'daily', priority: 0.85 },
-    { url: `${baseUrl}/compare`, lastModified: latestByFormat.compare || now, changeFrequency: 'daily', priority: 0.85 },
     { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
   ];
@@ -133,7 +129,7 @@ export async function buildDynamicSitemapEntries(): Promise<MetadataRoute.Sitema
     });
   });
 
-  // 5. Dynamic Editorial Articles (/blog, /guides, /news, /glossary, /compare)
+  // 5. Dynamic Editorial Articles (/blog)
   cmsArticles.forEach((art) => {
     if (!art.slug) return;
     const modDate = new Date(art.updatedAt || art.publishedAt || now);

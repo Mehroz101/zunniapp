@@ -25,7 +25,6 @@ const NAV_TRIGGERS = [
   { key: 'finance', label: 'Finance', href: '/calculators/finance' },
   { key: 'dev-web', label: 'Dev & Web', href: '/tools?category=seo' },
   { key: 'text-utilities', label: 'Text & Utilities', href: '/tools' },
-  { key: 'resources', label: 'Resources', href: '/blog' },
 ];
 
 export function Navbar() {
