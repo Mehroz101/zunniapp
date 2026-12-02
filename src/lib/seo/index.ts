@@ -44,7 +44,7 @@ export const defaultSeoConfig: SeoConfig = {
   titleTemplate: '%s | TOOLty',
   defaultDescription:
     'TOOLty is the ultimate free online utility workbench. Explore 100% free developer utilities, financial calculators, unit converters, and online tools.',
-  defaultOgImage: '/icon.svg',
+  defaultOgImage: '/og-default.png',
   twitterHandle: '@toolty',
   locale: 'en_US',
 };

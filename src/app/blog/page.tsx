@@ -31,14 +31,14 @@ export const metadata: Metadata = {
       'Practical articles, tutorials, and updates on web development, SEO, and online developer tools.',
     url: 'https://toolty.online/blog',
     siteName: 'TOOLty',
-    images: [{ url: '/icon.svg', width: 512, height: 512 }],
+    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blog & Articles | TOOLty',
     description: 'Practical articles, tutorials, and updates on web development, SEO, and online tools.',
-    images: ['/icon.svg'],
+    images: ['/og-default.png'],
   },
   other: buildGeoMetaTags({
     summary:

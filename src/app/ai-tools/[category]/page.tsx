@@ -126,7 +126,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: canonicalUrl,
       siteName: 'TOOLty',
-      images: [{ url: `${siteUrl}/icon.svg`, width: 512, height: 512 }],
+      images: [{ url: `${siteUrl}/og-default.png`, width: 1200, height: 630 }],
       type: 'website',
     },
     other: buildGeoMetaTags({

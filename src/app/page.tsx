@@ -18,7 +18,7 @@ export const metadata: Metadata = {
       'Explore free developer tools, file converters, and financial or scientific calculators.',
     url: 'https://toolty.online',
     siteName: 'TOOLty',
-    images: [{ url: '/icon.svg', width: 512, height: 512 }],
+    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
       'Explore free browser-based developer tools, code converters, formatters, and SEO checkers.',
     url: 'https://toolty.online/tools',
     siteName: 'TOOLty',
-    images: [{ url: '/icon.svg', width: 512, height: 512 }],
+    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
     type: 'website',
   },
   twitter: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: 'Free Developer & Technical SEO Tools | TOOLty',
     description:
       'Free browser-based developer tools, code converters, and SEO checkers.',
-    images: ['/icon.svg'],
+    images: ['/og-default.png'],
   },
 };
 

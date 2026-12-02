@@ -20,7 +20,7 @@ import {
 
 function resolveAbsoluteImage(img?: string | null): string {
   const siteUrl = getCanonicalSiteUrl();
-  if (!img) return `${siteUrl}/icon.svg`;
+  if (!img) return `${siteUrl}/og-default.png`;
   if (img.startsWith('http://') || img.startsWith('https://')) return img;
   return `${siteUrl}${img.startsWith('/') ? '' : '/'}${img}`;
 }

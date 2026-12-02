@@ -27,7 +27,7 @@ export const metadata: Metadata = {
       'Browse free developer utilities, file formatters, code converters, and SEO tools.',
     url: 'https://toolty.online/ai-tools',
     siteName: 'TOOLty',
-    images: [{ url: '/icon.svg', width: 512, height: 512 }],
+    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
     type: 'website',
   },
   twitter: {
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: 'Tools Directory — Online Utilities | TOOLty',
     description:
       'Browse free developer utilities, file formatters, code converters, and SEO tools.',
-    images: ['/icon.svg'],
+    images: ['/og-default.png'],
   },
   other: buildGeoMetaTags({
     summary:

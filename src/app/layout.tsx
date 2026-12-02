@@ -68,9 +68,9 @@ export const metadata: Metadata = {
       'Free online developer tools, format converters, SEO checkers, and calculators that run in your browser.',
     images: [
       {
-        url: '/icon.svg',
-        width: 512,
-        height: 512,
+        url: '/og-default.png',
+        width: 1200,
+        height: 630,
         alt: 'TOOLty',
       },
     ],
@@ -84,14 +84,17 @@ export const metadata: Metadata = {
       'Free online developer tools, format converters, SEO checkers, and calculators that run in your browser.',
     site: '@toolty',
     creator: '@toolty',
-    images: ['/icon.svg'],
+    images: ['/og-default.png'],
   },
 
   // ── Favicon & App Icons ──────────────────────
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/logo-mark.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/icons/icon-192.png',
   },
 
   // ── Robots ───────────────────────────────────
