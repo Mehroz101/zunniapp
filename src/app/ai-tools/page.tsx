@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { ToolsDirectoryView } from '@/components/tools/ToolsDirectoryView';
@@ -15,32 +15,32 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'AI Tools Directory — Developer Utilities Suite | TOOLty',
+  title: 'Tools Directory — Online Utilities | TOOLty',
   description:
-    'High-throughput browser-native code transducers, formatters, and AI debuggers. 100% free, zero-latency execution with zero cloud telemetry.',
+    'Browse free developer utilities, file formatters, code converters, and SEO tools directly in your browser.',
   alternates: {
     canonical: 'https://toolty.online/ai-tools',
   },
   openGraph: {
-    title: 'AI Tools Directory — Developer Utilities Suite | TOOLty',
+    title: 'Tools Directory — Online Utilities | TOOLty',
     description:
-      'High-throughput browser-native code transducers, formatters, and AI debuggers. Zero cloud telemetry.',
+      'Browse free developer utilities, file formatters, code converters, and SEO tools.',
     url: 'https://toolty.online/ai-tools',
     siteName: 'TOOLty',
-    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
+    images: [{ url: '/icon.svg', width: 512, height: 512 }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AI Tools Directory — Developer Utilities Suite | TOOLty',
+    title: 'Tools Directory — Online Utilities | TOOLty',
     description:
-      'High-throughput browser-native code transducers, formatters, and AI debuggers. Zero cloud telemetry.',
-    images: ['/og-default.png'],
+      'Browse free developer utilities, file formatters, code converters, and SEO tools.',
+    images: ['/icon.svg'],
   },
   other: buildGeoMetaTags({
     summary:
-      'A curated, searchable directory of high-utility artificial intelligence applications and browser-native tools.',
-    entities: ['TOOLty', 'AI Directory', 'AI Tools', 'Artificial Intelligence', 'Developer Utilities'],
+      'A searchable directory of free browser-based developer tools, converters, and calculators.',
+    entities: ['TOOLty', 'Tools Directory', 'Developer Utilities'],
   }),
 };
 
@@ -76,7 +76,7 @@ export default async function AIToolsArchivePage() {
       inputPlaceholder: 'Enter input...',
       outputLabel: 'Output',
       sampleInput: '',
-      features: (t.config as any)?.features || ['Live execution', 'Zero telemetry'],
+      features: (t.config as any)?.features || ['Runs in browser', 'Free to use'],
       howToSteps: [
         { title: 'Input your data', description: 'Paste or upload content.' },
         { title: 'Run tool', description: 'Process your data instantly.' },
@@ -143,17 +143,13 @@ export default async function AIToolsArchivePage() {
           <ToolsDirectoryView tools={tools} />
 
           {/* ── Newsletter Section ── */}
-          <section className="mt-24 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-b from-slate-50 to-white dark:from-[#0a101d] dark:to-[#060911] p-8 sm:p-12 text-center shadow-xs">
+          <section className="mt-24 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-8 sm:p-12 text-center">
             <div className="mx-auto max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs mb-4">
-                <Sparkles className="h-3.5 w-3.5 text-[#FF8A00]" />
-                <span>Never Miss a New Tool</span>
-              </span>
               <h2 className="text-2xl font-extrabold text-slate-950 dark:text-white sm:text-3xl">
-                Get Fresh AI Tools In Your Inbox
+                Get Updates When New Tools Launch
               </h2>
-              <p className="mt-2 mb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                Join our newsletter to receive curated breakdowns of newly discovered and newly launched AI tools every week.
+              <p className="mt-2 mb-6 text-sm text-slate-600 dark:text-slate-400">
+                Receive occasional email updates when we add new utilities and guides.
               </p>
               <NewsletterForm />
             </div>

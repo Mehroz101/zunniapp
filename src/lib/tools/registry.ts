@@ -1775,7 +1775,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
       'Side-by-side visual color swatch comparison',
       'CMYK and RGB print formula approximations',
       'Top 4 alternative closest Pantone shades',
-      'Zero-latency browser calculation',
+      'Instant browser calculation',
     ],
     howToSteps: [
       { title: 'Enter Hex Color', description: 'Type or paste any 3 or 6-digit hex code.' },

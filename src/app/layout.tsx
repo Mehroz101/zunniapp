@@ -65,12 +65,12 @@ export const metadata: Metadata = {
     siteName: 'TOOLty',
     title: 'TOOLty — Free Online Tools, Calculators & Utility Workbench',
     description:
-      'Curated zero-latency developer utilities, financial calculators, formatters, converters, and free tools.',
+      'Free online developer tools, format converters, SEO checkers, and calculators that run in your browser.',
     images: [
       {
-        url: '/og-default.png',
-        width: 1200,
-        height: 630,
+        url: '/icon.svg',
+        width: 512,
+        height: 512,
         alt: 'TOOLty',
       },
     ],
@@ -80,10 +80,11 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'TOOLty — Free Online Tools, Calculators & Utility Workbench',
-    description: 'Curated zero-latency developer utilities, financial calculators, formatters, converters, and free tools.',
+    description:
+      'Free online developer tools, format converters, SEO checkers, and calculators that run in your browser.',
     site: '@toolty',
     creator: '@toolty',
-    images: ['/og-default.png'],
+    images: ['/icon.svg'],
   },
 
   // ── Favicon & App Icons ──────────────────────

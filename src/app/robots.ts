@@ -45,7 +45,6 @@ export default function robots(): MetadataRoute.Robots {
     '/ai-tools/',
     '/calculators',
     '/calculators/',
-    '/toolkits',
     '/blog',
     '/blog/',
     '/guides',

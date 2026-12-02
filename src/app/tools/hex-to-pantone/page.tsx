@@ -102,7 +102,7 @@ export default function HexToPantonePage() {
       'Integrated native color picker',
       'RGB and CMYK print formula breakdowns',
       'Top 4 alternative closest Pantone shades',
-      'Zero-latency browser calculation',
+      'Instant browser calculation',
     ],
   });
 

@@ -10,7 +10,7 @@ import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo
 export const metadata: Metadata = {
   title: 'Base64 to Text Converter — Free Online Decoder & Encoder | TOOLty',
   description:
-    'Decode Base64 strings to plain text or encode text to Base64 instantly. Features full UTF-8 Unicode decoding, URL-safe Base64 support, automatic padding correction, and zero-latency client-side security.',
+    'Decode Base64 strings to plain text or encode text to Base64 in your browser. Includes UTF-8 Unicode decoding, URL-safe Base64 support, and automatic padding correction.',
   keywords: [
     'base64 to text',
     'base64 decoder',

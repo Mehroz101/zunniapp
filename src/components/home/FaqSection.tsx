@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 interface FaqItem {
   question: string;
@@ -10,29 +10,29 @@ interface FaqItem {
 
 const FAQS: FaqItem[] = [
   {
-    question: 'How does instant WASM execution guarantee snippet privacy?',
+    question: 'Do these tools upload my data to an external server?',
     answer:
-      'All code converters, formatters, and transpilers run within a secure WebAssembly (WASM) browser runtime. Your source code, JSON schemas, and confidential queries are processed in your local browser memory and never transmitted to external servers or logged in telemetry databases.',
+      'Client-side utilities such as Base64 decoding, JWT inspection, regex testing, JSON formatting, and calculators run directly inside your browser so your inputs stay on your device.',
   },
   {
-    question: 'Are code conversions deterministic or AI-generated?',
+    question: 'Are the calculators and developer utilities free to use?',
     answer:
-      'We combine formal Abstract Syntax Tree (AST) transpilers with neural heuristics. Where deterministic conversion is mandatory (such as CSS to HTML structure, JSON to YAML, and TypeScript interfaces), standard AST parsers ensure 100% syntactic correctness without hallucinations.',
+      'Yes. All converters, SEO checkers, financial calculators, and scientific calculators on TOOLty are free to use without subscriptions or paywalls.',
   },
   {
-    question: 'What is the maximum token count for the Prompt Optimizer?',
+    question: 'Do I need to create an account or sign in?',
     answer:
-      'The Prompt Optimizer uses a high-speed Byte-Pair Encoding (BPE) tokenizer capable of parsing prompt payloads up to 128k tokens in real-time, analyzing token density, redundant stopwords, and context utilization.',
+      'No account or API key is required. You can open any page, run a calculation or conversion, and copy your output right away.',
   },
   {
-    question: 'Can I integrate these developer utilities into local CLI workflows?',
+    question: 'What types of tools and calculators are included?',
     answer:
-      'Yes. Our backend provides open REST endpoints with standard JSON specifications, and we provide headless CLI scripts for embedding in GitHub Actions, pre-commit hooks, and terminal scripts.',
+      'You can switch between HTML, CSS, JSON, YAML, SVG, SQL, and TypeScript converters, SEO tools like robots.txt and XML sitemap generators, and 19+ financial, physics, health, and math calculators.',
   },
   {
-    question: 'Do I need an account or API key to use these tools?',
+    question: 'Can I read practical tutorials and updates alongside the tools?',
     answer:
-      'No. The entire suite of developer utilities, AST converters, and prompt optimization rudders is completely open with zero signup barriers, paywalls, or rate-limiting credit systems.',
+      'Yes. Visit the Blog section in the top navigation for walkthroughs, comparisons, glossary definitions, and updates.',
   },
 ];
 
@@ -44,51 +44,46 @@ export function FaqSection() {
   };
 
   return (
-    <section className="bg-white dark:bg-[#05070c] border-t border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-8 lg:px-12 py-16 sm:py-24 min-h-[400px] transition-colors duration-200" id="faqs">
+    <section
+      className="bg-white dark:bg-[#05070c] border-t border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-8 lg:px-12 py-16 sm:py-24 transition-colors duration-200"
+      id="faqs"
+    >
       <div className="mx-auto max-w-4xl">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <div className="mb-3.5 inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1 text-xs font-mono text-orange-600 dark:text-[#FF8A00] shadow-xs">
-            <HelpCircle className="h-3.5 w-3.5" />
-            <span>KNOWLEDGE MATRIX</span>
-          </div>
+        <div className="mb-12">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
-            Frequently Asked{' '}
-            <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-              Questions
-            </span>
+            Frequently asked questions
           </h2>
-          <p className="mx-auto mt-3 max-w-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[15px] sm:text-base">
-            Everything you need to know about our privacy-first local architecture and tooling suite.
+          <p className="mt-2.5 text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[15px] sm:text-base">
+            Common answers about privacy, accounts, and how the tools work.
           </p>
         </div>
 
-        {/* Accordion List */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
                 key={faq.question}
-                className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/40 shadow-xs overflow-hidden transition-colors"
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 overflow-hidden transition-colors"
               >
                 <button
                   type="button"
                   onClick={() => toggleFaq(idx)}
-                  className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer transition hover:bg-slate-50/60 dark:hover:bg-slate-800/40"
+                  aria-expanded={isOpen}
+                  className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                 >
-                  <span className="text-sm sm:text-base font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-100 pr-4">
+                  <span className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 pr-4">
                     {faq.question}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-orange-500 shrink-0 transition-transform duration-300 ${
+                    className={`w-4 h-4 text-[#FF8A00] shrink-0 transition-transform duration-200 ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/60 pt-4 animate-fadeIn">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-sm leading-relaxed text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
                     {faq.answer}
                   </div>
                 )}

@@ -1,35 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  BookOpen,
-  ArrowRight,
-  Sparkles,
-  Terminal,
-  Cpu,
-  Layers,
-  CheckCircle2,
-  Clock,
-  Compass,
-} from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { getCmsArticles } from '@/lib/cms';
 
 export const metadata: Metadata = {
-  title: 'AI Engineering Guides & Production Architectures | TOOLty',
+  title: 'Guides & Tutorials | TOOLty',
   description:
-    'Comprehensive technical guides on browser-native AST transpilation, Next.js 16 Edge architecture, stateful mathematical workbenches, and LLM prompt engineering.',
+    'Step-by-step guides and tutorials for developers, technical SEO, and everyday web utilities.',
   openGraph: {
-    title: 'AI Engineering Guides & Production Architectures',
-    description: 'In-depth engineering masterclasses, tutorials, and benchmarks for modern builders.',
+    title: 'Guides & Tutorials | TOOLty',
+    description: 'Practical guides and walkthroughs on web development and online tools.',
     url: 'https://toolty.online/guides',
     siteName: 'TOOLty',
     images: [
       {
-        url: 'https://toolty.online/og-default.png',
-        width: 1200,
-        height: 630,
-        alt: 'TOOLty Technical Guides',
+        url: 'https://toolty.online/icon.svg',
+        width: 512,
+        height: 512,
+        alt: 'TOOLty Guides',
       },
     ],
   },
@@ -79,21 +69,13 @@ export default async function GuidesHubPage() {
 
       <main className="relative pt-32 sm:pt-36 pb-24 px-6 sm:px-8 lg:px-12 max-w-[1440px] mx-auto">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-3.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-xs backdrop-blur-md">
-            <Compass className="h-3.5 w-3.5 text-[#FF8A00]" />
-            <span>AI ENGINEERING KNOWLEDGE BASE</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.1]">
-            Technical Guides &amp;{' '}
-            <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-              Architecture Playbooks
-            </span>
+        <div className="max-w-3xl mb-14">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.12]">
+            Guides &amp; Walkthroughs
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-            In-depth guides, compiler implementation tutorials, and benchmarks curated by our distributed systems and compiler engineers.
+            Step-by-step tutorials and workflow walkthroughs for web development, formatting, and technical SEO.
           </p>
         </div>
 
@@ -158,16 +140,16 @@ export default async function GuidesHubPage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF8A00] hover:bg-[#ff9e2e] px-5 py-2.5 text-xs font-bold text-slate-950 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FF8A00] hover:bg-[#ff9e2e] px-5 py-2.5 text-xs font-bold text-slate-950 transition-colors"
               >
                 <span>Browse Blog Articles</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/tools"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
               >
-                <span>Explore Free Tools</span>
+                <span>Explore All Tools</span>
               </Link>
             </div>
           </div>

@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Decimal to ASCII Converter — Character Code Translator',
     description:
-      'Translate decimal byte integers into human-readable ASCII and UTF-8 strings with zero-latency browser execution.',
+      'Translate decimal byte integers into human-readable ASCII and UTF-8 strings directly in your browser.',
     url: 'https://toolty.online/tools/decimal-to-ascii',
     siteName: 'TOOLty',
     images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'Decimal to ASCII Converter' }],
@@ -104,7 +104,7 @@ export default function DecimalToAsciiPage() {
       'Flexible input delimiters (spaces, commas, newlines, HTML entities)',
       'Full Unicode code point support up to 0x10FFFF',
       'Two-way Decimal to ASCII and ASCII to Decimal conversion',
-      'Instant client-side calculation with zero latency',
+      'Instant client-side calculation in your browser',
       'Inline error boundaries for out-of-range tokens',
     ],
   });

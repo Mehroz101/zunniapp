@@ -174,8 +174,8 @@ function ClientSideRunner({
             <Code2 className="h-4 w-4" />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-900">Browser-Side Execution</span>
-            <span className="block text-[11px] text-emerald-700 font-mono font-medium">Zero Latency · 100% Private</span>
+            <span className="text-xs font-bold text-slate-900">Browser Execution</span>
+            <span className="block text-[11px] text-emerald-700 font-medium">Runs locally in your browser</span>
           </div>
         </div>
 
@@ -356,13 +356,13 @@ function ApiPoweredRunner({
 
   return (
     <div className="space-y-6 min-h-[520px]">
-      <div className="flex items-center justify-between rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-900 shadow-2xs">
+      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-800">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-indigo-600" />
-          <span className="font-semibold">Server-Side Neural Model Endpoint Active</span>
+          <Sparkles className="h-4 w-4 text-[#FF8A00]" />
+          <span className="font-semibold">Server Processing Ready</span>
         </div>
         {responseTime && (
-          <span className="font-mono text-emerald-700 font-semibold">Latency: {responseTime}ms</span>
+          <span className="font-mono text-emerald-700 font-semibold">{responseTime}ms</span>
         )}
       </div>
 

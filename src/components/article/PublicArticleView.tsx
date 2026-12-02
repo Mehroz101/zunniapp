@@ -8,13 +8,7 @@ import {
   ArrowLeft,
   Share2,
   Check,
-  BookOpen,
-  Newspaper,
-  Bookmark,
-  Scale,
-  FileText,
   ChevronRight,
-  Sparkles,
 } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
@@ -64,20 +58,12 @@ const FORMAT_META: Record<
   ArticleFormatType,
   { path: string; shortLabel: string; sectionLabel: string }
 > = {
-  blog: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Editorial Blog' },
-  guide: { path: '/guides', shortLabel: 'Guides', sectionLabel: 'Technical Guides' },
-  news: { path: '/news', shortLabel: 'News', sectionLabel: 'News & Updates' },
-  glossary: { path: '/glossary', shortLabel: 'Glossary', sectionLabel: 'AI Glossary' },
-  compare: { path: '/compare', shortLabel: 'Compare', sectionLabel: 'Tool Comparisons' },
+  blog: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
+  guide: { path: '/guides', shortLabel: 'Guides', sectionLabel: 'Guides' },
+  news: { path: '/news', shortLabel: 'News', sectionLabel: 'News' },
+  glossary: { path: '/glossary', shortLabel: 'Glossary', sectionLabel: 'Glossary' },
+  compare: { path: '/compare', shortLabel: 'Compare', sectionLabel: 'Comparisons' },
 };
-
-function FormatIcon({ type }: { type: ArticleFormatType }) {
-  if (type === 'news') return <Newspaper className="w-3.5 h-3.5" />;
-  if (type === 'guide') return <BookOpen className="w-3.5 h-3.5" />;
-  if (type === 'glossary') return <Bookmark className="w-3.5 h-3.5" />;
-  if (type === 'compare') return <Scale className="w-3.5 h-3.5" />;
-  return <FileText className="w-3.5 h-3.5" />;
-}
 
 export function PublicArticleView({
   article,
@@ -87,6 +73,7 @@ export function PublicArticleView({
   const [copied, setCopied] = useState(false);
 
   const meta = FORMAT_META[article.type] || FORMAT_META.blog;
+  const hasToc = tocItems.length > 0;
 
   const formattedDate = new Date(article.createdAt).toLocaleDateString('en-US', {
     month: 'short',
@@ -107,96 +94,92 @@ export function PublicArticleView({
       <Navbar />
 
       <main className="pt-28 sm:pt-36 pb-20">
-        <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb Navigation */}
+        <article
+          className={`mx-auto px-4 sm:px-8 lg:px-10 ${
+            hasToc ? 'max-w-6xl' : 'max-w-4xl'
+          }`}
+        >
+          {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex items-center gap-2 text-xs font-mono text-slate-400 dark:text-slate-500 overflow-x-auto no-scrollbar whitespace-nowrap"
+            className="mb-6 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 overflow-x-auto no-scrollbar whitespace-nowrap"
           >
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
+            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
-            <Link href={meta.path} className="hover:text-slate-900 dark:hover:text-white transition">
+            <Link href={meta.path} className="hover:text-slate-900 dark:hover:text-white transition-colors">
               {meta.shortLabel}
             </Link>
             <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
-            <span className="text-[#FF8A00] truncate max-w-[200px] sm:max-w-xs">
+            <span className="text-[#FF8A00] font-medium truncate max-w-[240px] sm:max-w-sm">
               {article.category}
             </span>
           </nav>
 
           {/* Article Header */}
-          <header className="mb-8 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-[#FF8A00] border border-orange-200/80 dark:border-orange-800/60 shadow-xs">
-                <FormatIcon type={article.type} />
-                <span>{article.category}</span>
+          <header className="mb-10 space-y-5 max-w-4xl">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-semibold text-[#FF8A00]">{article.category}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5" />
+                <time dateTime={article.createdAt}>{formattedDate}</time>
               </span>
-
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <span className="inline-flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{article.readingTime || 3} min read</span>
               </span>
-
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>{formattedDate}</span>
-              </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-[1.18] sm:leading-[1.15]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-[1.15]">
               {article.title}
             </h1>
 
             {article.excerpt && article.excerpt !== article.title && (
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-base sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
                 {article.excerpt}
               </p>
             )}
 
-            {/* Author Lockup & Actions */}
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 font-bold text-xs text-[#FF8A00]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-xs text-[#FF8A00]">
                   TY
                 </div>
                 <div>
-                  <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    {article.authorName || 'TOOLty Editorial Engineering'}
+                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                    {article.authorName || 'TOOLty Editorial'}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                    Verified Publication
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Published in {meta.sectionLabel}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer shadow-xs"
-                  title="Copy link to clipboard"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      <span className="text-emerald-600 dark:text-emerald-400">Link Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Share</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
+                title="Copy article link"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Share</span>
+                  </>
+                )}
+              </button>
             </div>
           </header>
 
-          {/* Featured Image Banner */}
+          {/* Featured Image */}
           {article.featuredImage && (
-            <div className="mb-10 rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800/90 shadow-xl shadow-slate-200/40 dark:shadow-black/50 bg-slate-100 dark:bg-slate-900 aspect-video relative">
+            <div className="mb-10 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 aspect-video max-w-4xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.featuredImage}
@@ -207,19 +190,25 @@ export function PublicArticleView({
             </div>
           )}
 
-          {/* Body + Optional Table of Contents */}
-          <div className={tocItems.length > 0 ? 'grid gap-10 lg:grid-cols-12 mb-16' : 'mb-16'}>
-            <div className={tocItems.length > 0 ? 'lg:col-span-8 min-w-0' : 'min-w-0'}>
-              <div className="rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#070b14] p-6 sm:p-10 shadow-xs">
+          {/* Unboxed Editorial Body Layout (Wide Reading Measure, Zero Outer Card Clutter) */}
+          <div
+            className={
+              hasToc
+                ? 'grid gap-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start mb-16'
+                : 'mb-16'
+            }
+          >
+            <div className="min-w-0">
+              <div className="article-prose max-w-none">
                 <ArticleContent contentMd={article.content} />
               </div>
 
               {Array.isArray(article.tags) && article.tags.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-2">
+                <div className="mt-10 pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-2">
                   {article.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-1 text-xs text-slate-700 dark:text-slate-300 font-medium"
+                      className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-1 text-xs text-slate-600 dark:text-slate-300 font-medium"
                     >
                       #{tag}
                     </span>
@@ -228,76 +217,68 @@ export function PublicArticleView({
               )}
             </div>
 
-            {tocItems.length > 0 && (
-              <aside className="lg:col-span-4">
-                <div className="sticky top-28 space-y-6">
-                  <TableOfContents items={tocItems} />
-                </div>
+            {hasToc && (
+              <aside className="hidden lg:block sticky top-28">
+                <TableOfContents items={tocItems} />
               </aside>
             )}
           </div>
 
-          {/* Post-Article Callout Banner */}
-          <div className="rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-gradient-to-r from-slate-50 via-orange-500/[0.03] to-slate-50 dark:from-slate-900/60 dark:via-orange-500/[0.05] dark:to-slate-900/60 p-6 sm:p-8 mb-16 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#FF8A00]">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>TOOLTY WORKBENCH</span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                Explore Developer Utilities &amp; Calculators
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md">
-                100% free, zero-latency browser tools for format conversions, syntax analysis, and finance.
+          {/* Utility Banner */}
+          <div className="border-y border-slate-200/80 dark:border-slate-800 py-8 mb-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-1">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white">
+                Need a quick converter or calculator?
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Try free browser-based code converters, SEO utilities, and financial calculators on TOOLty.
               </p>
             </div>
             <Link
               href="/tools"
-              className="px-5 py-2.5 rounded-xl bg-[#FF8A00] hover:bg-[#ff9e2e] text-slate-950 text-xs font-bold shadow-md shadow-orange-500/20 active:scale-95 transition shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#FF8A00] hover:bg-[#ff9e2e] text-slate-950 text-xs sm:text-sm font-bold transition-colors shrink-0"
             >
-              Explore All 50+ Tools
+              Browse All Tools
             </Link>
           </div>
 
-          {/* Related Articles Section */}
+          {/* Related Articles */}
           {relatedArticles.length > 0 && (
-            <div className="pt-10 border-t border-slate-200 dark:border-slate-800/80 space-y-6">
+            <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-bold text-slate-950 dark:text-white">
                   More in {meta.sectionLabel}
-                </h3>
+                </h2>
                 <Link
                   href={meta.path}
-                  className="text-xs font-mono text-[#FF8A00] hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-[#FF8A00] hover:underline flex items-center gap-1"
                 >
-                  <span>View All</span>
-                  <ChevronRight className="w-3 h-3" />
+                  <span>View all</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {relatedArticles.map((rel) => {
                   const relMeta = FORMAT_META[rel.type] || FORMAT_META.blog;
                   return (
                     <Link
                       key={rel.id}
                       href={`${relMeta.path}/${rel.slug}`}
-                      className="group rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-4 shadow-2xs hover:border-[#FF8A00]/50 hover:shadow-md transition-all flex flex-col justify-between"
+                      className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 hover:border-[#FF8A00]/50 transition-colors flex flex-col justify-between"
                     >
                       <div>
-                        <span className="text-[10.5px] font-mono font-bold text-[#FF8A00] block mb-1.5 uppercase">
+                        <span className="text-xs font-medium text-[#FF8A00] block mb-2">
                           {rel.category}
                         </span>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition line-clamp-2 leading-snug">
+                        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors line-clamp-2 leading-snug">
                           {rel.title}
-                        </h4>
+                        </h3>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                         <span>{rel.readingTime || 3} min read</span>
-                        <span className="text-[#FF8A00] group-hover:translate-x-1 transition-transform">
-                          Read →
-                        </span>
+                        <span className="text-[#FF8A00] font-medium">Read more</span>
                       </div>
                     </Link>
                   );
@@ -306,11 +287,11 @@ export function PublicArticleView({
             </div>
           )}
 
-          {/* Back Button */}
-          <div className="mt-12 text-center">
+          {/* Back Navigation */}
+          <div className="mt-12 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <Link
               href={meta.path}
-              className="inline-flex items-center gap-2 text-xs font-mono text-slate-500 hover:text-slate-900 dark:hover:text-white transition"
+              className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {meta.sectionLabel}</span>

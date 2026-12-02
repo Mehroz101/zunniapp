@@ -16,10 +16,9 @@ export default function NotFound() {
 
         <div className="relative z-10 max-w-xl w-full text-center space-y-6">
           {/* Status Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-xs font-mono text-slate-600 dark:text-slate-400">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            HTTP 404 · RESOURCE_NOT_FOUND
-          </div>
+          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+            HTTP 404 · Page Not Found
+          </p>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">
             Page Not{' '}
@@ -66,11 +65,11 @@ export default function NotFound() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {[
-                { name: 'AI News', href: '/news' },
-                { name: 'Technical Guides', href: '/guides' },
+                { name: 'Blog', href: '/blog' },
+                { name: 'News', href: '/news' },
                 { name: 'Code Converters', href: '/ai-tools/coding' },
-                { name: 'AI Glossary', href: '/glossary' },
-                { name: 'Tool Comparisons', href: '/compare' },
+                { name: 'Glossary', href: '/glossary' },
+                { name: 'Comparisons', href: '/compare' },
               ].map((item) => (
                 <Link
                   key={item.name}

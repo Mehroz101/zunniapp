@@ -2,198 +2,123 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  Code2,
-  Terminal,
-  FileCode,
-  Binary,
-  Layers,
-  Database,
-  Sparkles,
-  ArrowRight,
-  Zap,
-  CheckCircle2,
-  Cpu,
-  FileText,
-  Search,
-} from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 
-type ToolCategory = 'all' | 'converters' | 'ai' | 'web';
+type ToolCategory = 'all' | 'converters' | 'text' | 'web';
 
 interface ToolItem {
   id: string;
   name: string;
-  category: 'converters' | 'ai' | 'web';
+  category: 'converters' | 'text' | 'web';
   tagline: string;
-  engine: string;
-  speed: string;
+  label: string;
   href: string;
-  slug: string;
-  badge: string;
-  icon: React.ElementType;
 }
 
 const TOOLS_SHOWCASE: ToolItem[] = [
-  // ── Code Converters ──
   {
     id: 'css-to-html',
-    name: 'CSS → HTML Scaffolder',
+    name: 'CSS to HTML Converter',
     category: 'converters',
-    tagline: 'Translates CSS selectors, grid definitions, and flex rules into semantic HTML5 markup.',
-    engine: 'AST Engine',
-    speed: '< 0.8ms',
+    tagline: 'Convert CSS selectors, grid definitions, and flex rules into semantic HTML markup.',
+    label: 'Markup',
     href: '/tools/css-to-html',
-    slug: 'css-to-html',
-    badge: 'Code Transcoder',
-    icon: Code2,
   },
   {
     id: 'html-to-python',
-    name: 'HTML → Python AST',
+    name: 'HTML to Python Converter',
     category: 'converters',
-    tagline: 'Transforms markup into clean BeautifulSoup & Playwright scrapers with typed extraction rules.',
-    engine: 'Python Parser',
-    speed: '< 1.1ms',
+    tagline: 'Extract selectors from HTML markup into BeautifulSoup and Python parser scripts.',
+    label: 'Python',
     href: '/tools/html-to-python-ast',
-    slug: 'html-to-python-ast',
-    badge: 'Scraper Engine',
-    icon: Binary,
   },
   {
     id: 'json-to-yaml',
-    name: 'JSON ↔ YAML Stream',
+    name: 'JSON to YAML Converter',
     category: 'converters',
-    tagline: 'Bi-directional zero-loss configuration converter with schema validator for K8s & Docker compose.',
-    engine: 'WASM Streamer',
-    speed: '< 0.4ms',
+    tagline: 'Convert configuration files cleanly between JSON and YAML.',
+    label: 'Config',
     href: '/tools/json-to-yaml',
-    slug: 'json-to-yaml',
-    badge: 'Config Parser',
-    icon: FileText,
   },
   {
     id: 'js-to-ts',
-    name: 'JS → TypeScript Strict',
+    name: 'JavaScript to TypeScript',
     category: 'converters',
-    tagline: 'Infers runtime shapes from JavaScript objects and generates strict interfaces with type safety.',
-    engine: 'TypeScript AST',
-    speed: '< 1.4ms',
+    tagline: 'Generate TypeScript interfaces and type definitions from JavaScript objects.',
+    label: 'TypeScript',
     href: '/tools/js-to-ts',
-    slug: 'js-to-ts',
-    badge: 'Type Synthesizer',
-    icon: Terminal,
   },
   {
     id: 'svg-to-jsx',
-    name: 'SVG → JSX Component',
+    name: 'SVG to JSX Converter',
     category: 'converters',
-    tagline: 'Cleans and minifies vector SVGs into tree-shakable React 19 / Next.js components with Tailwind props.',
-    engine: 'SVGO Client',
-    speed: '< 0.6ms',
+    tagline: 'Clean and convert raw SVG graphics into reusable React JSX components.',
+    label: 'Components',
     href: '/tools/svg-to-jsx',
-    slug: 'svg-to-jsx',
-    badge: 'Vector Engine',
-    icon: Layers,
   },
   {
     id: 'sql-to-schema',
-    name: 'SQL → Schema ORM',
+    name: 'SQL to Schema ORM',
     category: 'converters',
-    tagline: 'Extracts SQL DDL table statements and creates Prisma, Drizzle, and TypeScript model schemas.',
-    engine: 'DDL Lexer',
-    speed: '< 1.2ms',
+    tagline: 'Turn SQL CREATE TABLE statements into Prisma and Drizzle ORM models.',
+    label: 'Database',
     href: '/tools/sql-to-schema-orm',
-    slug: 'sql-to-schema-orm',
-    badge: 'ORM Compiler',
-    icon: Database,
   },
-
-  // ── AI Utilities ──
   {
-    id: 'ai-syntax-debugger',
-    name: 'AI Syntax Debugger',
-    category: 'ai',
-    tagline: 'Neural heuristic diagnostic engine that pins down runtime stacktraces and outputs clean inline diffs.',
-    engine: 'Neural Heuristics',
-    speed: '< 2.1ms',
+    id: 'syntax-debugger',
+    name: 'Code Syntax Checker',
+    category: 'text',
+    tagline: 'Inspect JavaScript, JSON, and markup snippets for common syntax issues.',
+    label: 'Diagnostics',
     href: '/tools/ai-syntax-debugger',
-    slug: 'ai-syntax-debugger',
-    badge: 'Diagnostics',
-    icon: Sparkles,
   },
   {
     id: 'prompt-optimizer',
-    name: 'Prompt Optimizer Pro',
-    category: 'ai',
-    tagline: 'Compresses verbose prompts, eliminates token bloat, and structures few-shot instructions for LLMs.',
-    engine: 'BPE Tokenizer',
-    speed: '< 0.9ms',
+    name: 'Prompt Formatter',
+    category: 'text',
+    tagline: 'Tighten verbose instructions and structure prompts clearly before sending.',
+    label: 'Writing',
     href: '/tools/prompt-optimizer',
-    slug: 'prompt-optimizer',
-    badge: 'Token Compression',
-    icon: Cpu,
   },
   {
-    id: 'regex-neural-generator',
-    name: 'RegEx Neural Generator',
-    category: 'ai',
-    tagline: 'Turns plain English match criteria into efficient, catastrophic-backtracking-proof regular expressions.',
-    engine: 'Regex VM',
-    speed: '< 0.5ms',
+    id: 'regex-generator',
+    name: 'Regex Helper & Builder',
+    category: 'text',
+    tagline: 'Build regular expressions from common validation and matching rules.',
+    label: 'Patterns',
     href: '/tools/regex-neural-generator',
-    slug: 'regex-neural-generator',
-    badge: 'Regex Optimizer',
-    icon: Terminal,
   },
   {
     id: 'unit-test-builder',
-    name: 'Unit Test Builder',
-    category: 'ai',
-    tagline: 'Analyzes function signatures and edge case branches to synthesize ready-to-run Vitest & Jest suites.',
-    engine: 'Test Matrix AST',
-    speed: '< 1.8ms',
+    name: 'Unit Test Generator',
+    category: 'text',
+    tagline: 'Scaffold starter Vitest and Jest test suites from function signatures.',
+    label: 'Testing',
     href: '/tools/unit-test-builder',
-    slug: 'unit-test-builder',
-    badge: 'Vitest / Jest',
-    icon: CheckCircle2,
   },
-
-  // ── Text & Web Utilities ──
   {
     id: 'markdown-live-editor',
-    name: 'Markdown Live Editor',
+    name: 'Markdown to HTML Editor',
     category: 'web',
-    tagline: 'Real-time GFM canvas with instant KaTeX math equations, Mermaid diagrams, and one-click HTML copy.',
-    engine: 'GFM + KaTeX',
-    speed: '< 0.3ms',
+    tagline: 'Write Markdown with live HTML preview and one-click formatted output.',
+    label: 'Markdown',
     href: '/tools/markdown-live-editor',
-    slug: 'markdown-live-editor',
-    badge: 'Live Parser',
-    icon: FileCode,
   },
   {
     id: 'tailwind-class-converter',
-    name: 'Tailwind Class Converter',
+    name: 'CSS to Tailwind Converter',
     category: 'web',
-    tagline: 'Parses standard CSS rules and outputs corresponding modern Tailwind utility classes with JIT syntax.',
-    engine: 'Tailwind JIT',
-    speed: '< 0.7ms',
+    tagline: 'Translate standard CSS declarations into clean Tailwind utility classes.',
+    label: 'Styles',
     href: '/tools/tailwind-converter',
-    slug: 'tailwind-converter',
-    badge: 'CSS Transpiler',
-    icon: Layers,
   },
   {
-    id: 'minifier-pro-wasm',
-    name: 'Minifier Pro WASM',
+    id: 'minifier-pro',
+    name: 'HTML, CSS & JS Minifier',
     category: 'web',
-    tagline: 'Instant bytecode minifier for HTML, CSS, and JS. Zero payload leaks to any server.',
-    engine: 'Rust WASM',
-    speed: '< 0.4ms',
+    tagline: 'Strip extra whitespace and compress markup, stylesheets, and scripts locally.',
+    label: 'Web',
     href: '/tools/minifier-pro',
-    slug: 'minifier-pro',
-    badge: 'Byte Compressor',
-    icon: Zap,
   },
 ];
 
@@ -206,45 +131,40 @@ export function DeveloperToolsShowcase() {
     const matchesQuery =
       tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       tool.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tool.engine.toLowerCase().includes(searchQuery.toLowerCase());
+      tool.label.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesQuery;
   });
 
   return (
-    <section className="bg-white dark:bg-[#05070c] border-t border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-8 lg:px-12 py-16 sm:py-24 transition-colors duration-200 min-h-[520px]" id="tools">
+    <section
+      className="bg-white dark:bg-[#05070c] px-4 sm:px-8 lg:px-12 py-16 sm:py-24 transition-colors duration-200"
+      id="tools"
+    >
       <div className="mx-auto max-w-[1440px]">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
-            <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1 text-xs font-mono text-orange-600 dark:text-[#FF8A00] shadow-xs">
-              <Zap className="h-3 w-3" />
-              <span>DEVELOPER UTILITIES SUITE</span>
-            </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
-              AI Tools for{' '}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-                Every Workflow
-              </span>
+              Developer &amp; Web Tools
             </h2>
-            <p className="mt-3 text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[15px] sm:text-base max-w-xl">
-              High-throughput deterministic code transducers, formatters, and AI debuggers. Zero cloud telemetry.
+            <p className="mt-2.5 text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[15px] sm:text-base max-w-xl">
+              Format, convert, and check code or text files directly in your browser.
             </p>
           </div>
 
-          {/* Quick Filter Pill Bar */}
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { id: 'all', label: 'All Utilities' },
+              { id: 'all', label: 'All Tools' },
               { id: 'converters', label: 'Code Converters' },
-              { id: 'ai', label: 'AI Utilities' },
-              { id: 'web', label: 'Text & Web' },
+              { id: 'text', label: 'Code & Text Helpers' },
+              { id: 'web', label: 'Web Utilities' },
             ].map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveCategory(tab.id as ToolCategory)}
-                className={`px-4 py-2 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   activeCategory === tab.id
-                    ? 'bg-[#FF8A00] text-slate-950 font-bold shadow-xs'
+                    ? 'bg-[#FF8A00] text-slate-950 font-semibold'
                     : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
@@ -254,71 +174,45 @@ export function DeveloperToolsShowcase() {
           </div>
         </div>
 
-        {/* Search Bar */}
         <div className="relative mb-10 max-w-md">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search tools by name, AST engine, or keyword..."
+            placeholder="Filter tools by name or format..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-full pl-11 pr-4 py-2.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#FF8A00] focus:ring-2 focus:ring-[#FF8A00]/20 transition-all font-mono shadow-xs"
+            className="w-full bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-full pl-11 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#FF8A00] transition-colors"
           />
         </div>
 
-        {/* Clean Light Cards Grid */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredTools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <Link
-                key={tool.id}
-                href={tool.href}
-                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-6 shadow-xs transition-all duration-300 hover:border-orange-300 dark:hover:border-orange-500/40 hover:shadow-xl hover:-translate-y-0.5"
-              >
-                <div>
-                  {/* Top Bar with Icon and Badges */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/50 flex items-center justify-center text-orange-500 dark:text-orange-400 group-hover:border-orange-400/60 group-hover:bg-orange-500/10 transition">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                          {tool.badge}
-                        </span>
-                        <span className="text-[10px] font-mono text-orange-600 dark:text-orange-400 font-semibold">
-                          {tool.engine}
-                        </span>
-                      </div>
-                    </div>
-
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
-                      {tool.speed}
-                    </span>
-                  </div>
-
-                  {/* Title & Description */}
-                  <h3 className="text-base font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-100 transition group-hover:text-orange-600 dark:group-hover:text-orange-400">
-                    {tool.name}
-                  </h3>
-                  <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-2">
-                    {tool.tagline}
-                  </p>
-                </div>
-
-                {/* Footer Bar */}
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-4">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    {tool.badge}
-                  </span>
-                  <span className="flex items-center gap-1 text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 transition group-hover:text-orange-700 dark:group-hover:text-orange-300">
-                    Launch Tool <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-1" />
+          {filteredTools.map((tool) => (
+            <Link
+              key={tool.id}
+              href={tool.href}
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-6 transition-colors duration-200 hover:border-[#FF8A00]/60"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-medium text-[#FF8A00]">
+                    {tool.label}
                   </span>
                 </div>
-              </Link>
-            );
-          })}
+
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors">
+                  {tool.name}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
+                  {tool.tagline}
+                </p>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#FF8A00] transition-colors">
+                <span>Open tool</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>

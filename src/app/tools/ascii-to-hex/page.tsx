@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'ASCII to Hex Converter — Free Online Character Encoder',
     description:
-      'Convert ASCII and UTF-8 characters to clean hexadecimal representations with zero latency in your browser.',
+      'Convert ASCII and UTF-8 characters to clean hexadecimal representations directly in your browser.',
     url: 'https://toolty.online/tools/ascii-to-hex',
     siteName: 'TOOLty',
     images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'ASCII to Hex Converter' }],
@@ -111,7 +111,7 @@ export default function AsciiToHexPage() {
       'Configurable delimiters (space, comma, 0x, \\x)',
       'Uppercase and lowercase hex toggles',
       'Two-way Hex to ASCII reverse decoding',
-      'Zero-latency browser-native execution',
+      'Instant browser-based conversion',
     ],
   });
 

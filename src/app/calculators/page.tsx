@@ -5,9 +5,9 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 
 export const metadata: Metadata = {
-  title: 'Free Online Calculators — Finance, Math & Science Suite | TOOLty',
+  title: 'Free Online Calculators — Finance, Math & Science | TOOLty',
   description:
-    'Explore 19 dedicated, zero-latency calculation engines across financial planning, business margins, mathematics, physics, geometry, health, and engineering.',
+    'Explore 19 free online calculators across financial planning, business margins, math, physics, geometry, health, and engineering.',
   openGraph: {
     title: 'Free Online Calculators — Finance, Math & Science Suite',
     description: 'Explore 19 dedicated calculation engines with real-time mathematical formulas and visual breakdowns.',

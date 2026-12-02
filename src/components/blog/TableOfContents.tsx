@@ -44,12 +44,13 @@ export function TableOfContents({ items }: TableOfContentsProps) {
   if (items.length === 0) return null;
 
   return (
-    <nav className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 shadow-xs">
-      <div className="mb-4 flex items-center gap-2 border-b border-slate-200/80 pb-3">
-        <AlignLeft className="h-4 w-4 text-indigo-600" />
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-          Table of Contents
-        </h3>
+    <nav
+      aria-label="On this page"
+      className="border-l border-slate-200 dark:border-slate-800 pl-4 py-1"
+    >
+      <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+        <AlignLeft className="h-3.5 w-3.5 text-[#FF8A00]" />
+        <span>On this page</span>
       </div>
 
       <ul className="space-y-1.5 text-xs">
@@ -58,7 +59,7 @@ export function TableOfContents({ items }: TableOfContentsProps) {
           return (
             <li
               key={item.id}
-              className={`${item.level === 3 ? 'pl-3.5' : 'pl-0'}`}
+              className={item.level === 3 ? 'pl-3' : 'pl-0'}
             >
               <a
                 href={`#${item.id}`}
@@ -66,25 +67,18 @@ export function TableOfContents({ items }: TableOfContentsProps) {
                   e.preventDefault();
                   const target = document.getElementById(item.id);
                   if (target) {
-                    const top = target.getBoundingClientRect().top + window.scrollY - 100;
+                    const top = target.getBoundingClientRect().top + window.scrollY - 96;
                     window.scrollTo({ top, behavior: 'smooth' });
                     setActiveId(item.id);
                   }
                 }}
-                className={`group flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-all ${
+                className={`block py-1 leading-snug transition-colors ${
                   isActive
-                    ? 'bg-indigo-50 font-semibold text-indigo-700 shadow-2xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'font-semibold text-[#FF8A00]'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full transition-all ${
-                    isActive
-                      ? 'bg-indigo-600 scale-125'
-                      : 'bg-slate-300 group-hover:bg-slate-400'
-                  }`}
-                />
-                <span className="truncate">{item.text}</span>
+                {item.text}
               </a>
             </li>
           );

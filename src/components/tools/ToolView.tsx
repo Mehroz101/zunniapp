@@ -63,7 +63,7 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
                     Key Engine Capabilities
                   </h2>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Engineered for maximum fidelity, RFC standards compliance, and deterministic execution safety.
+                    Clean formatting and standard syntax handling right in your browser.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -90,7 +90,7 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
                     How to Use {tool.name}
                   </h2>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Follow these simple steps for deterministic output execution.
+                    Follow these steps to get clean output.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

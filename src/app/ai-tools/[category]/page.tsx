@@ -42,8 +42,8 @@ const STATIC_CATEGORY_FALLBACKS: Record<string, { name: string; description: str
     description: 'Robots.txt generators, XML sitemap builders, JSON-LD schemas, and SERP auditors.',
   },
   text: {
-    name: 'AI Models & Neural Utilities',
-    description: 'Prompt optimizers, text analyzers, readability checkers, and AI utilities.',
+    name: 'Text & Writing Utilities',
+    description: 'Text formatting helpers, readability checkers, and summarization utilities.',
   },
   writing: {
     name: 'Developer Text & NLP Tools',

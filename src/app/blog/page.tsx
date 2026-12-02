@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, Sparkles, Newspaper } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getArticlePublicPath, getCmsArticles } from '@/lib/cms';
 import { slugify } from '@/lib/utils';
@@ -176,39 +176,28 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
         {/* Breadcrumb Header */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-6"
+          className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6"
         >
-          <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
+          <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
             Home
           </Link>
           <ChevronRight className="h-3 w-3 text-slate-400 dark:text-slate-600" />
-          <span className="text-slate-900 dark:text-slate-200 font-medium">Blog & Insights</span>
+          <span className="text-slate-900 dark:text-slate-200 font-medium">Blog</span>
         </nav>
 
         {/* Hero Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-slate-200 dark:border-slate-800">
-          <div className="max-w-2xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-mono text-slate-700 dark:text-slate-300">
-              <Newspaper className="h-3.5 w-3.5 text-[#FF8A00]" />
-              TOOLty Intelligence Dispatches
-            </div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-slate-200 dark:border-slate-800">
+          <div className="max-w-2xl space-y-3">
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-              AI News, Guides &{' '}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-                Technical Insights
-              </span>
+              Blog
             </h1>
             <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Curated intelligence covering frontier artificial intelligence releases, architectural
-              breakdowns, production prompt engineering, and deep machine learning tutorials.
+              Practical articles, walkthroughs, and updates on web development, SEO, and online tools.
             </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-xs font-mono text-slate-600 dark:text-slate-400 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{posts.length} Live Articles</span>
-            </div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            {posts.length} published articles
           </div>
         </div>
 
@@ -221,18 +210,13 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
           />
         </section>
 
-        {/* Newsletter CTA Section */}
-        <section className="mt-20 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-8 sm:p-12 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-orange-500/20 bg-orange-500/10 text-xs font-mono text-orange-600 dark:text-[#FF8A00] mb-4">
-            <Sparkles className="h-3.5 w-3.5 text-[#FF8A00]" />
-            Direct To Your Inbox
-          </div>
+        {/* Newsletter Section */}
+        <section className="mt-20 border-t border-slate-200 dark:border-slate-800 pt-14 pb-4 text-center max-w-2xl mx-auto">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-3">
-            Stay Ahead of Frontier AI Developments
+            Get new articles by email
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6">
-            Join thousands of developers and AI leaders receiving our weekly deep-dive into models,
-            tools, and production workflows.
+            Subscribe to receive occasional updates when new articles and tools are published.
           </p>
           <div className="max-w-md mx-auto">
             <NewsletterForm />

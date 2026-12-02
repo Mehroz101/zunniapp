@@ -120,7 +120,7 @@ export default async function ToolDetailPage({ params }: PageProps) {
       inputPlaceholder: 'Paste your input here...',
       outputLabel: 'Processed Output',
       sampleInput: '',
-      features: (dbTool.config as any)?.features || ['Zero-latency execution', 'Browser-native privacy'],
+      features: (dbTool.config as any)?.features || ['Instant browser output', 'Private local processing'],
       howToSteps: [
         { title: 'Input data', description: 'Paste or upload content to process.' },
         { title: 'Execute', description: 'Click run or press Ctrl+Enter to process.' },

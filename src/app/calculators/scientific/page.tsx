@@ -64,8 +64,8 @@ export default function ScientificCalculatorsPage() {
           initialCategory="specialized"
           badgeText="SCIENTIFIC & SPECIALIZED ENGINES"
           headingTitle="Scientific & Engineering"
-          headingAccent="Calculation Suite"
-          headingSubtitle="Explore mathematical, physical kinematics, electrical resistance, chemical molar, and geometric calculation engines with zero server latency."
+          headingAccent="Calculators"
+          headingSubtitle="Explore math, physics, electronics, chemistry, and geometry calculators right in your browser."
         />
       </main>
 

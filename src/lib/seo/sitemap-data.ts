@@ -68,7 +68,6 @@ export async function buildDynamicSitemapEntries(): Promise<MetadataRoute.Sitema
     { url: `${baseUrl}/`, lastModified: latestEditorialDate || now, changeFrequency: 'daily', priority: 1.0 },
     { url: `${baseUrl}/tools`, lastModified: now, changeFrequency: 'daily', priority: 0.95 },
     { url: `${baseUrl}/ai-tools`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/toolkits`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${baseUrl}/calculators`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/calculators/finance`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/calculators/scientific`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },

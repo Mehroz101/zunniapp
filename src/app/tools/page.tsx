@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Sparkles, Terminal, ShieldCheck, Zap } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
@@ -11,27 +9,27 @@ import { ToolDefinition } from '@/lib/tools/types';
 import { buildCollectionPageSchema, buildBreadcrumbSchema } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free Developer & Technical SEO Tools Suite | TOOLty',
+  title: 'Free Developer & Technical SEO Tools | TOOLty',
   description:
-    'Explore 26+ production-ready developer compilers, AST code converters, and technical SEO diagnostic suites. Fast, interactive, 100% free with zero paywalls.',
+    'Explore free browser-based developer tools, code converters, formatters, and technical SEO checkers with no signup required.',
   alternates: {
     canonical: 'https://toolty.online/tools',
   },
   openGraph: {
-    title: 'Free Developer & Technical SEO Tools Suite | TOOLty',
+    title: 'Free Developer & Technical SEO Tools | TOOLty',
     description:
-      'Explore 26+ production-ready developer compilers, AST code converters, and technical SEO diagnostic suites.',
+      'Explore free browser-based developer tools, code converters, formatters, and SEO checkers.',
     url: 'https://toolty.online/tools',
     siteName: 'TOOLty',
-    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
+    images: [{ url: '/icon.svg', width: 512, height: 512 }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Developer & Technical SEO Tools Suite | TOOLty',
+    title: 'Free Developer & Technical SEO Tools | TOOLty',
     description:
-      '26+ deterministic developer compilers, code converters, and technical SEO utilities.',
-    images: ['/og-default.png'],
+      'Free browser-based developer tools, code converters, and SEO checkers.',
+    images: ['/icon.svg'],
   },
 };
 
@@ -74,7 +72,7 @@ export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) 
       inputPlaceholder: 'Enter input...',
       outputLabel: 'Output',
       sampleInput: '',
-      features: (t.config as any)?.features || ['Live execution', 'Zero telemetry'],
+      features: (t.config as any)?.features || ['Runs in browser', 'No account required'],
       howToSteps: [
         { title: 'Input your data', description: 'Paste or upload content.' },
         { title: 'Run tool', description: 'Process your data instantly.' },
@@ -127,36 +125,27 @@ export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) 
             initialQuery={initialQuery}
           />
 
-          {/* Value Prop Banner */}
-          <div className="mt-20 rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#07090f] p-8 sm:p-12">
+          {/* Value Summary */}
+          <div className="mt-20 rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#07090f] p-8 sm:p-10">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="space-y-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-[#FF8A00]">
-                  <Zap className="h-5 w-5" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Sub-Millisecond Execution</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Compiled directly in browser Web Workers and modern native APIs for instant results with zero network overhead.
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Runs in Your Browser</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Tools run directly inside your browser tab so formatting and conversions happen right away.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Zero Data Transmission</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Tokens, cryptographic keys, and proprietary code payloads remain strictly within your local browser memory.
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Private by Default</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Tokens, strings, and code snippets in client-side tools stay on your device.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-                  <Terminal className="h-5 w-5" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Deterministic Compilers</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Zero superficial mock states. Real AST traversal, schema compliance, and RFC-validated outputs.
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Consistent Formatting</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Standard parsers keep conversions predictable across JSON, YAML, HTML, CSS, SQL, and regex patterns.
                 </p>
               </div>
             </div>
@@ -164,9 +153,9 @@ export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) 
 
           {/* Newsletter Call to Action */}
           <div className="mt-20 text-center max-w-xl mx-auto">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Stay Ahead of Developer Tooling</h3>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Get weekly updates on new AST converters, SEO benchmarks, and neural code workflows.
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Get Updates on New Tools</h3>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Receive occasional emails when new converters and SEO checkers are added.
             </p>
             <div className="mt-6">
               <NewsletterForm />

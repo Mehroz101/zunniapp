@@ -144,7 +144,7 @@ export function ArticleContent({ contentMd }: ArticleContentProps) {
           token: Tokens.Paragraph
         ) {
           const body = this.parser.parseInline(token.tokens);
-          return `<p class="my-4 text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-normal">${body}</p>\n`;
+          return `<p class="my-5 text-slate-700 dark:text-slate-300 text-base sm:text-[17px] leading-[1.8] font-normal">${body}</p>\n`;
         },
 
         codespan(token: Tokens.Codespan) {
@@ -209,7 +209,7 @@ export function ArticleContent({ contentMd }: ArticleContentProps) {
   return (
     <div
       ref={containerRef}
-      className="article-body tiptap prose dark:prose-invert max-w-none font-sans text-slate-800 dark:text-slate-200 antialiased"
+      className="article-body tiptap prose dark:prose-invert max-w-none font-sans text-base sm:text-[17px] leading-[1.8] text-slate-800 dark:text-slate-200 antialiased"
       dangerouslySetInnerHTML={{ __html: htmlContent }}
     />
   );

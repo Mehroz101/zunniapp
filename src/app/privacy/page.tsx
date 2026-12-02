@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { getCanonicalSiteUrl } from '@/lib/seo';
@@ -10,14 +10,14 @@ const siteUrl = getCanonicalSiteUrl();
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Learn how TOOLty handles browser-native utilities, zero-telemetry tool execution, analytics, and newsletter subscriptions.',
+    'Learn how TOOLty handles client-side browser utilities, analytics, and newsletter subscriptions.',
   alternates: {
     canonical: `${siteUrl}/privacy`,
   },
   openGraph: {
     title: 'Privacy Policy | TOOLty',
     description:
-      'Learn how TOOLty handles browser-native utilities, zero-telemetry tool execution, and privacy protections.',
+      'Learn how TOOLty handles client-side browser utilities and privacy protections.',
     url: `${siteUrl}/privacy`,
     siteName: 'TOOLty',
     type: 'website',
@@ -32,19 +32,14 @@ export default function PrivacyPolicyPage() {
       <main className="flex-1 pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400"
+          className="mb-6 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
         >
-          <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
+          <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5 opacity-60" />
           <span className="text-slate-900 dark:text-white font-semibold">Privacy Policy</span>
         </nav>
-
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 mb-4">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          <span>ZERO-TELEMETRY ARCHITECTURE</span>
-        </div>
 
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950 dark:text-white mb-4">
           Privacy Policy
