@@ -157,7 +157,7 @@ export function Footer() {
             <Link href="/terms" className="hover:text-slate-900 dark:hover:text-white transition-colors">
               Terms
             </Link>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-0.5">
               <Link href="/sitemap.xml" className="hover:text-slate-900 dark:hover:text-white transition-colors">
                 Sitemap
               </Link>
@@ -167,9 +167,9 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label="Admin Panel"
                 title="Admin Panel"
-                className="inline-flex items-center justify-center text-slate-400 hover:text-[#FF8A00] transition-colors"
+                className="inline-flex items-center justify-center p-1 text-slate-300/70 dark:text-slate-700/80 hover:text-[#FF8A00] transition-colors"
               >
-                <ArrowUpRight className="w-[11px] h-[11px]" />
+                <ArrowUpRight className="w-[5px] h-[5px]" strokeWidth={2.5} />
               </a>
             </span>
           </div>

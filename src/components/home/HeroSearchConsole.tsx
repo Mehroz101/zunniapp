@@ -106,7 +106,8 @@ export function HeroSearchConsole() {
               }
             }
           }}
-          placeholder="Search 50+ tools, compilers, calculators..."
+          placeholder=""
+          aria-label="Search tools and calculators"
           className="w-full py-3.5 sm:py-4 pl-3 sm:pl-3.5 pr-20 sm:pr-28 text-[15px] sm:text-base text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 bg-transparent outline-none focus:ring-0"
         />
 

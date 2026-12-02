@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
 import type { LiveCategory } from '@/lib/data';
 
 interface CategoryGridProps {
@@ -74,24 +73,15 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
             <Link
               key={cat.slug}
               href={`/ai-tools/${cat.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-6 transition-colors duration-200 hover:border-[#FF8A00]/60"
+              className="group flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-6 transition-colors duration-200 hover:border-[#FF8A00]/60"
             >
-              <div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors">
-                  {cat.name}
-                </h3>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors">
+                {cat.name}
+              </h3>
 
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
-                  {cat.description ?? `Explore ${cat.name} online tools.`}
-                </p>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4 text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#FF8A00] transition-colors">
-                <span>
-                  {cat.toolCount > 0 ? `${cat.toolCount} tools` : 'Browse category'}
-                </span>
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
+                {cat.description ?? `Explore ${cat.name} online tools.`}
+              </p>
             </Link>
           ))}
         </div>

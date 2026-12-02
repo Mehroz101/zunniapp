@@ -159,14 +159,6 @@ export function Navbar() {
           )}
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <Link
-              href="/tools"
-              onClick={() => setActiveDropdown(null)}
-              className="hidden sm:inline-flex min-h-[40px] px-4 py-2 rounded-full text-xs font-bold text-slate-950 bg-[#FF8A00] hover:bg-[#ff9e2e] active:scale-95 transition-colors items-center cursor-pointer"
-            >
-              All Tools
-            </Link>
-
             <ThemeToggle />
 
             <button

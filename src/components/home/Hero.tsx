@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { HeroSearchConsole } from './HeroSearchConsole';
 import type { LivePlatformStats } from '@/lib/data';
 
@@ -37,23 +36,6 @@ export function Hero({ stats: _stats }: HeroProps) {
               {chip.label}
             </Link>
           ))}
-        </div>
-
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm sm:max-w-none">
-          <Link
-            href="/tools"
-            className="w-full sm:w-auto rounded-full bg-[#FF8A00] hover:bg-[#ff9e2e] text-slate-950 px-7 py-3 text-sm font-bold transition-colors active:scale-95 flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
-          >
-            <span>Browse all tools</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
-          </Link>
-
-          <Link
-            href="/calculators"
-            className="w-full sm:w-auto rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors active:scale-95 flex items-center justify-center min-h-[44px]"
-          >
-            Open calculators
-          </Link>
         </div>
       </div>
     </section>
