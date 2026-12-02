@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
-import { contentTypeToFormatKey, getArticlePublicPath, getCmsArticles, type CmsFormatKey } from '@/lib/cms';
+import { getArticlePublicPath, getCmsArticles } from '@/lib/cms';
 import { CALCULATORS_REGISTRY } from '@/lib/config/calculators';
 import { getCanonicalSiteUrl } from '@/lib/seo';
 import { getAllTools } from '@/lib/tools/registry';
@@ -29,17 +29,12 @@ export async function buildDynamicSitemapEntries(): Promise<MetadataRoute.Sitema
     getCmsArticles('ALL', 500).catch(() => []),
   ]);
 
-  // Track latest update per editorial hub so Google re-crawls hubs when fresh articles publish
-  const latestByFormat: Partial<Record<CmsFormatKey, Date>> = {};
   let latestEditorialDate: Date | undefined;
 
   for (const art of cmsArticles) {
     if (!art.slug) continue;
     const modDate = new Date(art.updatedAt || art.publishedAt || now);
     if (Number.isNaN(modDate.getTime())) continue;
-    const fmt = contentTypeToFormatKey(art.contentType);
-    const prev = latestByFormat[fmt];
-    if (!prev || modDate > prev) latestByFormat[fmt] = modDate;
     if (!latestEditorialDate || modDate > latestEditorialDate) latestEditorialDate = modDate;
   }
 

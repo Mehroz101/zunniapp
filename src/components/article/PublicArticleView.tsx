@@ -15,7 +15,7 @@ import { Footer } from '@/components/home/Footer';
 import { ArticleContent } from '@/components/blog/ArticleContent';
 import { TableOfContents, type TocItem } from '@/components/blog/TableOfContents';
 
-export type ArticleFormatType = 'blog' | 'guide' | 'news' | 'glossary' | 'compare';
+export type ArticleFormatType = 'blog';
 
 export interface PublicArticleData {
   id: string;
@@ -54,15 +54,10 @@ interface PublicArticleViewProps {
   tocItems?: TocItem[];
 }
 
-const FORMAT_META: Record<
-  ArticleFormatType,
-  { path: string; shortLabel: string; sectionLabel: string }
-> = {
-  blog: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
-  guide: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
-  news: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
-  glossary: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
-  compare: { path: '/blog', shortLabel: 'Blog', sectionLabel: 'Blog' },
+const BLOG_META = {
+  path: '/blog',
+  shortLabel: 'Blog',
+  sectionLabel: 'Blog',
 };
 
 export function PublicArticleView({
@@ -72,7 +67,7 @@ export function PublicArticleView({
 }: PublicArticleViewProps) {
   const [copied, setCopied] = useState(false);
 
-  const meta = FORMAT_META[article.type] || FORMAT_META.blog;
+  const meta = BLOG_META;
   const hasToc = tocItems.length > 0;
 
   const formattedDate = new Date(article.createdAt).toLocaleDateString('en-US', {
@@ -259,12 +254,10 @@ export function PublicArticleView({
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {relatedArticles.map((rel) => {
-                  const relMeta = FORMAT_META[rel.type] || FORMAT_META.blog;
-                  return (
+                {relatedArticles.map((rel) => (
                     <Link
                       key={rel.id}
-                      href={`${relMeta.path}/${rel.slug}`}
+                      href={`/blog/${rel.slug}`}
                       className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 hover:border-[#FF8A00]/50 transition-colors flex flex-col justify-between"
                     >
                       <div>
@@ -281,8 +274,7 @@ export function PublicArticleView({
                         <span className="text-[#FF8A00] font-medium">Read more</span>
                       </div>
                     </Link>
-                  );
-                })}
+                ))}
               </div>
             </div>
           )}

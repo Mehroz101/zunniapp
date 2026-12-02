@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import {
   extractArticleHeadings,
   getArticlePublicPath,
   getCmsArticleBySlug,
   getCmsArticles,
-  type CmsFormatKey,
 } from '@/lib/cms';
 import {
   buildBreadcrumbSchema,
@@ -15,22 +14,9 @@ import {
 } from '@/lib/seo';
 import {
   PublicArticleView,
-  type ArticleFormatType,
   type PublicArticleData,
   type RelatedArticleItem,
 } from '@/components/article/PublicArticleView';
-
-const BLOG_CFG: {
-  viewType: ArticleFormatType;
-  sectionLabel: string;
-  titleSuffix: string;
-  fallbackDescription: string;
-} = {
-  viewType: 'blog',
-  sectionLabel: 'Blog',
-  titleSuffix: 'Blog',
-  fallbackDescription: 'Read technical articles, tutorials, and tool workflows on TOOLty.',
-};
 
 function resolveAbsoluteImage(img?: string | null): string {
   const siteUrl = getCanonicalSiteUrl();
@@ -39,27 +25,25 @@ function resolveAbsoluteImage(img?: string | null): string {
   return `${siteUrl}${img.startsWith('/') ? '' : '/'}${img}`;
 }
 
-export async function buildArticlePageMetadata(
-  slug: string,
-  _format: CmsFormatKey = 'blog'
-): Promise<Metadata> {
+export async function buildArticlePageMetadata(slug: string): Promise<Metadata> {
   const siteUrl = getCanonicalSiteUrl();
   const article = await getCmsArticleBySlug(slug);
+  const fallbackDescription = 'Read practical articles, tutorials, and tool workflows on TOOLty.';
 
   if (!article) {
     const fallbackTitle = slug
       .replace(/-/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
     return {
-      title: `${fallbackTitle} | ${BLOG_CFG.titleSuffix}`,
-      description: BLOG_CFG.fallbackDescription,
+      title: `${fallbackTitle} | Blog`,
+      description: fallbackDescription,
     };
   }
 
-  const pageTitle = article.seoMeta?.title || `${article.title} | ${BLOG_CFG.titleSuffix}`;
+  const pageTitle = article.seoMeta?.title || `${article.title} | Blog`;
   const pageDescription =
-    article.seoMeta?.description || article.excerpt || BLOG_CFG.fallbackDescription;
-  const defaultCanonical = `${siteUrl}${getArticlePublicPath(article.slug, article.contentType)}`;
+    article.seoMeta?.description || article.excerpt || fallbackDescription;
+  const defaultCanonical = `${siteUrl}${getArticlePublicPath(article.slug)}`;
   const rawCanonical = article.seoMeta?.canonical;
   const isExternalCanonical =
     Boolean(rawCanonical?.startsWith('http')) && !rawCanonical?.startsWith(siteUrl);
@@ -96,17 +80,7 @@ export async function buildArticlePageMetadata(
   };
 }
 
-export async function UnifiedArticlePage({
-  slug,
-  format = 'blog',
-}: {
-  slug: string;
-  format?: CmsFormatKey;
-}) {
-  if (format !== 'blog') {
-    permanentRedirect(`/blog/${slug}`);
-  }
-
+export async function UnifiedArticlePage({ slug }: { slug: string }) {
   const article = await getCmsArticleBySlug(slug);
   if (!article) {
     notFound();
@@ -155,7 +129,7 @@ export async function UnifiedArticlePage({
 
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', item: siteUrl },
-    { name: BLOG_CFG.sectionLabel, item: `${siteUrl}/blog` },
+    { name: 'Blog', item: `${siteUrl}/blog` },
     { name: article.title, item: canonicalUrl },
   ]);
 

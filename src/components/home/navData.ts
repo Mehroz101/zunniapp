@@ -132,10 +132,6 @@ export const MEGA_MENUS: MegaMenuConfig[] = [
         href: '/tools/schema-markup-generator',
       },
       {
-        name: 'Robots.txt Generator & Validator',
-        href: '/tools/robots-txt-generator',
-      },
-      {
         name: 'XML Sitemap Generator',
         href: '/tools/xml-sitemap-generator',
       },

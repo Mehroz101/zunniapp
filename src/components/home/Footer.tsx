@@ -1,6 +1,5 @@
-import React from 'react';
 import Link from 'next/link';
-import { Lock, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { FooterNewsletter } from './FooterNewsletter';
 
@@ -18,7 +17,7 @@ export function Footer() {
                 Stay updated on new tools
               </h3>
               <p className="mt-2.5 max-w-xl text-sm sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-                Get occasional email updates when we add new utilities, calculators, and articles to the site.
+                Get occasional email updates when we add new utilities, calculators, and blog posts.
               </p>
             </div>
 
@@ -29,7 +28,7 @@ export function Footer() {
         </div>
 
         {/* Footer Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-8 pb-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-14">
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center">
               <BrandLogo size={30} />
@@ -117,32 +116,14 @@ export function Footer() {
 
           <div>
             <h4 className="mb-4 text-xs font-bold text-slate-900 dark:text-slate-100">
-              Blog
+              Company
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/blog" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  All Blog Articles
+                  Blog
                 </Link>
               </li>
-              <li>
-                <Link href="/sitemap.xml" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  Sitemap
-                </Link>
-              </li>
-              <li>
-                <Link href="/rss.xml" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  RSS Feed
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-4 text-xs font-bold text-slate-900 dark:text-slate-100">
-              Company
-            </h4>
-            <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/privacy" className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                   Privacy Policy
@@ -161,18 +142,6 @@ export function Footer() {
                   Contact Support
                 </a>
               </li>
-              <li className="pt-2">
-                <a
-                  href="https://aiiseverythingdashboard.vercel.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors text-[11px] font-medium"
-                >
-                  <Lock className="w-3 h-3 text-[#FF8A00]" />
-                  <span>Admin Panel</span>
-                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                </a>
-              </li>
             </ul>
           </div>
         </div>
@@ -188,9 +157,21 @@ export function Footer() {
             <Link href="/terms" className="hover:text-slate-900 dark:hover:text-white transition-colors">
               Terms
             </Link>
-            <Link href="/sitemap.xml" className="hover:text-slate-900 dark:hover:text-white transition-colors">
-              Sitemap
-            </Link>
+            <span className="inline-flex items-center gap-1.5">
+              <Link href="/sitemap.xml" className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                Sitemap
+              </Link>
+              <a
+                href="https://aiiseverythingdashboard.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Admin Panel"
+                title="Admin Panel"
+                className="inline-flex items-center justify-center text-slate-400 hover:text-[#FF8A00] transition-colors"
+              >
+                <ArrowUpRight className="w-[11px] h-[11px]" />
+              </a>
+            </span>
           </div>
 
           <div className="flex items-center gap-3">

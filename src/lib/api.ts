@@ -103,5 +103,4 @@ export interface ToolCategory {
 interface SearchResults {
   tools?: Partial<Tool>[];
   posts?: Partial<Post>[];
-  glossary?: Array<{ id: string; term: string; slug: string; definition: string }>;
 }

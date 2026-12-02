@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
 
     const filter: Record<string, unknown> = {};
 
-    if (type && ['guide', 'news'].includes(type)) {
+    if (type && ['blog', 'guide', 'news'].includes(type)) {
       filter.type = type;
     }
 
@@ -116,7 +116,6 @@ export async function POST(req: NextRequest) {
       title,
       slug: customSlug,
       content,
-      type = 'guide',
       category,
       featuredImage,
       coverImage, // alias for backwards compatibility
@@ -165,7 +164,7 @@ export async function POST(req: NextRequest) {
       title: title.trim(),
       slug: uniqueSlug,
       content,
-      type: ['guide', 'news'].includes(type) ? type : 'guide',
+      type: 'blog',
       category: category.trim(),
       featuredImage: image,
       seo: {

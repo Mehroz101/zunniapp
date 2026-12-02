@@ -9,10 +9,10 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  return buildArticlePageMetadata(slug, 'blog');
+  return buildArticlePageMetadata(slug);
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  return <UnifiedArticlePage slug={slug} format="blog" />;
+  return <UnifiedArticlePage slug={slug} />;
 }

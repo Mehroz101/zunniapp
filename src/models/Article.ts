@@ -4,7 +4,7 @@ export interface IArticle extends Document {
   title: string;
   slug: string;
   content: string; // Sanitized HTML from Tiptap
-  type: 'guide' | 'news';
+  type: 'blog' | 'guide' | 'news';
   category: string;
   featuredImage?: string; // Points to /api/images/[id] or external URL
   seo: {
@@ -22,7 +22,7 @@ const ArticleSchema = new Schema<IArticle>(
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     content: { type: String, required: true },
-    type: { type: String, enum: ['guide', 'news'], default: 'guide', index: true },
+    type: { type: String, enum: ['blog', 'guide', 'news'], default: 'blog', index: true },
     category: { type: String, required: true, trim: true },
     featuredImage: { type: String, default: '' },
     seo: {

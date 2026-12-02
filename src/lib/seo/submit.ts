@@ -257,7 +257,7 @@ export async function syncAndSubmitSeo(options: {
   const rssUrl = `${siteUrl}/rss.xml`;
 
   const revalidateTargets = Array.from(
-    new Set(['/', '/blog', '/guides', '/news', '/glossary', '/compare', '/sitemap.xml', '/rss.xml', ...(options.pathsToRevalidate || [])])
+    new Set(['/', '/blog', '/sitemap.xml', '/rss.xml', ...(options.pathsToRevalidate || [])])
   );
 
   for (const p of revalidateTargets) {

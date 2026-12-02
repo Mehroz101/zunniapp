@@ -41,8 +41,8 @@ export default async function EditArticlePage({ params }: EditArticlePageProps) 
     title: (raw.title as string) || '',
     slug: (raw.slug as string) || '',
     content: (raw.content as string) || '',
-    type: (raw.type as 'guide' | 'news') || 'guide',
-    category: (raw.category as string) || 'AI Utilities',
+    type: 'blog' as const,
+    category: (raw.category as string) || 'General',
     featuredImage: (raw.featuredImage as string) || '',
     seo: {
       title: ((raw.seo as { title?: string })?.title) || (raw.title as string) || '',

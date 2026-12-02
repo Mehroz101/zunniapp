@@ -3,8 +3,7 @@ import { connectToDatabase } from './db/mongodb';
 import { Article } from '@/models/Article';
 import { slugify } from './utils';
 
-export type CmsContentType = 'BLOG' | 'GUIDE' | 'NEWS' | 'GLOSSARY' | 'COMPARISON';
-export type CmsFormatKey = 'blog' | 'guides' | 'news' | 'glossary' | 'compare';
+export type CmsContentType = 'BLOG';
 
 export interface CmsArticle {
   id: string;
@@ -31,32 +30,6 @@ export interface CmsArticle {
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
-}
-
-export function normalizeContentType(raw?: string | null): CmsContentType {
-  const upper = String(raw || 'BLOG').trim().toUpperCase();
-  if (upper === 'COMPARE' || upper === 'COMPARISON') return 'COMPARISON';
-  if (upper === 'GUIDE' || upper === 'GUIDES') return 'GUIDE';
-  if (upper === 'NEWS') return 'NEWS';
-  if (upper === 'GLOSSARY') return 'GLOSSARY';
-  return 'BLOG';
-}
-
-export function contentTypeToFormatKey(contentType?: string | null): CmsFormatKey {
-  const ct = normalizeContentType(contentType);
-  if (ct === 'GUIDE') return 'guides';
-  if (ct === 'NEWS') return 'news';
-  if (ct === 'GLOSSARY') return 'glossary';
-  if (ct === 'COMPARISON') return 'compare';
-  return 'blog';
-}
-
-export function formatKeyToContentType(format: CmsFormatKey): CmsContentType {
-  if (format === 'guides') return 'GUIDE';
-  if (format === 'news') return 'NEWS';
-  if (format === 'glossary') return 'GLOSSARY';
-  if (format === 'compare') return 'COMPARISON';
-  return 'BLOG';
 }
 
 export function getArticlePublicPath(slug: string, _contentType?: string | null): string {
@@ -122,7 +95,6 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
     (Array.isArray(raw.categories) && raw.categories[0]) ||
     'General';
 
-  const contentType = normalizeContentType(raw.contentType || raw.type);
   const coverImage = raw.coverImage || raw.coverImageUrl || raw.ogImage || raw.featuredImage || null;
   const wordCount = plainText.split(/\s+/).filter(Boolean).length;
   const readingTimeMins =
@@ -150,7 +122,7 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
     categoryName: String(categoryName),
     categoryId: raw.categoryId ? String(raw.categoryId) : null,
     authorName: raw.author?.name || raw.authorName || 'TOOLty Editorial',
-    contentType,
+    contentType: 'BLOG',
     readingTimeMins,
     viewCount: Number(raw.viewCount) || 0,
     tags,
@@ -169,7 +141,7 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
 }
 
 /**
- * Fetches a single published article by slug (or ID) from:
+ * Fetches a single published blog article by slug (or ID) from:
  * 1) Direct Cloudflare D1 (if credentials present in runtime env)
  * 2) Vercel Dashboard public D1 feed (/api/public/posts/[slug])
  * 3) Local MongoDB (Prisma Post + Mongoose Article)
@@ -191,7 +163,7 @@ export async function getCmsArticleBySlug(slug: string): Promise<CmsArticle | nu
     return mapRawArticle(d1Rows[0]);
   }
 
-  // 2. Dashboard Public D1 Feed (works automatically without storing D1 secrets on Hostinger)
+  // 2. Dashboard Public D1 Feed
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4500);
@@ -234,7 +206,7 @@ export async function getCmsArticleBySlug(slug: string): Promise<CmsArticle | nu
     // Non-fatal fallback
   }
 
-  // 4. MongoDB Mongoose Article fallback (Guides / News studio)
+  // 4. MongoDB Mongoose Article fallback
   try {
     await connectToDatabase();
     const doc = (await Article.findOne({
@@ -274,10 +246,10 @@ export async function getCmsArticleBySlug(slug: string): Promise<CmsArticle | nu
 }
 
 /**
- * Fetches published articles across D1/Dashboard and MongoDB, optionally filtered by contentType.
+ * Fetches published blog articles across D1/Dashboard and MongoDB.
  */
 export async function getCmsArticles(
-  contentType: CmsContentType | 'ALL' = 'ALL',
+  _contentType: CmsContentType | 'ALL' = 'ALL',
   limit = 60
 ): Promise<CmsArticle[]> {
   const results = new Map<string, CmsArticle>();
@@ -288,16 +260,12 @@ export async function getCmsArticles(
     }
   };
 
-  const normalizedType = contentType === 'ALL' ? 'ALL' : normalizeContentType(contentType);
-
   // 1. Direct D1 (if env vars present)
   let loadedFromD1 = false;
-  const d1Sql =
-    normalizedType === 'ALL'
-      ? `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC LIMIT ?;`
-      : `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' AND UPPER(COALESCE(a.contentType, 'BLOG')) = ? ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC LIMIT ?;`;
-  const d1Params = normalizedType === 'ALL' ? [limit] : [normalizedType, limit];
-  const d1Rows = await queryD1Direct<Record<string, any>>(d1Sql, d1Params);
+  const d1Rows = await queryD1Direct<Record<string, any>>(
+    `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC LIMIT ?;`,
+    [limit]
+  );
   if (d1Rows) {
     loadedFromD1 = true;
     d1Rows.forEach((r) => addItem(mapRawArticle(r)));
@@ -309,7 +277,6 @@ export async function getCmsArticles(
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 4500);
       const qs = new URLSearchParams({ limit: String(limit) });
-      if (normalizedType !== 'ALL') qs.set('contentType', normalizedType);
       const res = await fetch(`${getDashboardApiBase()}/api/public/posts?${qs}`, {
         cache: 'no-store',
         signal: controller.signal,
@@ -329,10 +296,7 @@ export async function getCmsArticles(
   // 3. MongoDB Prisma Posts
   try {
     const prismaPosts = await prisma.post.findMany({
-      where: {
-        status: 'PUBLISHED',
-        ...(normalizedType !== 'ALL' ? { contentType: normalizedType } : {}),
-      },
+      where: { status: 'PUBLISHED' },
       include: { contentCategory: true, author: true },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
       take: limit,
@@ -342,20 +306,16 @@ export async function getCmsArticles(
     // Non-fatal
   }
 
-  // 4. MongoDB Mongoose Articles (guide / news)
-  if (normalizedType === 'ALL' || normalizedType === 'GUIDE' || normalizedType === 'NEWS') {
-    try {
-      await connectToDatabase();
-      const query: Record<string, any> = { status: 'published' };
-      if (normalizedType === 'GUIDE') query.type = 'guide';
-      if (normalizedType === 'NEWS') query.type = 'news';
-      const docs = (await Article.find(query).sort({ createdAt: -1 }).limit(limit).lean()) as Array<
-        Record<string, any>
-      >;
-      docs.forEach((d) => addItem(mapRawArticle(d)));
-    } catch {
-      // Non-fatal
-    }
+  // 4. MongoDB Mongoose Articles
+  try {
+    await connectToDatabase();
+    const docs = (await Article.find({ status: 'published' })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean()) as Array<Record<string, any>>;
+    docs.forEach((d) => addItem(mapRawArticle(d)));
+  } catch {
+    // Non-fatal
   }
 
   return Array.from(results.values()).slice(0, limit);

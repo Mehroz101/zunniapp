@@ -9,11 +9,9 @@ interface HeroProps {
 
 const POPULAR_CHIPS = [
   { label: 'Code Converters', href: '/tools' },
-  { label: 'SEO Tools', href: '/tools?category=seo' },
   { label: 'Developer Utilities', href: '/tools?category=dev' },
   { label: 'Finance Calculators', href: '/calculators/finance' },
   { label: 'Scientific Calculators', href: '/calculators/scientific' },
-  { label: 'Regex Tester', href: '/tools/regex-tester' },
 ];
 
 export function Hero({ stats: _stats }: HeroProps) {
@@ -23,10 +21,6 @@ export function Hero({ stats: _stats }: HeroProps) {
         <h1 className="text-[32px] sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] leading-[1.12] text-slate-950 dark:text-white max-w-4xl">
           Online tools and calculators for everyday work
         </h1>
-
-        <p className="mt-4 sm:mt-6 max-w-2xl text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-          Convert code, format data, validate SEO files, and run financial or scientific calculations right in your browser.
-        </p>
 
         <HeroSearchConsole />
 
@@ -61,12 +55,6 @@ export function Hero({ stats: _stats }: HeroProps) {
             Open calculators
           </Link>
         </div>
-
-        <ul className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          <li>Runs in your browser</li>
-          <li>No signup required</li>
-          <li>Free to use</li>
-        </ul>
       </div>
     </section>
   );

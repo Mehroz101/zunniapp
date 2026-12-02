@@ -130,7 +130,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     }
 
     if (body.readingTime !== undefined) existing.readingTime = Number(body.readingTime);
-    if (body.type && ['guide', 'news'].includes(body.type)) existing.type = body.type;
+    existing.type = 'blog';
     if (body.category !== undefined) existing.category = body.category.trim();
 
     const image = body.featuredImage !== undefined ? body.featuredImage : body.coverImage;

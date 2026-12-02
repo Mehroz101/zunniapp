@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ArrowRight, Command } from 'lucide-react';
+import { Search, Command } from 'lucide-react';
 import { SEARCH_TOOLS, type SearchToolItem } from '@/lib/tools/searchCatalog';
 
 export function HeroSearchConsole() {
@@ -116,11 +116,10 @@ export function HeroSearchConsole() {
           </kbd>
           <button
             type="submit"
-            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FF8A00] hover:bg-[#ff9e2e] text-slate-950 font-bold text-xs transition active:scale-95 shadow-xs cursor-pointer flex items-center gap-1"
+            className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#FF8A00] hover:bg-[#ff9e2e] text-slate-950 font-bold text-xs transition active:scale-95 shadow-xs cursor-pointer flex items-center justify-center"
             aria-label="Submit search"
           >
-            <ArrowRight className="h-4 w-4" />
-            <span className="hidden sm:inline">Go</span>
+            <span>Go</span>
           </button>
         </div>
       </form>

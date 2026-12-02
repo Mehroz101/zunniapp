@@ -16,9 +16,6 @@ import {
   Loader2,
   Eye,
   Trash2,
-  BookOpen,
-  Newspaper,
-  Sparkles,
   Search,
   ExternalLink,
 } from 'lucide-react';
@@ -30,7 +27,7 @@ interface ArticleStudioProps {
     title?: string;
     slug?: string;
     content?: string;
-    type?: 'guide' | 'news';
+    type?: 'blog' | 'guide' | 'news';
     category?: string;
     featuredImage?: string;
     seo?: {
@@ -43,12 +40,12 @@ interface ArticleStudioProps {
 }
 
 const PRESET_CATEGORIES = [
-  'AI Utilities',
-  'Coding Tools',
-  'Industry News',
-  'Tech Tutorials',
-  'Guides & Frameworks',
-  'Developer Workflow',
+  'Web Tools',
+  'Code Converters',
+  'SEO',
+  'Tutorials',
+  'Development',
+  'General',
 ];
 
 export function ArticleStudio({ initialData, isEditMode = false }: ArticleStudioProps) {
@@ -60,8 +57,8 @@ export function ArticleStudio({ initialData, isEditMode = false }: ArticleStudio
   const [slug, setSlug] = useState(initialData?.slug || '');
   const [isSlugLocked, setIsSlugLocked] = useState(true);
   const [content, setContent] = useState(initialData?.content || '');
-  const [type, setType] = useState<'guide' | 'news'>(initialData?.type || 'guide');
-  const [category, setCategory] = useState(initialData?.category || 'AI Utilities');
+  const type = 'blog' as const;
+  const [category, setCategory] = useState(initialData?.category || 'General');
   const [featuredImage, setFeaturedImage] = useState(initialData?.featuredImage || '');
   const [seoTitle, setSeoTitle] = useState(initialData?.seo?.title || '');
   const [seoDescription, setSeoDescription] = useState(initialData?.seo?.description || '');
@@ -316,7 +313,7 @@ export function ArticleStudio({ initialData, isEditMode = false }: ArticleStudio
               <RichTextEditor
                 content={content}
                 onChange={(html) => setContent(html)}
-                placeholder="Write your article, guides, or paste directly from Google Docs..."
+                placeholder="Write your blog article or paste directly from Google Docs..."
               />
             </div>
           </div>
@@ -331,36 +328,13 @@ export function ArticleStudio({ initialData, isEditMode = false }: ArticleStudio
                 Publishing Controls
               </h3>
 
-              {/* Section Type Segmented Pills */}
+              {/* Section Display */}
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
                   Content Section
                 </label>
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setType('guide')}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      type === 'guide'
-                        ? 'bg-white dark:bg-slate-800 text-[#FF8A00] shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Guide</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setType('news')}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      type === 'news'
-                        ? 'bg-white dark:bg-slate-800 text-[#FF8A00] shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Newspaper className="w-3.5 h-3.5" />
-                    <span>News</span>
-                  </button>
+                <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-[#FF8A00]">
+                  Blog (/blog)
                 </div>
               </div>
 

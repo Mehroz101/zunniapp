@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Plus, Edit3, Eye, FileText, Newspaper, BookOpen, Clock } from 'lucide-react';
+import { Plus, Edit3, Eye, FileText } from 'lucide-react';
 import { connectToDatabase } from '@/lib/db/mongodb';
 import { Article } from '@/models/Article';
 
@@ -33,10 +33,10 @@ export default async function AdminArticlesListPage() {
               <span>Editorial Studio</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              Articles, Guides &amp; News
+              Blog Articles
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Manage your technical publications, in-depth guides, and breaking news dispatches.
+              Manage your published blog articles and drafts.
             </p>
           </div>
 
@@ -57,7 +57,7 @@ export default async function AdminArticlesListPage() {
               No articles published yet
             </h3>
             <p className="text-xs text-slate-500 mt-1 mb-5 max-w-sm mx-auto">
-              Start drafting your first technical guide or AI news dispatch in the distraction-free editor.
+              Start drafting your first blog article in the editor.
             </p>
             <Link
               href="/admin/articles/create"
@@ -100,12 +100,8 @@ export default async function AdminArticlesListPage() {
 
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                          {art.type === 'news' ? (
-                            <Newspaper className="w-3 h-3 text-[#FF8A00]" />
-                          ) : (
-                            <BookOpen className="w-3 h-3 text-emerald-500" />
-                          )}
-                          <span className="capitalize">{String(art.type || 'guide')}</span>
+                          <FileText className="w-3 h-3 text-[#FF8A00]" />
+                          <span>Blog</span>
                         </span>
                       </td>
 

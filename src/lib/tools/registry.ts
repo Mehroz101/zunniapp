@@ -244,10 +244,10 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     categorySlug: 'seo',
     icon: 'Search',
     inputLabel: 'SERP Attributes (Key: Value)',
-    inputPlaceholder: 'title: Master Artificial Intelligence Workflows in 2026\nurl: https://toolty.online/guides/ai-workflows\ndescription: Step-by-step handbook covering neural code compilation, prompt engineering, and high-throughput agent tooling.',
+    inputPlaceholder: 'title: Web Development Workflows\nurl: https://toolty.online/blog/web-workflows\ndescription: Step-by-step walkthrough covering code conversion, formatting, and web SEO diagnostics.',
     outputLabel: 'Pixel Audit & SERP Report',
     outputLanguage: 'text',
-    sampleInput: 'title: TOOLty — 26+ Free Developer Tools, Neural Compilers & AI News\nurl: https://toolty.online/ai-tools\ndescription: Explore the definitive directory of free developer converters, AST parsers, SEO diagnostic engines, and technical tutorials with zero paywalls.',
+    sampleInput: 'title: TOOLty — Free Online Developer Tools & Calculators\nurl: https://toolty.online/tools\ndescription: Explore free browser-based code converters, formatters, SEO checks, and technical blog articles.',
     features: [
       'Calculates accurate proportional Arial 20px / 14px font pixel widths',
       'Detects desktop (600px) and mobile (580px) title truncations',
