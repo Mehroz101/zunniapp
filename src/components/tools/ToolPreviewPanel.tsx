@@ -157,8 +157,8 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
               onError={() => setFailedImageUrl(String(meta.imageUrl))}
               className={
                 isSummarySmall
-                  ? 'w-28 h-28 object-cover shrink-0 bg-slate-100 dark:bg-slate-800'
-                  : 'w-full h-40 object-cover bg-slate-100 dark:bg-slate-800'
+                  ? 'w-28 h-28 object-contain shrink-0 bg-slate-50 dark:bg-slate-900 p-1'
+                  : 'w-full h-40 object-contain bg-slate-50 dark:bg-slate-900 p-2'
               }
             />
           ) : (
