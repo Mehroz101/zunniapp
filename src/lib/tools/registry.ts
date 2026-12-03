@@ -100,24 +100,25 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     slug: 'xml-sitemap-generator',
     name: 'XML Sitemap Generator & Tag Validator',
     tagline: 'Generate schema-compliant XML sitemaps validating against RFC 3986 with priority and changefreq settings.',
-    description: 'Provide clean indexation maps to Google Search Console and Bing Webmaster Tools. Features automatic XML entity escaping and URL health validation.',
+    description: 'Provide clean indexation maps to Google Search Console and Bing Webmaster Tools. Features automatic XML entity escaping, relative path resolution, and URL health validation.',
     category: 'seo',
     categoryName: 'SEO Diagnostics',
     categorySlug: 'seo',
     icon: 'FileCode2',
-    inputLabel: 'Paste URLs (One URL per line)',
-    inputPlaceholder: 'https://example.com\nhttps://example.com/blog\nhttps://example.com/tools',
+    inputLabel: 'Paste URLs (One URL or path per line)',
+    inputPlaceholder: 'https://example.com\nhttps://example.com/blog\n/tools',
     outputLabel: 'Standard sitemap.xml Output',
     outputLanguage: 'xml',
-    sampleInput: 'https://toolty.online\nhttps://toolty.online/ai-tools\nhttps://toolty.online/blog\nhttps://toolty.online/tools/robots-txt-generator\nhttps://toolty.online/tools/json-to-typescript',
+    sampleInput: 'https://toolty.online\nhttps://toolty.online/tools\nhttps://toolty.online/blog\nhttps://toolty.online/tools/robots-txt-generator\nhttps://toolty.online/tools/xml-sitemap-generator',
     options: [
-      { id: 'changefreq', label: 'Change Frequency', type: 'select', choices: ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly'], defaultValue: 'weekly' },
+      { id: 'changefreq', label: 'Change Frequency', type: 'select', choices: ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'], defaultValue: 'weekly' },
       { id: 'priority', label: 'Default Priority', type: 'select', choices: ['1.0', '0.8', '0.6', '0.4', '0.2'], defaultValue: '0.8' },
+      { id: 'baseDomain', label: 'Base Domain (for /paths)', type: 'text', defaultValue: '' },
     ],
     features: [
       'Validates all URLs against strict RFC 3986 web standards',
       'Encodes illegal XML characters (&, <, >, ", \') safely',
-      'Assigns dynamic lastmod timestamps and priority scores',
+      'Deduplicates entries and resolves relative paths via Base Domain',
       'Ready for Google Search Console and Bing Webmaster uploads',
     ],
     howToSteps: [
@@ -135,29 +136,29 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     id: 'tool-seo-3',
     slug: 'schema-markup-generator',
     name: 'JSON-LD Schema Markup Builder & Validator',
-    tagline: 'Build Google Rich Snippet JSON-LD structured data for Articles, Organizations, Software, FAQs, and Products.',
+    tagline: 'Build Google Rich Snippet JSON-LD structured data for Articles, Organizations, Software, FAQs, Local Businesses, and Products.',
     description: 'Ensure compliance with Google Search Central specifications. Inject structured data to secure visual Rich Results on SERPs.',
     category: 'seo',
     categoryName: 'SEO Diagnostics',
     categorySlug: 'seo',
     icon: 'FileJson',
-    inputLabel: 'Entity Parameters (JSON or Key-Value format)',
-    inputPlaceholder: 'title: Advanced Neural Search Architecture\nauthor: Dr. Sarah Chen\ndescription: A breakthrough analysis in multi-modal vector embeddings.',
+    inputLabel: 'Entity Parameters (JSON, Key: Value, or Q:/A: for FAQs)',
+    inputPlaceholder: 'title: Technical SEO Checklist\nauthor: Editorial Team\ndescription: Step-by-step guide to indexing and structured data.',
     outputLabel: 'JSON-LD <script> Schema Output',
     outputLanguage: 'html',
-    sampleInput: 'title: 10x Developer Productivity Guide\nauthor: Engineering Team\ndescription: Comprehensive blueprint to building production-grade full-stack architectures in Record Time.\nurl: https://toolty.online/blog/developer-productivity',
+    sampleInput: 'title: Full-Stack Web Performance Guide\nauthor: TOOLty Editorial Team\ndescription: Practical guide to structured data, Core Web Vitals, and clean technical SEO architecture.\nurl: https://toolty.online/blog',
     options: [
       { id: 'schemaType', label: 'Schema Type', type: 'select', choices: ['Article', 'Organization', 'SoftwareApplication', 'FAQPage', 'LocalBusiness', 'Product'], defaultValue: 'Article' },
     ],
     features: [
       'Generates compliant Schema.org JSON-LD formatted blocks',
-      'Supported Rich Results: Article, Software, FAQPage, Organization, Product',
-      'Pre-packaged with Google Search Central required fields',
-      'Zero syntax errors with instant client validation',
+      'Supported Rich Results: Article, Software, FAQPage, Organization, Product, LocalBusiness',
+      'Parses JSON objects, Key: Value pairs, and multi-item Q:/A: FAQ blocks',
+      'Zero syntax errors with safe script-tag escaping',
     ],
     howToSteps: [
-      { title: 'Select Schema Entity', description: 'Pick the relevant type (Article, FAQ, Product, etc.).' },
-      { title: 'Supply Entity Details', description: 'Enter page title, author, description, and target URLs.' },
+      { title: 'Select Schema Entity', description: 'Pick the relevant type (Article, FAQPage, Product, etc.).' },
+      { title: 'Supply Entity Details', description: 'Enter title, description, URLs, or Q:/A: pairs for FAQs.' },
       { title: 'Embed in HTML Head', description: 'Paste the generated script tag directly into your page head.' },
     ],
     faqs: [
@@ -170,26 +171,30 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     id: 'tool-seo-4',
     slug: 'open-graph-generator',
     name: 'Open Graph & Twitter Card Social Previewer',
-    tagline: 'Generate pixel-perfect meta tags for Facebook, LinkedIn, Twitter, and Pinterest with live social card previews.',
+    tagline: 'Generate pixel-perfect meta tags for Facebook, LinkedIn, X (Twitter), and Pinterest with live social card previews.',
     description: 'Maximize click-through rates across social networks. Previews large image summary cards with real-time title and description limits.',
     category: 'seo',
     categoryName: 'SEO Diagnostics',
     categorySlug: 'seo',
     icon: 'Share2',
-    inputLabel: 'Social Preview Attributes',
-    inputPlaceholder: 'title: TOOLty Developer Suite\ndescription: Free AI tools for modern software engineers.\nurl: https://toolty.online\nimage: https://toolty.online/og-default.png',
+    inputLabel: 'Social Preview Attributes (Key: Value or JSON)',
+    inputPlaceholder: 'title: TOOLty Developer Suite\ndescription: Free online developer converters, calculators, and SEO utilities.\nurl: https://toolty.online\nimage: https://toolty.online/og-default.png\ntwitter: @tooltyonline',
     outputLabel: 'Social Meta Tags Markup',
     outputLanguage: 'html',
-    sampleInput: 'title: TOOLty — Neural Developer Hub\ndescription: The definitive directory of 26+ interactive developer converters, SEO analyzers, and neural intelligence suites.\nurl: https://toolty.online\nimage: https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80\ntwitter: @aiiseverything',
+    sampleInput: 'title: TOOLty — Free Online Developer & SEO Utilities\ndescription: Convert formats, audit meta tags, simulate Google SERP pixels, and generate compliant sitemaps and robots.txt files in seconds.\nurl: https://toolty.online\nimage: https://toolty.online/og-default.png\nsiteName: TOOLty\ntwitter: @tooltyonline',
+    options: [
+      { id: 'ogType', label: 'OG Type', type: 'select', choices: ['website', 'article', 'product'], defaultValue: 'website' },
+      { id: 'twitterCard', label: 'X / Twitter Card', type: 'select', choices: ['summary_large_image', 'summary'], defaultValue: 'summary_large_image' },
+    ],
     features: [
       'Generates Open Graph (og:title, og:image, og:url, og:site_name)',
-      'Generates Twitter summary_large_image card tags',
-      'Accurate pixel and character boundary previews',
-      '1-click HTML snippet copy for Next.js or static sites',
+      'Generates Twitter summary and summary_large_image card tags',
+      'Live visual Open Graph and X (Twitter) social card previews',
+      '1-click HTML snippet copy with proper attribute escaping',
     ],
     howToSteps: [
-      { title: 'Configure Social Copy', description: 'Provide high-converting title, description, and high-res image URL.' },
-      { title: 'Preview Social Cards', description: 'Inspect how the card appears on Twitter, Facebook, and LinkedIn.' },
+      { title: 'Configure Social Copy', description: 'Provide high-converting title, description, and image URL.' },
+      { title: 'Preview Social Cards', description: 'Inspect how the card appears on Facebook/LinkedIn and X (Twitter).' },
       { title: 'Copy Header Tags', description: 'Paste the generated meta tags into your HTML document.' },
     ],
     faqs: [
@@ -238,19 +243,22 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     slug: 'serp-simulator',
     name: 'SERP Snippet & Pixel Width Calculator',
     tagline: 'Calculate exact proportional font pixel widths for Google desktop and mobile search snippets to eliminate truncation.',
-    description: 'Go beyond arbitrary character counters. Computes true typographic pixel ceilings (600px Title, 960px Description) with live Google preview.',
+    description: 'Go beyond arbitrary character counters. Computes true typographic pixel ceilings (Desktop 600px / 960px, Mobile 560px / 680px) with live Google preview.',
     category: 'seo',
     categoryName: 'SEO Diagnostics',
     categorySlug: 'seo',
     icon: 'Search',
-    inputLabel: 'SERP Attributes (Key: Value)',
+    inputLabel: 'SERP Attributes (Key: Value or JSON)',
     inputPlaceholder: 'title: Web Development Workflows\nurl: https://toolty.online/blog/web-workflows\ndescription: Step-by-step walkthrough covering code conversion, formatting, and web SEO diagnostics.',
     outputLabel: 'Pixel Audit & SERP Report',
     outputLanguage: 'text',
     sampleInput: 'title: TOOLty — Free Online Developer Tools & Calculators\nurl: https://toolty.online/tools\ndescription: Explore free browser-based code converters, formatters, SEO checks, and technical blog articles.',
+    options: [
+      { id: 'device', label: 'Viewport', type: 'select', choices: ['desktop', 'mobile'], defaultValue: 'desktop' },
+    ],
     features: [
       'Calculates accurate proportional Arial 20px / 14px font pixel widths',
-      'Detects desktop (600px) and mobile (580px) title truncations',
+      'Detects desktop (600px) and mobile (560px) title truncations',
       'Live visual Google search result snippet mockup',
       'Recommends optimal title length to maximize organic CTR',
     ],
@@ -268,37 +276,39 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
   'meta-tag-analyzer': {
     id: 'tool-seo-7',
     slug: 'meta-tag-analyzer',
-    name: 'Technical Meta Tag Inspector & Heading Auditor',
-    tagline: 'Audit HTML head markup for title lengths, meta descriptions, viewports, canonical tags, and OpenGraph health scores.',
-    description: 'Paste any HTML source snippet to uncover missing tags, duplicate declarations, and technical SEO vulnerabilities in milliseconds.',
+    name: 'Technical Meta Tag Inspector & URL Auditor',
+    tagline: 'Audit any live URL or HTML <head> markup for title lengths, meta descriptions, canonicals, robots directives, viewports, and social tags.',
+    description: 'Enter a live webpage URL (e.g. https://toolty.online) or paste raw HTML markup to inspect meta tags and uncover technical SEO issues in milliseconds.',
     category: 'seo',
     categoryName: 'SEO Diagnostics',
     categorySlug: 'seo',
     icon: 'ScanEye',
-    inputLabel: 'Paste HTML Head or Page Source',
-    inputPlaceholder: '<head>\n  <title>Sample Web Page</title>\n  <meta name="description" content="A fast and responsive site.">\n</head>',
+    inputLabel: 'Enter Live URL (https://...) or Paste HTML Source',
+    inputPlaceholder: 'https://toolty.online\n\nOR paste HTML:\n<head>\n  <title>Sample Web Page</title>\n  <meta name="description" content="A fast and responsive site.">\n</head>',
     outputLabel: 'Technical SEO Audit Report',
     outputLanguage: 'text',
     sampleInput: `<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>TOOLty - Free AI Developer Tools & Converters</title>
-  <meta name="description" content="Discover 26+ free interactive developer tools, AST code converters, and technical SEO diagnostic suites built for high-performance software engineering teams.">
-  <link rel="canonical" href="https://toolty.online/ai-tools">
+  <meta charset="utf-8">
+  <title>TOOLty - Free Online Developer Tools & Calculators</title>
+  <meta name="description" content="Explore free interactive code converters, formatters, financial calculators, and technical SEO diagnostic tools directly in your browser.">
+  <link rel="canonical" href="https://toolty.online/tools">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta property="og:title" content="TOOLty Developer Suite">
   <meta property="og:image" content="https://toolty.online/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 </html>`,
     features: [
-      'Comprehensive HTML head tag parser',
-      'Audits title, description, robots, canonical, and mobile viewports',
+      'Inspects either a live webpage URL or raw HTML <head> markup',
+      'Audits title, description, robots, canonical, charset, lang, and viewports',
+      'Checks Open Graph and Twitter/X social card tags regardless of attribute order',
       'Computes an aggregate Technical SEO Health Score (0-100)',
-      'Pinpoints missing or duplicate tags instantly',
     ],
     howToSteps: [
-      { title: 'Copy HTML Source', description: 'View source on any webpage and copy the <head> segment.' },
-      { title: 'Run Analysis', description: 'Click execute to parse all meta and link declarations.' },
+      { title: 'Enter URL or HTML', description: 'Paste a public webpage URL (https://...) or raw HTML <head> markup.' },
+      { title: 'Run Analysis', description: 'Click Run Tool to fetch/parse all meta, link, and heading tags.' },
       { title: 'Review Recommendations', description: 'Apply suggested optimizations to improve technical search compliance.' },
     ],
     faqs: [
@@ -1906,7 +1916,7 @@ export async function executeTool(
     case 'serp-simulator':
       return runSerpSimulator(input, options);
     case 'meta-tag-analyzer':
-      return runMetaTagAnalyzer(input);
+      return await runMetaTagAnalyzer(input, options);
     case 'heading-structure-analyzer':
       return runHeadingStructureAnalyzer(input);
     case 'keyword-density-checker':

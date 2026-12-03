@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ToolDefinition, ToolExecutionResult } from '@/lib/tools/types';
 import { executeToolServerAction } from '@/app/actions/executeToolAction';
+import { ToolPreviewPanel } from './ToolPreviewPanel';
 
 interface WorkbenchProps {
   tool: ToolDefinition;
@@ -51,12 +52,20 @@ export function Workbench({ tool }: WorkbenchProps) {
   const [error, setError] = useState<{ message: string; line?: number; column?: number } | null>(null);
   const [meta, setMeta] = useState<Record<string, any> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const runIdRef = useRef(0);
+  const optionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Stable ref for options to avoid stale closure
   const optionsRef = useRef(options);
   useEffect(() => {
     optionsRef.current = options;
   }, [options]);
+
+  useEffect(() => {
+    return () => {
+      if (optionTimerRef.current) clearTimeout(optionTimerRef.current);
+    };
+  }, []);
 
   const getCombinedInput = useCallback((): string => {
     if (isDualInput) {
@@ -67,14 +76,20 @@ export function Workbench({ tool }: WorkbenchProps) {
 
   const handleRun = useCallback(
     async (customInput?: string, customOptions?: Record<string, any>) => {
+      if (optionTimerRef.current) {
+        clearTimeout(optionTimerRef.current);
+        optionTimerRef.current = null;
+      }
       const rawPayload = customInput !== undefined ? customInput : getCombinedInput();
       const resolvedOptions = customOptions ?? optionsRef.current;
+      const currentRunId = ++runIdRef.current;
 
       setIsRunning(true);
       setError(null);
 
       try {
         const res = await executeToolServerAction(tool.slug, rawPayload, resolvedOptions);
+        if (currentRunId !== runIdRef.current) return;
         if (res.success) {
           setOutput(res.output);
           setTelemetry(res.telemetry);
@@ -82,15 +97,19 @@ export function Workbench({ tool }: WorkbenchProps) {
           setError(null);
         } else {
           setError(res.error || { message: 'Conversion or validation failed' });
+          setMeta(res.meta || null);
           if (res.output) setOutput(res.output);
           else setOutput('');
         }
       } catch (err: any) {
+        if (currentRunId !== runIdRef.current) return;
         setError({
           message: err?.message || 'An unexpected runtime execution error occurred.',
         });
       } finally {
-        setIsRunning(false);
+        if (currentRunId === runIdRef.current) {
+          setIsRunning(false);
+        }
       }
     },
     [tool.slug, getCombinedInput]
@@ -98,6 +117,10 @@ export function Workbench({ tool }: WorkbenchProps) {
 
   // Synchronize and auto-execute whenever tool.slug changes
   useEffect(() => {
+    if (optionTimerRef.current) {
+      clearTimeout(optionTimerRef.current);
+      optionTimerRef.current = null;
+    }
     const parts = (tool.sampleInput || '').split(/\n---\n/);
     setInput1(parts[0] || '');
     setInput2(parts[1] || '');
@@ -119,11 +142,21 @@ export function Workbench({ tool }: WorkbenchProps) {
     }
   }, [tool.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleOptionChange = (id: string, value: any) => {
+  const handleOptionChange = (id: string, value: any, immediate = true) => {
     const updated = { ...optionsRef.current, [id]: value };
     setOptions(updated);
     optionsRef.current = updated;
-    handleRun(undefined, updated);
+    if (optionTimerRef.current) {
+      clearTimeout(optionTimerRef.current);
+      optionTimerRef.current = null;
+    }
+    if (immediate) {
+      handleRun(undefined, updated);
+    } else {
+      optionTimerRef.current = setTimeout(() => {
+        handleRun(undefined, updated);
+      }, 280);
+    }
   };
 
   const handleClear = () => {
@@ -268,7 +301,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                 <input
                   type="text"
                   value={options[opt.id] ?? opt.defaultValue}
-                  onChange={(e) => handleOptionChange(opt.id, e.target.value)}
+                  onChange={(e) => handleOptionChange(opt.id, e.target.value, false)}
                   className="rounded-lg border border-neutral-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-slate-900 dark:text-slate-100 outline-none focus:border-orange-500 min-w-[140px]"
                 />
               )}
@@ -502,6 +535,11 @@ export function Workbench({ tool }: WorkbenchProps) {
               </div>
             )}
 
+            {/* Live Visual Preview / Audit Summary */}
+            {output && !error && meta && (
+              <ToolPreviewPanel toolSlug={tool.slug} meta={meta} />
+            )}
+
             {/* Read-Only Monospace Result Box */}
             <div className="flex-1 flex flex-col">
               <textarea
@@ -520,7 +558,11 @@ export function Workbench({ tool }: WorkbenchProps) {
         <div className="mt-8 pt-6 border-t border-neutral-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Zap className="h-4 w-4 text-orange-500 dark:text-orange-400 shrink-0" />
-            <span>Instant execution — your data never leaves your browser.</span>
+            <span>
+              {tool.slug === 'meta-tag-analyzer'
+                ? 'Supports direct HTML <head> markup or live public URL auditing.'
+                : 'Instant execution — fast, stateless processing with zero storage.'}
+            </span>
             <kbd className="hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 ml-2">
               Ctrl + Enter to run
             </kbd>

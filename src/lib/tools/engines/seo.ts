@@ -1,4 +1,138 @@
+import { lookup } from 'node:dns/promises';
+import net from 'node:net';
 import { ToolExecutionResult } from '../types';
+
+// ── Shared SEO Helpers ──
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/'/g, '&apos;')
+    .replace(/"/g, '&quot;')
+    .replace(/>/g, '&gt;')
+    .replace(/</g, '&lt;');
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/>/g, '&gt;')
+    .replace(/</g, '&lt;');
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, num) => {
+      const code = Number(num);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+    });
+}
+
+function normalizeHttpUrl(rawInput: string, fallbackBase?: string): URL | null {
+  const raw = rawInput.trim();
+  if (!raw || /\s/.test(raw)) return null;
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^https?:\/\//i.test(raw)) {
+    return null;
+  }
+
+  let candidate = raw;
+  if (candidate.startsWith('//')) {
+    candidate = `https:${candidate}`;
+  } else if (candidate.startsWith('/')) {
+    if (!fallbackBase) return null;
+    try {
+      const resolved = new URL(candidate, fallbackBase);
+      return resolved.protocol === 'http:' || resolved.protocol === 'https:' ? resolved : null;
+    } catch {
+      return null;
+    }
+  } else if (!/^https?:\/\//i.test(candidate)) {
+    if (!/^[a-z0-9.-]+(:\d+)?(\/.*)?$/i.test(candidate)) {
+      return null;
+    }
+    candidate = `https://${candidate}`;
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    if (!parsed.hostname || (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost')) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function parseStructuredInput(input: string): { json: unknown | null; fields: Record<string, string> } {
+  const trimmed = input.trim();
+  const fields: Record<string, string> = {};
+  if (!trimmed) return { json: null, fields };
+
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+            fields[k.trim().toLowerCase()] = String(v);
+          }
+        }
+      }
+      return { json: parsed, fields };
+    } catch {
+      // Fall through to key-value parser
+    }
+  }
+
+  for (const line of input.split(/\r?\n/)) {
+    const clean = line.trim();
+    if (!clean || /^https?:\/\//i.test(clean)) continue;
+    const idx = clean.indexOf(':');
+    if (idx > 0) {
+      const key = clean.slice(0, idx).trim().toLowerCase();
+      if (/^[a-z0-9_.\-\s]{1,40}$/i.test(key)) {
+        fields[key] = clean.slice(idx + 1).trim();
+      }
+    }
+  }
+
+  return { json: null, fields };
+}
+
+function pickField(
+  fields: Record<string, string>,
+  jsonObj: Record<string, any> | null,
+  keys: string[],
+  fallback = ''
+): string {
+  for (const k of keys) {
+    if (jsonObj && jsonObj[k] !== undefined && jsonObj[k] !== null && typeof jsonObj[k] !== 'object') {
+      const val = String(jsonObj[k]).trim();
+      if (val) return val;
+    }
+    const lower = fields[k.toLowerCase()];
+    if (lower !== undefined && lower.trim()) return lower.trim();
+  }
+  return fallback;
+}
+
+function safeJsonLdStringify(schemaObj: Record<string, any>): string {
+  return JSON.stringify(schemaObj, null, 2).replace(/</g, '\\u003c');
+}
 
 // ── Stopwords list for keyword density analyzer ──
 const STOP_WORDS = new Set([
@@ -22,68 +156,168 @@ const STOP_WORDS = new Set([
 // ── 1. Robots.txt Generator & Directives Validator ──
 export function runRobotsTxtGenerator(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
-  const domain = (options?.domain || 'https://example.com').trim().replace(/\/+$/, '');
-  const sitemapUrl = (options?.sitemap || `${domain}/sitemap.xml`).trim();
+  const warnings: string[] = [];
+
+  const rawDomain = String(options?.domain || 'https://example.com').trim();
+  const parsedDomain = normalizeHttpUrl(rawDomain);
+  const canonicalOrigin = parsedDomain ? parsedDomain.origin : 'https://example.com';
+  if (rawDomain && !parsedDomain) {
+    warnings.push(`Invalid domain "${rawDomain}" — defaulted to https://example.com.`);
+  }
+
+  const rawSitemap = String(options?.sitemap || '').trim();
+  const parsedOptionSitemap = rawSitemap ? normalizeHttpUrl(rawSitemap, canonicalOrigin) : null;
+  const primarySitemap = parsedOptionSitemap ? parsedOptionSitemap.toString() : `${canonicalOrigin}/sitemap.xml`;
+  if (rawSitemap && !parsedOptionSitemap) {
+    warnings.push(`Invalid Sitemap option "${rawSitemap}" — defaulted to ${canonicalOrigin}/sitemap.xml.`);
+  }
+
   const allowAiCrawlers = options?.allowAiCrawlers !== false;
-  const crawlDelay = Number(options?.crawlDelay) || 0;
+  const crawlDelayRaw = String(options?.crawlDelay ?? '0').trim();
+  const parsedDelay = crawlDelayRaw === '' || crawlDelayRaw.toLowerCase() === 'none' ? 0 : Number(crawlDelayRaw);
+  let crawlDelay = 0;
+  if (Number.isFinite(parsedDelay) && parsedDelay > 0) {
+    crawlDelay = Math.min(Math.round(parsedDelay), 120);
+    if (parsedDelay > 120) warnings.push(`Crawl-delay ${parsedDelay}s clamped to 120s.`);
+  } else if (crawlDelayRaw !== '' && crawlDelayRaw !== '0' && crawlDelayRaw.toLowerCase() !== 'none') {
+    warnings.push(`Ignored invalid Crawl-delay value "${crawlDelayRaw}" (expected non-negative number).`);
+  }
 
-  // Custom paths from input
-  const lines = input.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  const disallowPaths = new Set<string>();
-  const allowPaths = new Set<string>();
+  type AgentGroup = { agent: string; allow: string[]; disallow: string[]; hasExplicitEmptyDisallow: boolean };
+  const groups = new Map<string, AgentGroup>();
+  const getGroup = (agent: string): AgentGroup => {
+    if (!groups.has(agent)) {
+      groups.set(agent, { agent, allow: [], disallow: [], hasExplicitEmptyDisallow: false });
+    }
+    return groups.get(agent)!;
+  };
 
-  for (const line of lines) {
-    if (line.toLowerCase().startsWith('disallow:')) {
-      disallowPaths.add(line.substring(9).trim());
-    } else if (line.toLowerCase().startsWith('allow:')) {
-      allowPaths.add(line.substring(6).trim());
-    } else if (line.startsWith('/')) {
-      disallowPaths.add(line);
+  let currentAgent = '*';
+  const customSitemaps = new Set<string>([primarySitemap]);
+  let sawAnyRule = false;
+
+  for (const rawLine of input.split(/\r?\n/)) {
+    const clean = rawLine.replace(/\s+#.*$/, '').trim();
+    if (!clean || clean.startsWith('#')) continue;
+
+    const lower = clean.toLowerCase();
+    if (lower.startsWith('user-agent:')) {
+      const agentName = clean.slice(11).trim() || '*';
+      currentAgent = agentName;
+      getGroup(agentName);
+      sawAnyRule = true;
+    } else if (lower.startsWith('disallow:')) {
+      const pathVal = clean.slice(9).trim();
+      const grp = getGroup(currentAgent);
+      sawAnyRule = true;
+      if (!pathVal) {
+        grp.hasExplicitEmptyDisallow = true;
+      } else {
+        const normalizedPath = pathVal.startsWith('/') ? pathVal : `/${pathVal}`;
+        if (normalizedPath !== pathVal) {
+          warnings.push(`Normalized Disallow path "${pathVal}" -> "${normalizedPath}".`);
+        }
+        if (!grp.disallow.includes(normalizedPath)) grp.disallow.push(normalizedPath);
+      }
+    } else if (lower.startsWith('allow:')) {
+      const pathVal = clean.slice(6).trim();
+      const grp = getGroup(currentAgent);
+      sawAnyRule = true;
+      if (pathVal) {
+        const normalizedPath = pathVal.startsWith('/') ? pathVal : `/${pathVal}`;
+        if (!grp.allow.includes(normalizedPath)) grp.allow.push(normalizedPath);
+      }
+    } else if (lower.startsWith('sitemap:')) {
+      const smVal = clean.slice(8).trim();
+      const smUrl = normalizeHttpUrl(smVal, canonicalOrigin);
+      if (smUrl) customSitemaps.add(smUrl.toString());
+      else warnings.push(`Skipped invalid Sitemap URL "${smVal}".`);
+    } else if (lower.startsWith('crawl-delay:')) {
+      const d = Number(clean.slice(12).trim());
+      if (Number.isFinite(d) && d > 0) crawlDelay = Math.min(Math.round(d), 120);
+    } else if (!clean.includes(':') && !/\s/.test(clean)) {
+      const grp = getGroup(currentAgent);
+      const normalizedPath = clean.startsWith('/') ? clean : `/${clean}`;
+      sawAnyRule = true;
+      if (!grp.disallow.includes(normalizedPath)) grp.disallow.push(normalizedPath);
+    } else {
+      warnings.push(`Unrecognized line skipped: "${clean}"`);
     }
   }
 
-  // Defaults if nothing specified
-  if (disallowPaths.size === 0) {
-    disallowPaths.add('/admin/');
-    disallowPaths.add('/api/private/');
-    disallowPaths.add('/dashboard/settings/');
+  const wildcardGroup = getGroup('*');
+  if (!sawAnyRule) {
+    wildcardGroup.disallow.push('/admin/', '/api/private/', '/dashboard/settings/');
+  }
+
+  for (const grp of groups.values()) {
+    for (const p of grp.allow) {
+      if (grp.disallow.includes(p)) {
+        warnings.push(`Conflicting directives under User-agent ${grp.agent}: "${p}" is in both Allow and Disallow.`);
+      }
+    }
   }
 
   let output = `# ====================================================================\n`;
   output += `# Robots.txt Generated by TOOLty Technical SEO Engine\n`;
-  output += `# Host: ${domain}\n`;
+  output += `# Origin: ${canonicalOrigin}\n`;
   output += `# Generated: ${new Date().toISOString().split('T')[0]}\n`;
-  output += `# ====================================================================\n\n`;
+  output += `# ====================================================================\n`;
 
-  // Standard Web Crawlers
+  if (warnings.length > 0) {
+    output += `# Validation Notices:\n`;
+    warnings.forEach((w) => (output += `#   - ${w}\n`));
+  }
+  output += `\n`;
+
   output += `# Standard Search Engine Crawlers\n`;
   output += `User-agent: *\n`;
-  if (allowPaths.size > 0) {
-    allowPaths.forEach((p) => (output += `Allow: ${p}\n`));
-  } else {
+  if (wildcardGroup.allow.length > 0) {
+    if (!wildcardGroup.allow.includes('/') && !wildcardGroup.disallow.includes('/')) {
+      output += `Allow: /\n`;
+    }
+    wildcardGroup.allow.forEach((p) => (output += `Allow: ${p}\n`));
+  } else if (!wildcardGroup.disallow.includes('/')) {
     output += `Allow: /\n`;
   }
-  disallowPaths.forEach((p) => (output += `Disallow: ${p}\n`));
+  if (wildcardGroup.hasExplicitEmptyDisallow && wildcardGroup.disallow.length === 0) {
+    output += `Disallow:\n`;
+  } else {
+    wildcardGroup.disallow.forEach((p) => (output += `Disallow: ${p}\n`));
+  }
   if (crawlDelay > 0) output += `Crawl-delay: ${crawlDelay}\n`;
   output += `\n`;
 
-  // Specialized AI Agents Block
-  output += `# Generative AI & LLM Indexing Directives\n`;
-  const aiBots = ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'CCBot', 'Google-Extended'];
+  for (const [agentName, grp] of groups.entries()) {
+    if (agentName === '*') continue;
+    output += `User-agent: ${grp.agent}\n`;
+    grp.allow.forEach((p) => (output += `Allow: ${p}\n`));
+    if (grp.hasExplicitEmptyDisallow && grp.disallow.length === 0) {
+      output += `Disallow:\n`;
+    } else {
+      grp.disallow.forEach((p) => (output += `Disallow: ${p}\n`));
+    }
+    output += `\n`;
+  }
+
+  output += `# Generative AI & LLM Crawlers\n`;
+  const aiBots = ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'CCBot', 'Google-Extended'];
   for (const bot of aiBots) {
+    if (groups.has(bot)) continue;
     output += `User-agent: ${bot}\n`;
     if (allowAiCrawlers) {
       output += `Allow: /\n`;
-      disallowPaths.forEach((p) => (output += `Disallow: ${p}\n`));
+      wildcardGroup.disallow.forEach((p) => (output += `Disallow: ${p}\n`));
     } else {
       output += `Disallow: /\n`;
     }
     output += `\n`;
   }
 
-  // Sitemap Reference
   output += `# Canonical XML Sitemaps\n`;
-  output += `Sitemap: ${sitemapUrl}\n`;
+  customSitemaps.forEach((sm) => {
+    output += `Sitemap: ${sm}\n`;
+  });
 
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
   return {
@@ -95,10 +329,13 @@ export function runRobotsTxtGenerator(input: string, options?: Record<string, an
       outputChars: output.length,
     },
     meta: {
-      domain,
-      sitemapUrl,
-      disallowedCount: disallowPaths.size,
+      domain: canonicalOrigin,
+      sitemapUrl: primarySitemap,
+      sitemaps: Array.from(customSitemaps),
+      disallowedCount: wildcardGroup.disallow.length,
+      allowedCount: wildcardGroup.allow.length,
       aiCrawlersAllowed: allowAiCrawlers,
+      warnings,
     },
   };
 }
@@ -106,9 +343,12 @@ export function runRobotsTxtGenerator(input: string, options?: Record<string, an
 // ── 2. XML Sitemap Generator & Tag Validator ──
 export function runXmlSitemapGenerator(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
-  const rawUrls = input.split(/[\r\n,]+/).map((u) => u.trim()).filter(Boolean);
+  const rawLines = input
+    .split(/[\r\n,]+/)
+    .map((u) => u.trim())
+    .filter((u) => u && !u.startsWith('#'));
 
-  if (rawUrls.length === 0) {
+  if (rawLines.length === 0) {
     return {
       success: false,
       output: '',
@@ -117,45 +357,114 @@ export function runXmlSitemapGenerator(input: string, options?: Record<string, a
     };
   }
 
-  const changefreq = options?.changefreq || 'weekly';
-  const priority = options?.priority || '0.8';
-  const now = new Date().toISOString().split('T')[0];
+  const validChangefreqs = new Set(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never']);
+  const changefreq = validChangefreqs.has(String(options?.changefreq)) ? String(options?.changefreq) : 'weekly';
+  const rawPriority = Number(options?.priority ?? '0.8');
+  const priority =
+    Number.isFinite(rawPriority) && rawPriority >= 0 && rawPriority <= 1
+      ? rawPriority.toFixed(1)
+      : '0.8';
+  const defaultLastmod = new Date().toISOString().split('T')[0];
 
-  const validUrls: string[] = [];
-  const invalidUrls: string[] = [];
-
-  for (const raw of rawUrls) {
-    try {
-      const parsed = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
-      // Escape XML characters
-      const escaped = parsed.toString()
-        .replace(/&/g, '&amp;')
-        .replace(/'/g, '&apos;')
-        .replace(/"/g, '&quot;')
-        .replace(/>/g, '&gt;')
-        .replace(/</g, '&lt;');
-      validUrls.push(escaped);
-    } catch {
-      invalidUrls.push(raw);
+  const optionBase = options?.baseDomain ? normalizeHttpUrl(String(options.baseDomain)) : null;
+  let inferredBase: string | undefined = optionBase?.origin;
+  if (!inferredBase) {
+    for (const line of rawLines) {
+      const candidate = line.split(/\s*\|\s*/)[0].trim();
+      if (!candidate.startsWith('/')) {
+        const parsed = normalizeHttpUrl(candidate);
+        if (parsed) {
+          inferredBase = parsed.origin;
+          break;
+        }
+      }
     }
   }
 
+  interface SitemapEntry {
+    loc: string;
+    lastmod: string;
+    changefreq: string;
+    priority: string;
+  }
+
+  const seenUrls = new Set<string>();
+  const validEntries: SitemapEntry[] = [];
+  const invalidUrls: string[] = [];
+  let duplicatesSkipped = 0;
+
+  for (const raw of rawLines) {
+    const parts = raw.split(/\s*\|\s*/).map((p) => p.trim());
+    const rawUrl = parts[0];
+    const parsed = normalizeHttpUrl(rawUrl, inferredBase);
+    if (!parsed) {
+      invalidUrls.push(rawUrl);
+      continue;
+    }
+
+    const normalizedStr = parsed.toString();
+    if (seenUrls.has(normalizedStr)) {
+      duplicatesSkipped++;
+      continue;
+    }
+    seenUrls.add(normalizedStr);
+
+    const lineFreq = parts[1] && validChangefreqs.has(parts[1].toLowerCase()) ? parts[1].toLowerCase() : changefreq;
+    const linePriorityNum = parts[2] ? Number(parts[2]) : NaN;
+    const linePriority =
+      Number.isFinite(linePriorityNum) && linePriorityNum >= 0 && linePriorityNum <= 1
+        ? linePriorityNum.toFixed(1)
+        : priority;
+    const lineLastmod = parts[3] && /^\d{4}-\d{2}-\d{2}/.test(parts[3]) ? parts[3].slice(0, 10) : defaultLastmod;
+
+    validEntries.push({
+      loc: escapeXml(normalizedStr),
+      lastmod: lineLastmod,
+      changefreq: lineFreq,
+      priority: linePriority,
+    });
+  }
+
+  if (validEntries.length === 0) {
+    return {
+      success: false,
+      output: '',
+      error: {
+        message: `No valid HTTP/HTTPS URLs found. Provide full URLs (e.g. https://toolty.online) or set Base Domain. Invalid entries: ${invalidUrls.slice(0, 5).join(', ')}`,
+      },
+      telemetry: { executionTimeMs: 0, inputChars: input.length, outputChars: 0 },
+      meta: { totalParsed: rawLines.length, validUrlsCount: 0, invalidUrls },
+    };
+  }
+
+  if (validEntries.length > 50000) {
+    return {
+      success: false,
+      output: '',
+      error: {
+        message: `Sitemap exceeds the 50,000 URL protocol limit (${validEntries.length} URLs provided).`,
+      },
+      telemetry: { executionTimeMs: 0, inputChars: input.length, outputChars: 0 },
+    };
+  }
+
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  if (invalidUrls.length > 0) {
+    xml += `<!-- Skipped ${invalidUrls.length} invalid entry/entries: ${escapeXml(invalidUrls.slice(0, 5).join(', '))} -->\n`;
+  }
   xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n`;
   xml += `        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n`;
   xml += `        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9\n`;
   xml += `        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n`;
 
-  validUrls.forEach((url, i) => {
-    const p = i === 0 ? '1.0' : priority;
-    const cf = i === 0 ? 'daily' : changefreq;
+  for (const entry of validEntries) {
     xml += `  <url>\n`;
-    xml += `    <loc>${url}</loc>\n`;
-    xml += `    <lastmod>${now}</lastmod>\n`;
-    xml += `    <changefreq>${cf}</changefreq>\n`;
-    xml += `    <priority>${p}</priority>\n`;
+    xml += `    <loc>${entry.loc}</loc>\n`;
+    xml += `    <lastmod>${entry.lastmod}</lastmod>\n`;
+    xml += `    <changefreq>${entry.changefreq}</changefreq>\n`;
+    xml += `    <priority>${entry.priority}</priority>\n`;
     xml += `  </url>\n`;
-  });
+  }
 
   xml += `</urlset>`;
 
@@ -169,144 +478,287 @@ export function runXmlSitemapGenerator(input: string, options?: Record<string, a
       outputChars: xml.length,
     },
     meta: {
-      totalParsed: rawUrls.length,
-      validUrlsCount: validUrls.length,
+      totalParsed: rawLines.length,
+      validUrlsCount: validEntries.length,
+      duplicatesSkipped,
       invalidUrls,
     },
   };
 }
 
 // ── 3. JSON-LD Schema Markup Builder & Validator ──
-export function runSchemaMarkupGenerator(input: string, options?: Record<string, any>): ToolExecutionResult {
-  const startTime = performance.now();
-  const schemaType = options?.schemaType || 'Article';
+function extractFaqPairs(
+  input: string,
+  jsonData: unknown,
+  fields: Record<string, string>
+): Array<{ question: string; answer: string }> {
+  const pairs: Array<{ question: string; answer: string }> = [];
 
-  let data: Record<string, any> = {};
-  if (input.trim()) {
-    try {
-      data = JSON.parse(input);
-    } catch {
-      // Fallback key-value parser
-      input.split('\n').forEach((line) => {
-        const idx = line.indexOf(':');
-        if (idx > -1) {
-          const k = line.slice(0, idx).trim();
-          const v = line.slice(idx + 1).trim();
-          data[k] = v;
+  const pushPair = (q?: string, a?: string) => {
+    const cleanQ = (q || '').trim();
+    const cleanA = (a || '').trim();
+    if (cleanQ && cleanA) pairs.push({ question: cleanQ, answer: cleanA });
+  };
+
+  if (Array.isArray(jsonData)) {
+    for (const item of jsonData) {
+      if (item && typeof item === 'object') {
+        pushPair(item.question || item.name || item.q, item.answer || item.acceptedAnswer?.text || item.text || item.a);
+      }
+    }
+    if (pairs.length > 0) return pairs;
+  }
+
+  if (jsonData && typeof jsonData === 'object') {
+    const obj = jsonData as Record<string, any>;
+    const list = Array.isArray(obj.mainEntity) ? obj.mainEntity : Array.isArray(obj.faqs) ? obj.faqs : null;
+    if (list) {
+      for (const item of list) {
+        if (item && typeof item === 'object') {
+          pushPair(item.question || item.name || item.q, item.answer || item.acceptedAnswer?.text || item.text || item.a);
         }
-      });
+      }
+      if (pairs.length > 0) return pairs;
     }
   }
 
-  let schemaObj: Record<string, any> = {
+  let pendingQ = '';
+  for (const rawLine of input.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    if (line.includes('|')) {
+      const [left, ...rest] = line.split('|');
+      const right = rest.join('|');
+      const q = left.trim().replace(/^(q\d*|question)\s*:\s*/i, '').trim();
+      const a = right.trim().replace(/^(a\d*|answer)\s*:\s*/i, '').trim();
+      if (q && a) {
+        pushPair(q, a);
+        pendingQ = '';
+        continue;
+      }
+    }
+
+    if (/^(q\d*|question)\s*:/i.test(line)) {
+      pendingQ = line.replace(/^(q\d*|question)\s*:\s*/i, '').trim();
+    } else if (/^(a\d*|answer)\s*:/i.test(line)) {
+      const ans = line.replace(/^(a\d*|answer)\s*:\s*/i, '').trim();
+      if (pendingQ && ans) {
+        pushPair(pendingQ, ans);
+        pendingQ = '';
+      }
+    }
+  }
+
+  if (pairs.length === 0 && fields.question && fields.answer) {
+    pushPair(fields.question, fields.answer);
+  }
+
+  return pairs;
+}
+
+export function runSchemaMarkupGenerator(input: string, options?: Record<string, any>): ToolExecutionResult {
+  const startTime = performance.now();
+  const schemaType = options?.schemaType || 'Article';
+  const { json, fields } = parseStructuredInput(input);
+  const jsonObj = json && typeof json === 'object' && !Array.isArray(json) ? (json as Record<string, any>) : null;
+  const today = new Date().toISOString().split('T')[0];
+
+  const schemaObj: Record<string, any> = {
     '@context': 'https://schema.org',
   };
 
   switch (schemaType) {
-    case 'Organization':
+    case 'Organization': {
       schemaObj['@type'] = 'Organization';
-      schemaObj['name'] = data.name || data.title || 'TOOLty';
-      schemaObj['url'] = data.url || 'https://toolty.online';
-      schemaObj['logo'] = data.logo || data.image || 'https://toolty.online/logo.png';
-      schemaObj['description'] = data.description || 'Definitive artificial intelligence resources, developer tools, and insights.';
-      schemaObj['sameAs'] = data.sameAs ? (Array.isArray(data.sameAs) ? data.sameAs : [data.sameAs]) : [
-        'https://twitter.com/aiiseverything',
-        'https://github.com/aiiseverything'
-      ];
+      schemaObj['name'] = pickField(fields, jsonObj, ['name', 'title', 'organization'], 'TOOLty');
+      schemaObj['url'] = pickField(fields, jsonObj, ['url', 'website'], 'https://toolty.online');
+      schemaObj['logo'] = pickField(fields, jsonObj, ['logo', 'image'], 'https://toolty.online/logo.png');
+      schemaObj['description'] = pickField(
+        fields,
+        jsonObj,
+        ['description', 'desc'],
+        'Free browser-based developer converters, technical SEO tools, and calculators.'
+      );
+      const email = pickField(fields, jsonObj, ['email']);
+      const telephone = pickField(fields, jsonObj, ['telephone', 'phone']);
+      if (email) schemaObj['email'] = email;
+      if (telephone) schemaObj['telephone'] = telephone;
+      const rawSameAs = jsonObj?.sameAs ?? pickField(fields, jsonObj, ['sameAs', 'social']);
+      if (Array.isArray(rawSameAs) && rawSameAs.length > 0) {
+        schemaObj['sameAs'] = rawSameAs;
+      } else if (typeof rawSameAs === 'string' && rawSameAs.trim()) {
+        schemaObj['sameAs'] = rawSameAs
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
       break;
+    }
 
-    case 'SoftwareApplication':
+    case 'SoftwareApplication': {
       schemaObj['@type'] = 'SoftwareApplication';
-      schemaObj['name'] = data.name || data.title || 'Developer Code Converter';
-      schemaObj['operatingSystem'] = 'All (Web Browser)';
-      schemaObj['applicationCategory'] = data.category || 'DeveloperApplication';
+      schemaObj['name'] = pickField(fields, jsonObj, ['name', 'title'], 'TOOLty Developer Toolkit');
+      schemaObj['description'] = pickField(
+        fields,
+        jsonObj,
+        ['description', 'desc'],
+        'Fast, browser-based utilities for developers and technical SEO workflows.'
+      );
+      const appUrl = pickField(fields, jsonObj, ['url']);
+      if (appUrl) schemaObj['url'] = appUrl;
+      schemaObj['operatingSystem'] = pickField(fields, jsonObj, ['operatingSystem', 'os'], 'Web Browser');
+      schemaObj['applicationCategory'] = pickField(
+        fields,
+        jsonObj,
+        ['applicationCategory', 'category'],
+        'DeveloperApplication'
+      );
       schemaObj['offers'] = {
         '@type': 'Offer',
-        'price': '0',
-        'priceCurrency': 'USD'
+        price: pickField(fields, jsonObj, ['price'], '0'),
+        priceCurrency: pickField(fields, jsonObj, ['priceCurrency', 'currency'], 'USD'),
       };
-      schemaObj['aggregateRating'] = {
-        '@type': 'AggregateRating',
-        'ratingValue': '4.9',
-        'ratingCount': '142'
-      };
+      const ratingValue = pickField(fields, jsonObj, ['ratingValue', 'rating']);
+      const ratingCount = pickField(fields, jsonObj, ['ratingCount', 'reviews']);
+      if (ratingValue || ratingCount) {
+        schemaObj['aggregateRating'] = {
+          '@type': 'AggregateRating',
+          ratingValue: ratingValue || '4.9',
+          ratingCount: ratingCount || '100',
+        };
+      }
       break;
+    }
 
-    case 'FAQPage':
+    case 'FAQPage': {
       schemaObj['@type'] = 'FAQPage';
-      schemaObj['mainEntity'] = [
-        {
-          '@type': 'Question',
-          'name': data.question || 'Is this SEO tool completely free to use?',
-          'acceptedAnswer': {
-            '@type': 'Answer',
-            'text': data.answer || 'Yes, all utilities on TOOLty are 100% free with unlimited browser executions and zero signup walls.'
-          }
+      const faqPairs = extractFaqPairs(input, json, fields);
+      const finalPairs =
+        faqPairs.length > 0
+          ? faqPairs
+          : [
+              {
+                question: 'Is this SEO tool free to use?',
+                answer: 'Yes, all utilities on TOOLty run online without mandatory account registration.',
+              },
+              {
+                question: 'How does JSON-LD structured data help search engines?',
+                answer:
+                  'JSON-LD helps search engines understand page entities and qualify eligible pages for Google Rich Results.',
+              },
+            ];
+      schemaObj['mainEntity'] = finalPairs.map((pair) => ({
+        '@type': 'Question',
+        name: pair.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: pair.answer,
         },
-        {
-          '@type': 'Question',
-          'name': 'How does JSON-LD schema markup help with Google search rankings?',
-          'acceptedAnswer': {
-            '@type': 'Answer',
-            'text': 'JSON-LD structured data enables search engines to understand page entities and unlocks Google Rich Snippets in Search Engine Results Pages (SERP).'
-          }
-        }
-      ];
+      }));
       break;
+    }
 
-    case 'LocalBusiness':
+    case 'LocalBusiness': {
       schemaObj['@type'] = 'LocalBusiness';
-      schemaObj['name'] = data.name || 'AI Tech Headquarters';
-      schemaObj['image'] = data.image || 'https://toolty.online/storefront.jpg';
-      schemaObj['telephone'] = data.telephone || '+1-555-0199';
+      schemaObj['name'] = pickField(fields, jsonObj, ['name', 'title'], 'Example Studio');
+      const bizUrl = pickField(fields, jsonObj, ['url', 'website']);
+      if (bizUrl) schemaObj['url'] = bizUrl;
+      schemaObj['image'] = pickField(fields, jsonObj, ['image', 'logo'], 'https://toolty.online/og-default.png');
+      schemaObj['telephone'] = pickField(fields, jsonObj, ['telephone', 'phone'], '+1-555-0199');
       schemaObj['address'] = {
         '@type': 'PostalAddress',
-        'streetAddress': data.streetAddress || '100 Innovation Way',
-        'addressLocality': 'San Francisco',
-        'addressRegion': 'CA',
-        'postalCode': '94105',
-        'addressCountry': 'US'
+        streetAddress: pickField(fields, jsonObj, ['streetAddress', 'street', 'address'], '100 Main Street'),
+        addressLocality: pickField(fields, jsonObj, ['addressLocality', 'city'], 'New York'),
+        addressRegion: pickField(fields, jsonObj, ['addressRegion', 'state', 'region'], 'NY'),
+        postalCode: pickField(fields, jsonObj, ['postalCode', 'zip'], '10001'),
+        addressCountry: pickField(fields, jsonObj, ['addressCountry', 'country'], 'US'),
       };
-      schemaObj['priceRange'] = '$$';
+      schemaObj['priceRange'] = pickField(fields, jsonObj, ['priceRange'], '$$');
+      const hours = pickField(fields, jsonObj, ['openingHours', 'hours']);
+      if (hours) schemaObj['openingHours'] = hours;
       break;
+    }
 
-    case 'Product':
+    case 'Product': {
       schemaObj['@type'] = 'Product';
-      schemaObj['name'] = data.name || 'AI Pro Developer Suite';
-      schemaObj['image'] = data.image || 'https://toolty.online/product.jpg';
-      schemaObj['description'] = data.description || 'Enterprise-grade neural toolkit for automated code generation.';
-      schemaObj['brand'] = { '@type': 'Brand', 'name': 'TOOLty' };
+      schemaObj['name'] = pickField(fields, jsonObj, ['name', 'title'], 'Product Title');
+      schemaObj['image'] = pickField(fields, jsonObj, ['image', 'img'], 'https://toolty.online/og-default.png');
+      schemaObj['description'] = pickField(
+        fields,
+        jsonObj,
+        ['description', 'desc'],
+        'Detailed product overview and key specifications.'
+      );
+      const sku = pickField(fields, jsonObj, ['sku']);
+      if (sku) schemaObj['sku'] = sku;
+      schemaObj['brand'] = {
+        '@type': 'Brand',
+        name: pickField(fields, jsonObj, ['brand'], 'TOOLty'),
+      };
+      const rawAvailability = pickField(fields, jsonObj, ['availability'], 'https://schema.org/InStock');
+      const availability = rawAvailability.startsWith('http')
+        ? rawAvailability
+        : `https://schema.org/${rawAvailability}`;
       schemaObj['offers'] = {
         '@type': 'Offer',
-        'url': data.url || 'https://toolty.online/products/ai-suite',
-        'priceCurrency': 'USD',
-        'price': data.price || '0',
-        'availability': 'https://schema.org/InStock'
+        url: pickField(fields, jsonObj, ['url'], 'https://toolty.online/tools'),
+        priceCurrency: pickField(fields, jsonObj, ['priceCurrency', 'currency'], 'USD'),
+        price: pickField(fields, jsonObj, ['price'], '0'),
+        availability,
       };
+      const pRating = pickField(fields, jsonObj, ['ratingValue', 'rating']);
+      const pCount = pickField(fields, jsonObj, ['ratingCount', 'reviews']);
+      if (pRating || pCount) {
+        schemaObj['aggregateRating'] = {
+          '@type': 'AggregateRating',
+          ratingValue: pRating || '4.8',
+          ratingCount: pCount || '50',
+        };
+      }
       break;
+    }
 
     case 'Article':
-    default:
-      schemaObj['@type'] = 'TechArticle';
-      schemaObj['headline'] = data.headline || data.title || 'Next-Generation Neural Architecture & Tool Synthesis';
-      schemaObj['description'] = data.description || 'Deep architectural breakdown of deterministic AI compilation and high-throughput tool routing.';
-      schemaObj['image'] = data.image || 'https://toolty.online/og-default.png';
+    default: {
+      const articleType = pickField(fields, jsonObj, ['@type', 'type'], 'Article');
+      schemaObj['@type'] = ['Article', 'BlogPosting', 'NewsArticle', 'TechArticle'].includes(articleType)
+        ? articleType
+        : 'Article';
+      schemaObj['headline'] = pickField(fields, jsonObj, ['headline', 'title', 'name'], 'Article Headline');
+      schemaObj['description'] = pickField(
+        fields,
+        jsonObj,
+        ['description', 'desc'],
+        'Concise summary of the article for search engines and readers.'
+      );
+      schemaObj['image'] = pickField(fields, jsonObj, ['image'], 'https://toolty.online/og-default.png');
+      const articleUrl = pickField(fields, jsonObj, ['url', 'mainEntityOfPage']);
+      if (articleUrl) {
+        schemaObj['mainEntityOfPage'] = {
+          '@type': 'WebPage',
+          '@id': articleUrl,
+        };
+      }
       schemaObj['author'] = {
         '@type': 'Person',
-        'name': data.author || 'TOOLty Editorial Team',
-        'url': 'https://toolty.online/authors/engineering'
+        name: pickField(fields, jsonObj, ['author'], 'TOOLty Editorial Team'),
       };
       schemaObj['publisher'] = {
         '@type': 'Organization',
-        'name': 'TOOLty',
-        'logo': { '@type': 'ImageObject', 'url': 'https://toolty.online/logo.png' }
+        name: pickField(fields, jsonObj, ['publisher', 'publisherName'], 'TOOLty'),
+        logo: {
+          '@type': 'ImageObject',
+          url: pickField(fields, jsonObj, ['publisherLogo', 'logo'], 'https://toolty.online/logo.png'),
+        },
       };
-      schemaObj['datePublished'] = data.datePublished || new Date().toISOString().split('T')[0];
-      schemaObj['dateModified'] = new Date().toISOString().split('T')[0];
+      schemaObj['datePublished'] = pickField(fields, jsonObj, ['datePublished', 'published'], today);
+      schemaObj['dateModified'] = pickField(fields, jsonObj, ['dateModified', 'modified'], today);
       break;
+    }
   }
 
-  const jsonLd = JSON.stringify(schemaObj, null, 2);
+  const jsonLd = safeJsonLdStringify(schemaObj);
   const output = `<script type="application/ld+json">\n${jsonLd}\n</script>`;
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
 
@@ -321,52 +773,89 @@ export function runSchemaMarkupGenerator(input: string, options?: Record<string,
 // ── 4. Open Graph & Twitter Card Social Previewer ──
 export function runOpenGraphGenerator(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
-  const data: Record<string, string> = {};
+  const { json, fields } = parseStructuredInput(input);
+  const jsonObj = json && typeof json === 'object' && !Array.isArray(json) ? (json as Record<string, any>) : null;
 
-  input.split('\n').forEach((l) => {
-    const idx = l.indexOf(':');
-    if (idx > -1) {
-      data[l.slice(0, idx).trim().toLowerCase()] = l.slice(idx + 1).trim();
-    }
-  });
+  const title = pickField(
+    fields,
+    jsonObj,
+    ['title', 'og:title'],
+    options?.title || 'TOOLty — Online Developer Tools & Calculators'
+  );
+  const description = pickField(
+    fields,
+    jsonObj,
+    ['description', 'desc', 'og:description'],
+    options?.description || 'Free browser-based code converters, technical SEO tools, financial calculators, and guides.'
+  );
+  const url = pickField(fields, jsonObj, ['url', 'og:url'], options?.url || 'https://toolty.online');
+  const imageUrl = pickField(
+    fields,
+    jsonObj,
+    ['image', 'ogimage', 'og:image'],
+    options?.image || 'https://toolty.online/og-default.png'
+  );
+  const siteName = pickField(fields, jsonObj, ['sitename', 'site_name', 'og:site_name'], options?.siteName || 'TOOLty');
+  const rawTwitter = pickField(fields, jsonObj, ['twitter', 'twitterhandle'], options?.twitter || '@tooltyonline');
+  const twitterHandle = rawTwitter ? (rawTwitter.startsWith('@') ? rawTwitter : `@${rawTwitter}`) : '@tooltyonline';
+  const ogType = pickField(fields, jsonObj, ['type', 'ogtype'], options?.ogType || 'website');
+  const twitterCard = pickField(
+    fields,
+    jsonObj,
+    ['twittercard', 'card'],
+    options?.twitterCard || 'summary_large_image'
+  );
 
-  const title = data.title || options?.title || 'TOOLty — AI Tools, News & Guides For Everyone';
-  const description = data.description || data.desc || options?.description || 'Your definitive guide to artificial intelligence: 20+ free developer converters, daily AI breakthroughs, and SEO utilities.';
-  const url = data.url || options?.url || 'https://toolty.online';
-  const imageUrl = data.image || data.ogimage || options?.image || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80';
-  const siteName = data.sitename || 'TOOLty';
-  const twitterHandle = data.twitter || options?.twitter || '@aiiseverything';
+  const eTitle = escapeHtml(title);
+  const eDesc = escapeHtml(description);
+  const eUrl = escapeHtml(url);
+  const eImage = escapeHtml(imageUrl);
+  const eSite = escapeHtml(siteName);
+  const eTwitter = escapeHtml(twitterHandle);
+  const eOgType = escapeHtml(ogType);
+  const eCard = escapeHtml(twitterCard);
 
   let tags = `<!-- Primary Meta Tags -->\n`;
-  tags += `<title>${title}</title>\n`;
-  tags += `<meta name="title" content="${title}">\n`;
-  tags += `<meta name="description" content="${description}">\n\n`;
+  tags += `<title>${eTitle}</title>\n`;
+  tags += `<meta name="title" content="${eTitle}" />\n`;
+  tags += `<meta name="description" content="${eDesc}" />\n\n`;
 
   tags += `<!-- Open Graph / Facebook / LinkedIn -->\n`;
-  tags += `<meta property="og:type" content="website">\n`;
-  tags += `<meta property="og:url" content="${url}">\n`;
-  tags += `<meta property="og:site_name" content="${siteName}">\n`;
-  tags += `<meta property="og:title" content="${title}">\n`;
-  tags += `<meta property="og:description" content="${description}">\n`;
-  tags += `<meta property="og:image" content="${imageUrl}">\n`;
-  tags += `<meta property="og:image:width" content="1200">\n`;
-  tags += `<meta property="og:image:height" content="630">\n\n`;
+  tags += `<meta property="og:type" content="${eOgType}" />\n`;
+  tags += `<meta property="og:url" content="${eUrl}" />\n`;
+  tags += `<meta property="og:site_name" content="${eSite}" />\n`;
+  tags += `<meta property="og:title" content="${eTitle}" />\n`;
+  tags += `<meta property="og:description" content="${eDesc}" />\n`;
+  tags += `<meta property="og:image" content="${eImage}" />\n`;
+  tags += `<meta property="og:image:width" content="1200" />\n`;
+  tags += `<meta property="og:image:height" content="630" />\n\n`;
 
-  tags += `<!-- Twitter Card -->\n`;
-  tags += `<meta name="twitter:card" content="summary_large_image">\n`;
-  tags += `<meta name="twitter:url" content="${url}">\n`;
-  tags += `<meta name="twitter:site" content="${twitterHandle}">\n`;
-  tags += `<meta name="twitter:creator" content="${twitterHandle}">\n`;
-  tags += `<meta name="twitter:title" content="${title}">\n`;
-  tags += `<meta name="twitter:description" content="${description}">\n`;
-  tags += `<meta name="twitter:image" content="${imageUrl}">\n`;
+  tags += `<!-- X (Twitter) Card -->\n`;
+  tags += `<meta name="twitter:card" content="${eCard}" />\n`;
+  tags += `<meta name="twitter:url" content="${eUrl}" />\n`;
+  tags += `<meta name="twitter:site" content="${eTwitter}" />\n`;
+  tags += `<meta name="twitter:creator" content="${eTwitter}" />\n`;
+  tags += `<meta name="twitter:title" content="${eTitle}" />\n`;
+  tags += `<meta name="twitter:description" content="${eDesc}" />\n`;
+  tags += `<meta name="twitter:image" content="${eImage}" />\n`;
 
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
   return {
     success: true,
     output: tags,
     telemetry: { executionTimeMs, inputChars: input.length, outputChars: tags.length },
-    meta: { title, description, url, imageUrl, siteName, twitterHandle },
+    meta: {
+      title,
+      description,
+      url,
+      imageUrl,
+      siteName,
+      ogType,
+      twitterCard,
+      twitterHandle,
+      titleLength: title.length,
+      descriptionLength: description.length,
+    },
   };
 }
 
@@ -411,63 +900,87 @@ export function runCanonicalHreflangGenerator(input: string, options?: Record<st
 }
 
 // ── 6. SERP Snippet & Pixel Width Calculator ──
+function measurePixelWidth(text: string, charScale: number): number {
+  let px = 0;
+  for (const ch of text) {
+    if (/[ilI1.,;:'!|]/.test(ch)) px += 4 * charScale;
+    else if (/[wWmMOQG@]/.test(ch)) px += 11 * charScale;
+    else if (/[A-Z]/.test(ch)) px += 9 * charScale;
+    else if (/[fjt ]/.test(ch)) px += 5 * charScale;
+    else px += 7 * charScale;
+  }
+  return Math.round(px);
+}
+
+function truncateByPixels(text: string, maxPx: number, charScale: number): string {
+  if (measurePixelWidth(text, charScale) <= maxPx) return text;
+  const words = text.split(/\s+/);
+  let acc = '';
+  for (const w of words) {
+    const candidate = acc ? `${acc} ${w}` : w;
+    if (measurePixelWidth(`${candidate} ...`, charScale) > maxPx) {
+      break;
+    }
+    acc = candidate;
+  }
+  if (!acc) {
+    let slice = '';
+    for (const ch of text) {
+      if (measurePixelWidth(`${slice}${ch}...`, charScale) > maxPx) break;
+      slice += ch;
+    }
+    return `${slice}...`;
+  }
+  return `${acc} ...`;
+}
+
 export function runSerpSimulator(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
-  const data: Record<string, string> = {};
+  const { json, fields } = parseStructuredInput(input);
+  const jsonObj = json && typeof json === 'object' && !Array.isArray(json) ? (json as Record<string, any>) : null;
 
-  input.split('\n').forEach((l) => {
-    const idx = l.indexOf(':');
-    if (idx > -1) {
-      data[l.slice(0, idx).trim().toLowerCase()] = l.slice(idx + 1).trim();
-    }
-  });
+  const device = String(options?.device || 'desktop').toLowerCase() === 'mobile' ? 'mobile' : 'desktop';
+  const title = pickField(fields, jsonObj, ['title'], options?.title || 'TOOLty — Free Online Developer Tools & Calculators');
+  const url = pickField(fields, jsonObj, ['url'], options?.url || 'https://toolty.online/tools/serp-simulator');
+  const description = pickField(
+    fields,
+    jsonObj,
+    ['description', 'desc'],
+    options?.description || 'Explore free browser-based code converters, SEO diagnostics, and web calculators with instant execution.'
+  );
 
-  const title = data.title || options?.title || 'TOOLty — AI Tools, News & Guides For Everyone';
-  const url = data.url || options?.url || 'https://toolty.online/ai-tools/coding/json-to-typescript';
-  const description = data.description || data.desc || options?.description || 'Discover the best free AI developer tools, stay ahead with daily neural model breakthroughs, and master modern programming workflows with zero paywalls.';
+  const titlePx = measurePixelWidth(title, 1.25);
+  const descPx = measurePixelWidth(description, 0.95);
 
-  // Proportional font character widths (Approximating Arial 20px for Title and Arial 14px for Description)
-  const calcPixelWidth = (text: string, charScale: number): number => {
-    let px = 0;
-    for (const ch of text) {
-      if (/[ilI1\.,;:\'!]/.test(ch)) px += 4 * charScale;
-      else if (/[wWmMOQ@]/.test(ch)) px += 11 * charScale;
-      else if (/[A-Z]/.test(ch)) px += 9 * charScale;
-      else if (/[fjt ]/.test(ch)) px += 5 * charScale;
-      else px += 7 * charScale;
-    }
-    return Math.round(px);
-  };
-
-  const titlePx = calcPixelWidth(title, 1.25);
-  const descPx = calcPixelWidth(description, 0.95);
-
-  const titleCeiling = 600; // Google desktop title truncation limit
-  const descCeiling = 960;  // Google desktop description truncation limit
+  const titleCeiling = device === 'mobile' ? 560 : 600;
+  const descCeiling = device === 'mobile' ? 680 : 960;
 
   const titleTruncated = titlePx > titleCeiling;
   const descTruncated = descPx > descCeiling;
 
+  const previewTitle = truncateByPixels(title, titleCeiling, 1.25);
+  const previewDescription = truncateByPixels(description, descCeiling, 0.95);
+
   let report = `====================================================\n`;
-  report += `GOOGLE SERP SNIPPET AUDIT & PIXEL METRICS\n`;
+  report += `GOOGLE SERP SNIPPET AUDIT & PIXEL METRICS (${device.toUpperCase()})\n`;
   report += `====================================================\n\n`;
 
   report += `Title: "${title}"\n`;
   report += `• Length: ${title.length} characters\n`;
   report += `• Pixel Width: ${titlePx}px / ${titleCeiling}px max\n`;
-  report += `• Status: ${titleTruncated ? '⚠️ TRUNCATED BY GOOGLE (Exceeds 600px ceiling)' : '✅ PERFECT FIT (100% visible on SERP)'}\n\n`;
+  report += `• Status: ${titleTruncated ? `TRUNCATED BY GOOGLE (Exceeds ${titleCeiling}px ceiling)` : 'OPTIMAL FIT (Visible on SERP)'}\n\n`;
 
   report += `URL: ${url}\n\n`;
 
   report += `Meta Description:\n"${description}"\n`;
   report += `• Length: ${description.length} characters\n`;
   report += `• Pixel Width: ${descPx}px / ${descCeiling}px max\n`;
-  report += `• Status: ${descTruncated ? '⚠️ TRUNCATED BY GOOGLE (Exceeds 960px ceiling)' : '✅ OPTIMAL LENGTH (Full snippet display)'}\n\n`;
+  report += `• Status: ${descTruncated ? `TRUNCATED BY GOOGLE (Exceeds ${descCeiling}px ceiling)` : 'OPTIMAL LENGTH (Full snippet display)'}\n\n`;
 
   report += `Generated HTML Meta Tags:\n`;
-  report += `<title>${title}</title>\n`;
-  report += `<meta name="description" content="${description}" />\n`;
-  report += `<link rel="canonical" href="${url}" />\n`;
+  report += `<title>${escapeHtml(title)}</title>\n`;
+  report += `<meta name="description" content="${escapeHtml(description)}" />\n`;
+  report += `<link rel="canonical" href="${escapeHtml(url)}" />\n`;
 
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
   return {
@@ -475,106 +988,421 @@ export function runSerpSimulator(input: string, options?: Record<string, any>): 
     output: report,
     telemetry: { executionTimeMs, inputChars: input.length, outputChars: report.length },
     meta: {
+      device,
       title,
       url,
       description,
+      previewTitle,
+      previewDescription,
       titlePx,
+      titleCeiling,
       descPx,
+      descCeiling,
       titleTruncated,
       descTruncated,
     },
   };
 }
 
-// ── 7. Technical Meta Tag Inspector & Heading Auditor ──
-export function runMetaTagAnalyzer(input: string): ToolExecutionResult {
+// ── 7. Technical Meta Tag Inspector & Live URL Auditor ──
+function isBlockedIpAddress(ip: string): boolean {
+  let normalized = ip.trim().toLowerCase();
+  if (normalized.startsWith('::ffff:')) {
+    normalized = normalized.slice(7);
+  }
+
+  if (net.isIPv4(normalized)) {
+    const parts = normalized.split('.').map(Number);
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+    if (a === 169 && b === 254) return true; // Link-local / cloud metadata
+    if (a === 172 && b >= 16 && b <= 31) return true; // Private 172.16.0.0/12
+    if (a === 192 && b === 168) return true; // Private 192.168.0.0/16
+    if (a === 198 && (b === 18 || b === 19)) return true;
+    if (a >= 224) return true; // Multicast & reserved
+    return false;
+  }
+
+  if (net.isIPv6(normalized)) {
+    const clean = normalized.split('%')[0];
+    if (clean === '::' || clean === '::1' || clean === '0:0:0:0:0:0:0:1') return true;
+    if (clean.startsWith('fc') || clean.startsWith('fd')) return true; // Unique local fc00::/7
+    if (/^fe[89ab]/i.test(clean)) return true; // Link-local fe80::/10
+    if (clean.startsWith('ff')) return true; // Multicast
+    return false;
+  }
+
+  return true;
+}
+
+async function assertPublicTargetUrl(urlObj: URL): Promise<void> {
+  if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') {
+    throw new Error('Only http:// and https:// URLs are supported.');
+  }
+  if (urlObj.username || urlObj.password) {
+    throw new Error('URLs with embedded credentials are not allowed.');
+  }
+  const host = urlObj.hostname.toLowerCase();
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('Local or internal hostnames cannot be fetched.');
+  }
+
+  if (net.isIP(host)) {
+    if (isBlockedIpAddress(host)) {
+      throw new Error('Private or loopback IP addresses are blocked.');
+    }
+    return;
+  }
+
+  const records = await lookup(host, { all: true });
+  if (!records.length) {
+    throw new Error(`Could not resolve DNS for ${host}.`);
+  }
+  for (const rec of records) {
+    if (isBlockedIpAddress(rec.address)) {
+      throw new Error(`Target host ${host} resolves to a non-public IP address.`);
+    }
+  }
+}
+
+async function fetchHtmlSafely(initialUrl: URL): Promise<{ html: string; finalUrl: string; status: number; redirectCount: number }> {
+  let currentUrl = initialUrl;
+  let redirectCount = 0;
+  const maxRedirects = 4;
+
+  while (true) {
+    await assertPublicTargetUrl(currentUrl);
+    const response = await fetch(currentUrl.toString(), {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        'User-Agent': 'TOOLty-MetaTagAnalyzer/1.0 (+https://toolty.online)',
+        Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+      },
+    });
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (!location || redirectCount >= maxRedirects) {
+        throw new Error(`Too many redirects while fetching ${initialUrl.toString()}.`);
+      }
+      redirectCount++;
+      currentUrl = new URL(location, currentUrl);
+      continue;
+    }
+
+    if (!response.ok) {
+      throw new Error(`Remote server returned HTTP ${response.status} (${response.statusText || 'Error'}) for ${currentUrl.toString()}.`);
+    }
+
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (contentType && !contentType.includes('html') && !contentType.includes('xml') && !contentType.includes('text/plain')) {
+      throw new Error(`URL did not return HTML content (Content-Type: ${contentType}).`);
+    }
+
+    const reader = response.body?.getReader();
+    const maxBytes = 512 * 1024;
+    if (!reader) {
+      const text = await response.text();
+      return { html: text.slice(0, maxBytes), finalUrl: currentUrl.toString(), status: response.status, redirectCount };
+    }
+
+    const chunks: string[] = [];
+    const decoder = new TextDecoder('utf-8');
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        const remaining = maxBytes - received;
+        if (remaining <= 0) {
+          await reader.cancel();
+          break;
+        }
+        const slice = value.length > remaining ? value.subarray(0, remaining) : value;
+        chunks.push(decoder.decode(slice, { stream: true }));
+        received += slice.length;
+        if (received >= maxBytes) {
+          await reader.cancel();
+          break;
+        }
+      }
+    }
+    chunks.push(decoder.decode());
+
+    const html = chunks.join('');
+    return { html, finalUrl: currentUrl.toString(), status: response.status, redirectCount };
+  }
+}
+
+function parseAttributes(tagContent: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const attrRegex = /([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  let match: RegExpExecArray | null;
+  while ((match = attrRegex.exec(tagContent)) !== null) {
+    const key = match[1].toLowerCase();
+    const val = decodeHtmlEntities((match[2] ?? match[3] ?? match[4] ?? '').trim());
+    attrs[key] = val;
+  }
+  return attrs;
+}
+
+export async function runMetaTagAnalyzer(input: string, _options?: Record<string, any>): Promise<ToolExecutionResult> {
   const startTime = performance.now();
-  if (!input.trim()) {
+  const trimmed = input.trim();
+  if (!trimmed) {
     return {
       success: false,
       output: '',
-      error: { message: 'Paste HTML head markup to inspect technical SEO meta tags.' },
+      error: { message: 'Paste HTML <head> markup or enter a live URL (e.g. https://toolty.online) to audit meta tags.' },
       telemetry: { executionTimeMs: 0, inputChars: 0, outputChars: 0 },
     };
   }
 
-  // Regex extractors
-  const titleMatch = input.match(/<title[^>]*>([^<]*)<\/title>/i);
-  const descMatch = input.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i) ||
-                    input.match(/<meta[^>]*content=["']([^"']*)["'][^>]*name=["']description["']/i);
-  const canonicalMatch = input.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
-  const viewportMatch = input.match(/<meta[^>]*name=["']viewport["'][^>]*content=["']([^"']*)["']/i);
-  const robotsMatch = input.match(/<meta[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i);
-  const ogTitleMatch = input.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']*)["']/i);
-  const ogImageMatch = input.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/i);
+  let htmlToInspect = trimmed;
+  let sourceType: 'url' | 'html' = 'html';
+  let fetchedUrl: string | null = null;
+  let httpStatus: number | null = null;
+  let redirectCount = 0;
+
+  // Detect live URL input (single line with no HTML brackets)
+  const looksLikeUrl = !trimmed.includes('<') && !trimmed.includes('\n') && normalizeHttpUrl(trimmed) !== null;
+  if (looksLikeUrl) {
+    const targetUrl = normalizeHttpUrl(trimmed)!;
+    sourceType = 'url';
+    try {
+      const fetched = await fetchHtmlSafely(targetUrl);
+      htmlToInspect = fetched.html;
+      fetchedUrl = fetched.finalUrl;
+      httpStatus = fetched.status;
+      redirectCount = fetched.redirectCount;
+    } catch (err: any) {
+      return {
+        success: false,
+        output: '',
+        error: {
+          message: `Failed to fetch URL (${targetUrl.toString()}): ${err?.message || 'Network error'}. You can also paste raw HTML <head> markup directly.`,
+        },
+        telemetry: {
+          executionTimeMs: Math.round((performance.now() - startTime) * 100) / 100,
+          inputChars: input.length,
+          outputChars: 0,
+        },
+      };
+    }
+  }
+
+  // Extract tags cleanly regardless of attribute order
+  const htmlLangMatch = htmlToInspect.match(/<html\b[^>]*\blang\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const htmlLang = htmlLangMatch ? (htmlLangMatch[1] || htmlLangMatch[2] || '').trim() : '';
+
+  const titles: string[] = [];
+  for (const m of htmlToInspect.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)) {
+    const cleanTitle = decodeHtmlEntities(m[1].replace(/<[^>]+>/g, '').trim());
+    if (cleanTitle) titles.push(cleanTitle);
+  }
+
+  const metaByName = new Map<string, string[]>();
+  const metaByProp = new Map<string, string[]>();
+  let hasCharset = false;
+
+  for (const m of htmlToInspect.matchAll(/<meta\b([^>]*)>/gi)) {
+    const attrs = parseAttributes(m[1]);
+    if (attrs.charset || (attrs['http-equiv']?.toLowerCase() === 'content-type' && /charset=/i.test(attrs.content || ''))) {
+      hasCharset = true;
+    }
+    if (attrs.name && attrs.content !== undefined) {
+      const k = attrs.name.toLowerCase();
+      metaByName.set(k, [...(metaByName.get(k) || []), attrs.content]);
+    }
+    if (attrs.property && attrs.content !== undefined) {
+      const k = attrs.property.toLowerCase();
+      metaByProp.set(k, [...(metaByProp.get(k) || []), attrs.content]);
+    }
+  }
+
+  const canonicals: string[] = [];
+  for (const m of htmlToInspect.matchAll(/<link\b([^>]*)>/gi)) {
+    const attrs = parseAttributes(m[1]);
+    if (attrs.rel && attrs.rel.toLowerCase().split(/\s+/).includes('canonical') && attrs.href) {
+      canonicals.push(attrs.href);
+    }
+  }
+
+  const h1Matches = [...htmlToInspect.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
 
   const issues: string[] = [];
   const passes: string[] = [];
   let score = 100;
 
-  if (titleMatch && titleMatch[1].trim()) {
-    const len = titleMatch[1].trim().length;
-    if (len >= 30 && len <= 60) {
-      passes.push(`Title tag is optimal length (${len} chars): "${titleMatch[1].trim()}"`);
+  // Title audit
+  const primaryTitle = titles[0] || '';
+  if (primaryTitle) {
+    const len = primaryTitle.length;
+    if (len >= 30 && len <= 65) {
+      passes.push(`Title tag is optimal length (${len} chars): "${primaryTitle}"`);
     } else {
-      issues.push(`Title tag length is sub-optimal (${len} chars). Recommended range: 40-60 characters.`);
+      issues.push(`WARNING: Title tag length is ${len} chars ("${primaryTitle}"). Recommended: 30-65 chars.`);
       score -= 10;
     }
-  } else {
-    issues.push(`CRITICAL: <title> tag is missing entirely.`);
-    score -= 30;
-  }
-
-  if (descMatch && descMatch[1].trim()) {
-    const len = descMatch[1].trim().length;
-    if (len >= 120 && len <= 160) {
-      passes.push(`Meta description is optimal length (${len} chars).`);
-    } else {
-      issues.push(`Meta description length is ${len} chars. Recommended range: 120-160 characters.`);
-      score -= 10;
+    if (titles.length > 1) {
+      issues.push(`WARNING: Found ${titles.length} <title> tags. Keep exactly one unique <title> per page.`);
+      score -= 5;
     }
   } else {
-    issues.push(`CRITICAL: Meta description tag is missing.`);
+    issues.push('CRITICAL: <title> tag is missing or empty.');
     score -= 25;
   }
 
-  if (canonicalMatch && canonicalMatch[1].trim()) {
-    passes.push(`Canonical URL link tag detected: ${canonicalMatch[1].trim()}`);
+  // Meta description audit
+  const descriptions = metaByName.get('description') || [];
+  const primaryDesc = descriptions[0] || '';
+  if (primaryDesc) {
+    const len = primaryDesc.length;
+    if (len >= 110 && len <= 165) {
+      passes.push(`Meta description is optimal length (${len} chars).`);
+    } else {
+      issues.push(`WARNING: Meta description length is ${len} chars. Recommended range: 110-165 chars.`);
+      score -= 10;
+    }
+    if (descriptions.length > 1) {
+      issues.push(`WARNING: Multiple meta description tags detected (${descriptions.length}). Keep only one.`);
+      score -= 5;
+    }
   } else {
-    issues.push(`WARNING: Missing canonical URL link tag (<link rel="canonical" href="...">).`);
+    issues.push('CRITICAL: <meta name="description"> tag is missing.');
+    score -= 20;
+  }
+
+  // Canonical audit
+  if (canonicals.length > 0) {
+    passes.push(`Canonical link detected: ${canonicals[0]}`);
+    if (canonicals.length > 1) {
+      issues.push(`WARNING: Found ${canonicals.length} canonical tags. Avoid conflicting canonical declarations.`);
+      score -= 5;
+    }
+  } else {
+    issues.push('WARNING: Missing canonical link tag (<link rel="canonical" href="...">).');
     score -= 15;
   }
 
-  if (viewportMatch) {
-    passes.push(`Mobile Viewport tag is configured properly.`);
+  // Viewport & charset & lang
+  const viewport = (metaByName.get('viewport') || [])[0];
+  if (viewport) {
+    passes.push(`Mobile viewport tag configured: ${viewport}`);
   } else {
-    issues.push(`WARNING: Missing mobile viewport meta tag.`);
+    issues.push('WARNING: Missing mobile viewport tag (<meta name="viewport" content="width=device-width, initial-scale=1">).');
     score -= 10;
   }
 
-  if (ogTitleMatch && ogImageMatch) {
-    passes.push(`Social Open Graph metadata (og:title, og:image) is present.`);
+  if (hasCharset) {
+    passes.push('Character encoding (<meta charset>) is declared.');
   } else {
-    issues.push(`NOTICE: Missing complete Open Graph tags for social media sharing.`);
+    issues.push('NOTICE: Missing explicit <meta charset="utf-8"> declaration.');
+    score -= 5;
+  }
+
+  if (htmlLang) {
+    passes.push(`Document language attribute present: lang="${htmlLang}".`);
+  } else {
+    issues.push('NOTICE: Missing lang attribute on <html> element.');
+    score -= 5;
+  }
+
+  // Robots directive
+  const robotsDirectives = metaByName.get('robots') || [];
+  if (robotsDirectives.length > 0) {
+    const directivesJoined = robotsDirectives.join(', ');
+    if (/noindex/i.test(directivesJoined)) {
+      issues.push(`WARNING: Robots meta contains "noindex" (${directivesJoined}) — search engines will exclude this page.`);
+      score -= 15;
+    } else {
+      passes.push(`Robots meta directive: ${directivesJoined}`);
+    }
+  }
+
+  // Social tags (Open Graph + Twitter)
+  const ogTitle = (metaByProp.get('og:title') || [])[0];
+  const ogDesc = (metaByProp.get('og:description') || [])[0];
+  const ogImage = (metaByProp.get('og:image') || [])[0];
+  const twitterCard = (metaByName.get('twitter:card') || metaByProp.get('twitter:card') || [])[0];
+
+  if (ogTitle && ogImage) {
+    passes.push(`Open Graph tags detected (og:title${ogDesc ? ', og:description' : ''}, og:image).`);
+  } else {
+    issues.push('NOTICE: Incomplete Open Graph tags (missing og:title or og:image for social sharing).');
     score -= 10;
   }
 
-  let out = `TECHNICAL SEO AUDIT REPORT (Score: ${Math.max(0, score)}/100)\n`;
+  if (twitterCard) {
+    passes.push(`Twitter / X card meta configured (${twitterCard}).`);
+  } else {
+    issues.push('NOTICE: Missing <meta name="twitter:card"> social card tag.');
+    score -= 5;
+  }
+
+  // H1 check when full document present
+  if (/<body\b/i.test(htmlToInspect)) {
+    if (h1Matches.length === 1) {
+      const h1Text = decodeHtmlEntities(h1Matches[0][1].replace(/<[^>]+>/g, '').trim());
+      passes.push(`Single H1 heading found: "${h1Text.slice(0, 70)}"`);
+    } else if (h1Matches.length === 0) {
+      issues.push('WARNING: No <h1> heading found in document body.');
+      score -= 5;
+    } else {
+      issues.push(`NOTICE: Multiple (${h1Matches.length}) <h1> headings found; one primary H1 is recommended.`);
+      score -= 5;
+    }
+  }
+
+  const finalScore = Math.max(0, Math.min(100, score));
+  let out = `TECHNICAL SEO AUDIT REPORT (Score: ${finalScore}/100)\n`;
+  out += `====================================================\n`;
+  if (sourceType === 'url' && fetchedUrl) {
+    out += `Source: Live URL Fetch (HTTP ${httpStatus}${redirectCount > 0 ? `, ${redirectCount} redirect(s)` : ''})\n`;
+    out += `URL: ${fetchedUrl}\n`;
+  } else {
+    out += `Source: Direct HTML Markup Analysis\n`;
+  }
   out += `====================================================\n\n`;
+
+  out += `EXTRACTED METADATA SUMMARY:\n`;
+  out += `• Title: ${primaryTitle ? `"${primaryTitle}" (${primaryTitle.length} chars)` : '(Missing)'}\n`;
+  out += `• Description: ${primaryDesc ? `"${primaryDesc.slice(0, 110)}${primaryDesc.length > 110 ? '...' : ''}" (${primaryDesc.length} chars)` : '(Missing)'}\n`;
+  out += `• Canonical: ${canonicals[0] || '(Missing)'}\n`;
+  out += `• OG Image: ${ogImage || '(Missing)'}\n`;
+  out += `• Robots Meta: ${robotsDirectives[0] || '(Default: index, follow)'}\n\n`;
 
   out += `PASSED CHECKS (${passes.length}):\n`;
   passes.forEach((p) => (out += `✓ ${p}\n`));
   out += `\n`;
 
   out += `ISSUES & OPTIMIZATIONS FOUND (${issues.length}):\n`;
-  issues.forEach((iss) => (out += `✗ ${iss}\n`));
+  if (issues.length === 0) {
+    out += `✓ No technical meta tag issues detected.\n`;
+  } else {
+    issues.forEach((iss) => (out += `✗ ${iss}\n`));
+  }
 
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
   return {
     success: true,
     output: out,
     telemetry: { executionTimeMs, inputChars: input.length, outputChars: out.length },
-    meta: { score: Math.max(0, score), passes, issues },
+    meta: {
+      sourceType,
+      fetchedUrl,
+      httpStatus,
+      score: finalScore,
+      title: primaryTitle,
+      description: primaryDesc,
+      canonical: canonicals[0] || '',
+      ogImage: ogImage || '',
+      passes,
+      issues,
+    },
   };
 }
 
