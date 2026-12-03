@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { getAllCalculators } from '@/lib/config/calculators';
 import { CalculatorsDirectoryView } from '@/components/calculators/CalculatorsDirectoryView';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
@@ -7,10 +6,10 @@ import { Footer } from '@/components/home/Footer';
 export const metadata: Metadata = {
   title: 'Scientific, Physics & Engineering Calculators | TOOLty',
   description:
-    'Dedicated calculation engines for kinematics, Ohm’s law, 3D geometry, chemical molar mass, statistics, unit conversions, and health metrics.',
+    'Online calculators for kinematics, Ohm law, 3D geometry, molar mass, statistics, unit conversions, and health metrics.',
   openGraph: {
     title: 'Scientific, Physics & Engineering Calculators',
-    description: 'Real-time scientific formulas, physics kinematics, geometry, and health measurement engines.',
+    description: 'Calculate physics formulas, Ohm law, geometry, statistics, and health metrics in your browser.',
     url: 'https://toolty.online/calculators/scientific',
     siteName: 'TOOLty',
   },
@@ -23,8 +22,6 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default function ScientificCalculatorsPage() {
-  const specializedCalculators = getAllCalculators().filter((c) => c.category === 'specialized');
-
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -51,7 +48,7 @@ export default function ScientificCalculatorsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#FF8A00]/30 selection:text-slate-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -59,14 +56,14 @@ export default function ScientificCalculatorsPage() {
 
       <Navbar />
 
-      <main className="relative pt-32 sm:pt-36 pb-24 px-6 sm:px-8 lg:px-12 max-w-[1440px] mx-auto">
-        <CalculatorsDirectoryView
-          initialCategory="specialized"
-          badgeText="SCIENTIFIC & SPECIALIZED ENGINES"
-          headingTitle="Scientific & Engineering"
-          headingAccent="Calculators"
-          headingSubtitle="Explore math, physics, electronics, chemistry, and geometry calculators right in your browser."
-        />
+      <main className="flex-1 pt-28 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <CalculatorsDirectoryView
+            initialCategory="specialized"
+            headingTitle="Scientific and Engineering Calculators"
+            headingSubtitle="Run math, physics, electronics, chemistry, geometry, and health calculations directly in your browser."
+          />
+        </div>
       </main>
 
       <Footer />

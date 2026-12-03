@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { Sparkles, ChevronRight, Layers } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import {
   buildCollectionPageSchema,
@@ -16,7 +16,6 @@ import {
   type DirectoryTool,
   type DirectoryCategory,
 } from '@/components/tools/ToolsFilterGrid';
-import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 import { getToolBySlug, getAllTools } from '@/lib/tools/registry';
 
 interface PageProps {
@@ -300,38 +299,33 @@ export default async function CategoryToolsPage({ params }: PageProps) {
 
       <Navbar />
 
-      <main className="relative pt-28 sm:pt-32 pb-20 flex-1">
+      <main className="pt-28 pb-20 flex-1">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
-            className="mb-8 flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400"
+            className="mb-8 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
           >
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
+            <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <Link href="/ai-tools" className="hover:text-slate-900 dark:hover:text-white transition">
-              AI Tools
+            <Link href="/tools" className="hover:text-[#FF8A00] transition-colors duration-150">
+              Tools
             </Link>
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <span className="text-slate-900 dark:text-white font-semibold">
+            <span className="text-slate-900 dark:text-white font-medium">
               {currentCategory.name}
             </span>
           </nav>
 
-          <div className="mb-12 max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-mono font-semibold text-orange-600 dark:text-[#FF8A00]">
-              <Layers className="h-3.5 w-3.5" />
-              <span>Category Directory</span>
-            </div>
-
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl text-slate-950 dark:text-white">
+          <div className="mb-10 max-w-3xl space-y-3">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] leading-[1.12] text-slate-950 dark:text-white">
               {currentCategory.name}
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {currentCategory.description ||
-                `Browse all free ${currentCategory.name.toLowerCase()} developer and AI utilities.`}
+                `Browse free ${currentCategory.name.toLowerCase()} utilities directly in your browser.`}
             </p>
           </div>
 
@@ -340,22 +334,6 @@ export default async function CategoryToolsPage({ params }: PageProps) {
             categories={categories}
             defaultCategory={currentCategory.slug}
           />
-
-          <section className="mt-20 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-8 sm:p-12 text-center max-w-3xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/20 bg-orange-500/10 px-3 py-1 text-xs font-mono text-orange-600 dark:text-[#FF8A00] mb-4">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Never Miss a New Tool</span>
-            </span>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
-              Get Fresh Developer Tools Weekly
-            </h2>
-            <p className="mt-2 mb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Join developers receiving updates on newly launched browser compilers and SEO utilities.
-            </p>
-            <div className="max-w-md mx-auto">
-              <NewsletterForm />
-            </div>
-          </section>
         </div>
       </main>
 

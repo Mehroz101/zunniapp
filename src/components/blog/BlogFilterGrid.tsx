@@ -4,12 +4,6 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Search,
-  BookOpen,
-  Calendar,
-  Clock,
-  Eye,
-  User,
-  ArrowRight,
   X,
   ChevronLeft,
   ChevronRight,
@@ -230,79 +224,40 @@ export function BlogFilterGrid({
 
       {/* ── Articles Card Grid ── */}
       {filteredPosts.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {paginatedPosts.map((post) => (
             <Link
               key={post.id}
               href={post.href || `/blog/${post.slug}`}
               prefetch={true}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xl"
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-6 transition-colors duration-150 hover:border-[#FF8A00]/60"
             >
               <div>
-                {/* Top Badges */}
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#FF8A00]">
-                    {post.category.name}
-                  </span>
-
-                  <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                    <Clock className="h-3 w-3" />
-                    <span>{post.readingTimeMins} min read</span>
-                  </span>
-                </div>
-
-                {/* Title */}
-                <h3 className="text-lg font-bold leading-snug text-slate-900 dark:text-white group-hover:text-[#FF8A00] transition-colors">
+                <h3 className="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors">
                   {post.title}
                 </h3>
 
-                {/* Excerpt */}
                 <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
                   {post.excerpt}
                 </p>
-
-                {/* Topic Tags */}
-                {post.tags && post.tags.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {post.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag.id}
-                        className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-600 dark:text-slate-300 font-medium"
-                      >
-                        #{tag.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
 
-              {/* Card Footer: Author + Date + CTA */}
-              <div className="mt-6 space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <div className="flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-[#FF8A00]" />
-                    <span className="truncate max-w-[140px] font-medium text-slate-700 dark:text-slate-300">
-                      {post.author?.name || 'TOOLty Editorial'}
-                    </span>
-                  </div>
-
+              <div className="mt-6 space-y-2.5 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-medium text-slate-700 dark:text-slate-300">
+                    {post.author?.name || 'TOOLty Editorial'}
+                  </span>
                   {post.publishedAt && (
-                    <span className="flex items-center gap-1 text-slate-400">
-                      <Calendar className="h-3 w-3" />
-                      <span>{formatDate(post.publishedAt)}</span>
-                    </span>
+                    <span className="shrink-0">{formatDate(post.publishedAt)}</span>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                    <Eye className="h-3 w-3" />
-                    <span>{formatNumber(post.viewCount)} views</span>
-                  </div>
-
-                  <span className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#FF8A00] transition-colors">
-                    <span>Read article</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {post.category.name}
+                  </span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#FF8A00] transition-colors">
+                    {post.readingTimeMins} min read
                   </span>
                 </div>
               </div>
@@ -311,20 +266,17 @@ export function BlogFilterGrid({
         </div>
       ) : (
         /* ── Zero-State Message ── */
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-12 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-[#FF8A00] border border-orange-100 dark:border-orange-900/50">
-            <BookOpen className="h-6 w-6" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white">No Articles Found</h3>
-          <p className="mt-2 mx-auto max-w-md text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            We couldn&apos;t find any articles matching your search query. Try adjusting your search term or exploring another category.
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-10 text-center">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">No articles found</h3>
+          <p className="mt-2 mx-auto max-w-md text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            No posts matched your search or category filter. Try a different keyword or reset the filters.
           </p>
           <button
             type="button"
             onClick={handleClearFilters}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FF8A00] hover:bg-[#ff9e2e] px-5 py-2.5 text-xs font-bold text-slate-950 transition-colors cursor-pointer"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FF8A00] hover:bg-[#ff9e2e] px-5 py-2 text-xs font-semibold text-slate-950 transition-colors cursor-pointer"
           >
-            Clear All Filters
+            Reset filters
           </button>
         </div>
       )}

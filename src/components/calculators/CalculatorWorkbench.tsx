@@ -1,21 +1,13 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   RotateCcw,
   Copy,
   Check,
-  Share2,
-  Calculator,
-  ChevronDown,
-  Info,
-  CheckCircle2,
-  Sparkles,
-  Layers,
-  HelpCircle,
-  TrendingUp,
+  ChevronRight,
 } from 'lucide-react';
 import { CALCULATORS_REGISTRY, type CalculatorDefinition } from '@/lib/config/calculators';
 
@@ -27,7 +19,6 @@ interface CalculatorWorkbenchProps {
 export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWorkbenchProps) {
   const calculator = propCalc || CALCULATORS_REGISTRY[slug];
 
-  // Initialize input state with defaults
   const initialInputs = useMemo(() => {
     if (!calculator) return {};
     const map: Record<string, any> = {};
@@ -39,9 +30,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
 
   const [inputs, setInputs] = useState<Record<string, any>>(initialInputs);
   const [copied, setCopied] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  // Execute mathematical calculation unconditionally to obey Rules of Hooks
   const result = useMemo(() => {
     if (!calculator) {
       return {
@@ -69,14 +58,13 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
     return (
       <div className="py-20 text-center">
         <h2 className="text-xl font-bold">Calculator not found</h2>
-        <Link href="/calculators" className="text-orange-500 hover:underline mt-2 inline-block">
-          Return to Calculators Directory
+        <Link href="/calculators" className="text-[#FF8A00] hover:underline mt-2 inline-block">
+          Return to calculators directory
         </Link>
       </div>
     );
   }
 
-  // Handle single input change
   const handleChange = (id: string, value: any) => {
     setInputs((prev) => ({
       ...prev,
@@ -84,79 +72,71 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
     }));
   };
 
-  // Reset to default
   const handleReset = () => {
     setInputs(initialInputs);
   };
 
-  // Copy result summary to clipboard
   const handleCopySummary = async () => {
     const lines = [
-      `== ${calculator.title} Summary ==`,
+      `${calculator.title} Summary`,
       `${result.primaryLabel}: ${result.primaryValue}`,
-      result.primarySubtext ? `(${result.primarySubtext})` : '',
+      result.primarySubtext ? result.primarySubtext : '',
       '',
       ...result.summary.map((s) => `${s.label}: ${s.value}`),
       '',
       `Calculated on TOOLty (${window.location.href})`,
     ].filter(Boolean);
 
-    await navigator.clipboard.writeText(lines.join('\n'));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback
+    }
   };
-
-  const isFinancial = calculator.category === 'financial';
 
   return (
     <div className="w-full">
-      {/* ── Breadcrumb & Navigation Bar ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+      {/* Top Breadcrumb Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <Link
           href="/calculators"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#FF8A00] dark:text-slate-400 transition-colors duration-150"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Calculators</span>
+          <span>All calculators</span>
         </Link>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-            {calculator.categoryLabel}
-          </span>
-          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
-            Browser Calculator
-          </span>
-        </div>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {calculator.categoryLabel}
+        </span>
       </div>
 
-      {/* ── Calculator Header ── */}
-      <div className="mb-10">
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950 dark:text-white">
+      {/* Header */}
+      <header className="mb-10 max-w-3xl">
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.12] text-slate-950 dark:text-white">
           {calculator.title}
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
+        <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
           {calculator.description}
         </p>
-      </div>
+      </header>
 
-      {/* ── Main Dual-Pane Workbench Grid ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
-        {/* ── Left Column: Inputs & Variables ── */}
-        <div className="lg:col-span-6 xl:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800 mb-6">
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400">
-                <Calculator className="h-4 w-4" />
-              </div>
-              <h2 className="text-base font-bold text-slate-950 dark:text-white">Input Parameters</h2>
-            </div>
+      {/* Two-Column Calculator Workspace with Sticky Result Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Inputs */}
+        <div className="lg:col-span-6 xl:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
+            <h2 className="text-base font-bold text-slate-950 dark:text-white">
+              Inputs
+            </h2>
 
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
-              title="Reset all fields to defaults"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors duration-150 cursor-pointer"
+              title="Reset fields to defaults"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -169,22 +149,22 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
 
               return (
                 <div key={field.id} className="space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={field.id}
-                      className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-200"
+                      className="text-sm font-semibold text-slate-900 dark:text-slate-200"
                     >
                       {field.label}
                     </label>
                     {field.type === 'slider' && (
-                      <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                      <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded tabular-nums">
                         {val} {field.unit}
                       </span>
                     )}
                   </div>
 
                   {field.type === 'slider' ? (
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <input
                         id={field.id}
                         type="range"
@@ -193,28 +173,26 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                         step={field.step || 1}
                         value={val}
                         onChange={(e) => handleChange(field.id, Number(e.target.value))}
-                        className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                        className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#FF8A00]"
                       />
-                      <div className="flex justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                      <div className="flex justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 tabular-nums">
                         <span>{field.min} {field.unit}</span>
                         <span>{field.max} {field.unit}</span>
                       </div>
                     </div>
                   ) : field.type === 'select' ? (
-                    <div className="relative">
-                      <select
-                        id={field.id}
-                        value={val}
-                        onChange={(e) => handleChange(field.id, e.target.value)}
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 px-4 py-2.5 text-[16px] sm:text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
-                      >
-                        {field.options?.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <select
+                      id={field.id}
+                      value={val}
+                      onChange={(e) => handleChange(field.id, e.target.value)}
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-[#FF8A00] cursor-pointer"
+                    >
+                      {field.options?.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
                   ) : (
                     <div className="relative flex items-center">
                       <input
@@ -230,10 +208,10 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                             typeof field.defaultValue === 'number' ? Number(e.target.value) : e.target.value
                           )
                         }
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 px-4 py-2.5 text-[16px] sm:text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-amber-500 dark:focus:border-amber-400 transition"
+                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
                       />
                       {field.unit && (
-                        <span className="absolute right-3.5 text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">
+                        <span className="absolute right-3.5 text-xs font-mono font-medium text-slate-400 dark:text-slate-500">
                           {field.unit}
                         </span>
                       )}
@@ -241,7 +219,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                   )}
 
                   {field.description && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                       {field.description}
                     </p>
                   )}
@@ -251,181 +229,189 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
           </div>
         </div>
 
-        {/* ── Right Column: Results & Telemetry ── */}
-        <div className="lg:col-span-6 xl:col-span-5 space-y-6">
-          {/* Primary Highlight Metric Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-b from-slate-50 via-white to-slate-50/50 dark:from-slate-900 dark:via-slate-900/90 dark:to-slate-950 p-6 sm:p-8 shadow-md">
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">
-              <span className="uppercase tracking-wider font-semibold">{result.primaryLabel}</span>
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Instant
+        {/* Right Column: Sticky Result Summary */}
+        <aside className="lg:col-span-6 xl:col-span-5 lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07090f] p-6 sm:p-7 space-y-6">
+            <div>
+              <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                {result.primaryLabel}
               </span>
+              <div className="mt-1.5 text-4xl sm:text-[42px] font-extrabold font-mono tracking-tight text-slate-950 dark:text-white tabular-nums leading-tight">
+                {result.primaryValue}
+              </div>
+              {result.primarySubtext && (
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                  {result.primarySubtext}
+                </p>
+              )}
             </div>
 
-            <div className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-slate-950 dark:text-white">
-              {result.primaryValue}
-            </div>
-
-            {result.primarySubtext && (
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-                {result.primarySubtext}
-              </p>
-            )}
-
-            {/* Visual Breakdown Progress Bar */}
             {result.breakdown && result.breakdown.length > 0 && (
-              <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                  <span>Proportional Breakdown</span>
-                  <span className="font-mono text-[11px]">100% Total</span>
+              <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span>Breakdown</span>
+                  <span className="font-mono text-slate-500 tabular-nums">100%</span>
                 </div>
 
-                <div className="flex h-3 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                <div className="flex h-2.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
                   {result.breakdown.map((item, idx) => (
                     <div
                       key={idx}
                       style={{ width: `${Math.max(4, item.percentage)}%` }}
-                      className={`h-full ${item.color || 'bg-amber-500'} transition-all duration-300`}
+                      className={`h-full ${item.color || 'bg-[#FF8A00]'} transition-[width] duration-200`}
                       title={`${item.label}: ${item.percentage}%`}
                     />
                   ))}
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
                   {result.breakdown.map((item, idx) => (
                     <div key={idx} className="flex items-center gap-1.5">
-                      <span className={`h-2.5 w-2.5 rounded-full ${item.color || 'bg-amber-500'}`} />
+                      <span className={`h-2.5 w-2.5 rounded-full ${item.color || 'bg-[#FF8A00]'}`} />
                       <span>{item.label}:</span>
-                      <strong className="font-mono text-slate-900 dark:text-slate-200">{item.amount || `${item.percentage}%`}</strong>
+                      <strong className="font-mono text-slate-900 dark:text-slate-200 tabular-nums">
+                        {item.amount || `${item.percentage}%`}
+                      </strong>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Copy / Export Action Buttons */}
-            <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleCopySummary}
-                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 px-4 py-2.5 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-xs cursor-pointer active:scale-95"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Summary Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Copy Summary</span>
-                  </>
-                )}
-              </button>
-            </div>
+            {result.summary && result.summary.length > 0 && (
+              <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
+                <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3">
+                  Summary details
+                </h3>
+                <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
+                  {result.summary.map((row, idx) => (
+                    <div key={idx} className="py-2.5 flex items-center justify-between text-xs sm:text-sm gap-4">
+                      <span className="text-slate-600 dark:text-slate-400">{row.label}</span>
+                      <span className="font-mono font-semibold text-slate-950 dark:text-white text-right tabular-nums">
+                        {row.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-[#FF8A00] dark:hover:bg-[#e87d00] text-white dark:text-slate-950 px-4 py-2.5 text-xs font-bold transition-colors duration-150 cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Copied summary</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Copy summary</span>
+                </>
+              )}
+            </button>
           </div>
+        </aside>
+      </div>
 
-          {/* Detailed Summary Data Table */}
-          {result.summary && result.summary.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 sm:p-6 shadow-xs overflow-x-auto">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4 font-bold">
-                Analytical Summary
-              </h3>
+      {/* Editorial Reference Grid Below Workbench */}
+      <div className="mt-14 pt-10 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+        <div className="lg:col-span-8 space-y-12">
+          {/* Calculation Steps & Formulas */}
+          <section className="space-y-4">
+            <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+              Formulas and calculation steps
+            </h2>
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800 max-w-[68ch]">
+              {calculator.formulaSteps.map((fStep) => (
+                <div key={fStep.step} className="py-5 space-y-2">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-xs font-bold text-[#FF8A00] tabular-nums">
+                      {fStep.step}.
+                    </span>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {fStep.title}
+                    </h3>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2 font-mono text-xs text-slate-800 dark:text-slate-200 overflow-x-auto">
+                    <code>{fStep.formula}</code>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {fStep.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
 
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 min-w-full">
-                {result.summary.map((row, idx) => (
-                  <div key={idx} className="py-2.5 flex items-center justify-between text-xs sm:text-sm gap-4">
-                    <span className="text-slate-600 dark:text-slate-400 shrink-0">{row.label}</span>
-                    <span className="font-mono font-bold text-slate-950 dark:text-white text-right">{row.value}</span>
+          {/* Frequently Asked Questions */}
+          {calculator.faqs.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+                Common questions
+              </h2>
+              <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800 max-w-[68ch]">
+                {calculator.faqs.map((faq, idx) => (
+                  <div key={idx} className="py-5 space-y-1.5">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                      {faq.question}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {faq.answer}
+                    </p>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
         </div>
-      </div>
 
-      {/* ── Below the Fold: Step-by-Step Formula Explanation ── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs mb-10">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="p-2 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white">Mathematical Formula & Methodology</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Underlying equations and mathematical logic governing this engine</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {calculator.formulaSteps.map((fStep) => (
-            <div
-              key={fStep.step}
-              className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-4"
-            >
-              <div className="text-[10px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold mb-1">
-                Step 0{fStep.step}
-              </div>
-              <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 mb-2">
-                {fStep.title}
+        {/* Sidebar Reference */}
+        <aside className="lg:col-span-4 space-y-8">
+          {calculator.usageGuide.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-6 space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                How to use this calculator
               </h3>
-              <div className="my-2 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 font-mono text-xs text-slate-800 dark:text-slate-200 border border-slate-200/60 dark:border-slate-800">
-                <code>{fStep.formula}</code>
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                {fStep.description}
-              </p>
+              <ol className="space-y-3">
+                {calculator.usageGuide.map((uStep) => (
+                  <li key={uStep.step} className="flex items-start gap-3">
+                    <span className="shrink-0 w-6 h-6 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center tabular-nums">
+                      {uStep.step}
+                    </span>
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                        {uStep.title}
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {uStep.text}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-          ))}
-        </div>
-      </div>
+          )}
 
-      {/* ── Below the Fold: 3-Step Practical Usage Guide ── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs mb-10">
-        <h2 className="text-lg font-bold text-slate-950 dark:text-white mb-6">How to Use This Calculator</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {calculator.usageGuide.map((uStep) => (
-            <div key={uStep.step} className="space-y-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-950 dark:bg-white text-white dark:text-slate-950 text-xs font-bold font-mono">
-                {uStep.step}
-              </div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{uStep.title}</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{uStep.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Below the Fold: Semantic FAQ Accordion for Programmatic SEO ── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 shadow-xs">
-        <div className="flex items-center gap-2 mb-6">
-          <HelpCircle className="h-5 w-5 text-slate-400" />
-          <h2 className="text-lg font-bold text-slate-950 dark:text-white">Frequently Asked Questions</h2>
-        </div>
-
-        <div className="space-y-3">
-          {calculator.faqs.map((faq, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 overflow-hidden"
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              More calculators
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Browse finance, health, chemistry, physics, and engineering calculators.
+            </p>
+            <Link
+              href="/calculators"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF8A00] hover:underline"
             >
-              <button
-                type="button"
-                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full flex items-center justify-between p-4 text-left font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 hover:text-amber-600 dark:hover:text-amber-400 transition"
-              >
-                <span>{faq.question}</span>
-                <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
-              </button>
-
-              {openFaq === idx && (
-                <div className="px-4 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800/60">
-                  {faq.answer}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+              <span>All calculators</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </aside>
       </div>
     </div>
   );

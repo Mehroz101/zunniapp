@@ -68,10 +68,10 @@ export function ArticleContent({ contentMd }: ArticleContentProps) {
           const encoded = encodeURIComponent(token.text);
 
           return `
-<div class="code-block-wrapper relative my-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-lg">
-  <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2 text-xs text-slate-400">
-    <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FF8A00]">${lang}</span>
-    <button type="button" class="copy-code-btn flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition cursor-pointer" data-code="${encoded}">
+<div class="code-block-wrapper relative my-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
+  <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2 text-xs text-slate-300">
+    <span class="font-mono text-xs font-medium text-slate-300">${lang}</span>
+    <button type="button" class="copy-code-btn flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer" data-code="${encoded}">
       <span>Copy</span>
     </button>
   </div>
@@ -85,7 +85,7 @@ export function ArticleContent({ contentMd }: ArticleContentProps) {
           token: Tokens.Blockquote
         ) {
           const body = this.parser.parse(token.tokens);
-          return `<blockquote class="my-6 border-l-4 border-orange-500 bg-orange-50/70 dark:bg-orange-950/30 px-6 py-4 rounded-r-2xl text-slate-700 dark:text-slate-300 italic text-sm sm:text-base leading-relaxed">${body}</blockquote>\n`;
+          return `<blockquote class="my-6 border-l-2 border-[#FF8A00] pl-5 text-slate-600 dark:text-slate-300 text-base leading-relaxed">${body}</blockquote>\n`;
         },
 
         link(

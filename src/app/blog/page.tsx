@@ -16,7 +16,6 @@ import {
   type DirectoryPost,
   type DirectoryContentCategory,
 } from '@/components/blog/BlogFilterGrid';
-import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 
 export const metadata: Metadata = {
   title: 'Blog & Articles | TOOLty',
@@ -186,41 +185,28 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
         </nav>
 
         {/* Hero Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-slate-200 dark:border-slate-800">
-          <div className="max-w-2xl space-y-3">
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200 dark:border-slate-800">
+          <div className="max-w-2xl space-y-2.5">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] leading-[1.12] text-slate-950 dark:text-white">
               Blog
             </h1>
-            <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Practical articles, walkthroughs, and updates on web development, SEO, and online tools.
+            <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
+              Practical articles, walkthroughs, and updates on web development, SEO, and everyday tools.
             </p>
           </div>
 
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {posts.length} published articles
+          <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-normal">
+            {posts.length} published {posts.length === 1 ? 'article' : 'articles'}
           </div>
         </div>
 
         {/* Filter and Article Grid */}
-        <section className="pt-10">
+        <section className="pt-8">
           <BlogFilterGrid
             initialPosts={posts}
             categories={categories}
             defaultCategory={defaultCategory}
           />
-        </section>
-
-        {/* Newsletter Section */}
-        <section className="mt-20 border-t border-slate-200 dark:border-slate-800 pt-14 pb-4 text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-3">
-            Get new articles by email
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6">
-            Subscribe to receive occasional updates when new articles and tools are published.
-          </p>
-          <div className="max-w-md mx-auto">
-            <NewsletterForm />
-          </div>
         </section>
       </main>
 

@@ -26,11 +26,9 @@ import {
   Car,
   Sprout,
   Calculator,
-  SlidersHorizontal,
 } from 'lucide-react';
 import { getAllCalculators, type CalculatorDefinition, type CalculatorCategory } from '@/lib/config/calculators';
 
-// Icon map for dynamically rendering Lucide icons
 const ICON_MAP: Record<string, React.ElementType> = {
   DollarSign,
   TrendingUp,
@@ -56,26 +54,21 @@ const ICON_MAP: Record<string, React.ElementType> = {
 interface CalculatorsDirectoryViewProps {
   calculators?: CalculatorDefinition[];
   initialCategory?: 'all' | CalculatorCategory;
-  badgeText?: string;
   headingTitle?: string;
-  headingAccent?: string;
   headingSubtitle?: string;
 }
 
 export function CalculatorsDirectoryView({
   calculators: propCalculators,
   initialCategory = 'all',
-  badgeText = 'UNIVERSAL 19+ CALCULATION SUITE',
-  headingTitle = 'Precision Calculators for',
-  headingAccent = 'Finance & Science',
-  headingSubtitle = 'Explore our collection of 19 high-precision financial, mathematical, engineering, and scientific calculation engines. 100% private, free, and instant.',
+  headingTitle = 'Calculators for Finance and Science',
+  headingSubtitle,
 }: CalculatorsDirectoryViewProps = {}) {
   const calculators = useMemo(() => propCalculators || getAllCalculators(), [propCalculators]);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<'all' | CalculatorCategory>(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Keyboard shortcut listener (Cmd+K / Ctrl+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -87,7 +80,6 @@ export function CalculatorsDirectoryView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Filtered calculators based on tab and debounced query
   const filteredCalculators = useMemo(() => {
     let list = calculators;
     if (activeTab !== 'all') {
@@ -106,36 +98,31 @@ export function CalculatorsDirectoryView({
     );
   }, [calculators, activeTab, searchQuery]);
 
-  // Counts
   const totalCount = calculators.length;
   const financialCount = calculators.filter((c) => c.category === 'financial').length;
   const specializedCount = calculators.filter((c) => c.category === 'specialized').length;
 
+  const resolvedSubtitle =
+    headingSubtitle ||
+    `Browse ${totalCount} free browser-based financial, health, chemistry, physics, and engineering calculators.`;
+
   return (
     <div className="w-full">
-      {/* ── Directory Header / Kicker & Search ── */}
-      <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-3.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-xs backdrop-blur-md">
-          <Calculator className="h-3.5 w-3.5 text-[#FF8A00]" />
-          <span>{badgeText}</span>
-        </div>
-
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.1]">
-          {headingTitle}{' '}
-          <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-            {headingAccent}
-          </span>
+      {/* Directory Header & Search */}
+      <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] leading-[1.12] text-slate-950 dark:text-white">
+          {headingTitle}
         </h1>
 
-        <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-          {headingSubtitle}
+        <p className="mt-4 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+          {resolvedSubtitle}
         </p>
 
-        {/* Global Instant Search Bar */}
-        <div className="mt-8 relative max-w-xl mx-auto">
-          <div className="relative flex items-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md transition-all focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-500/10">
+        {/* Search Input */}
+        <div className="mt-7 relative max-w-xl mx-auto">
+          <div className="relative flex items-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] focus-within:border-[#FF8A00]">
             <div className="pl-4 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-              <Search className="h-5 w-5" />
+              <Search className="h-4 w-4" />
             </div>
 
             <input
@@ -143,8 +130,8 @@ export function CalculatorsDirectoryView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search 19 calculators (e.g. loan, bmr, investment, dilution)..."
-              className="w-full py-3.5 pl-3 pr-20 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 bg-transparent outline-none focus:ring-0"
+              placeholder={`Search ${totalCount} calculators (e.g. loan, bmr, investment, dilution)...`}
+              className="w-full py-3 pl-3 pr-20 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 bg-transparent outline-none focus:ring-0"
             />
 
             <div className="absolute right-3 flex items-center gap-1.5">
@@ -157,135 +144,101 @@ export function CalculatorsDirectoryView({
         </div>
       </div>
 
-      {/* ── Segmented Pill Filter Tabs ── */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+      {/* Category Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
         <button
           type="button"
           onClick={() => setActiveTab('all')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer ${
             activeTab === 'all'
-              ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 shadow-sm'
-              : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+              ? 'bg-slate-950 dark:bg-[#FF8A00] text-white dark:text-slate-950'
+              : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
-          <span>All Calculators</span>
-          <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${
-            activeTab === 'all'
-              ? 'bg-white/20 dark:bg-slate-950/20 text-white dark:text-slate-950'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-          }`}>
-            {totalCount}
-          </span>
+          <span>All calculators</span>
+          <span className="font-mono text-xs tabular-nums opacity-75">{totalCount}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('financial')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer ${
             activeTab === 'financial'
-              ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20'
-              : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+              ? 'bg-slate-950 dark:bg-[#FF8A00] text-white dark:text-slate-950'
+              : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <DollarSign className="h-4 w-4" />
-          <span>Financial & Commercial</span>
-          <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${
-            activeTab === 'financial'
-              ? 'bg-white/20 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-          }`}>
-            {financialCount}
-          </span>
+          <span>Finance</span>
+          <span className="font-mono text-xs tabular-nums opacity-75">{financialCount}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('specialized')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer ${
             activeTab === 'specialized'
-              ? 'bg-[#FF8A00] text-white shadow-sm shadow-orange-500/20'
-              : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+              ? 'bg-slate-950 dark:bg-[#FF8A00] text-white dark:text-slate-950'
+              : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <Atom className="h-4 w-4" />
-          <span>Scientific & Specialized</span>
-          <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${
-            activeTab === 'specialized'
-              ? 'bg-white/20 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-          }`}>
-            {specializedCount}
-          </span>
+          <span>Science and specialized</span>
+          <span className="font-mono text-xs tabular-nums opacity-75">{specializedCount}</span>
         </button>
       </div>
 
-      {/* ── Active Result Count Indicator ── */}
-      <div className="flex items-center justify-between mb-6 text-xs text-slate-500 dark:text-slate-400 font-mono">
-        <span>Showing {filteredCalculators.length} of {totalCount} tools</span>
+      {/* Active Result Count */}
+      <div className="flex items-center justify-between mb-6 text-xs text-slate-500 dark:text-slate-400">
+        <span>Showing {filteredCalculators.length} of {totalCount} calculators</span>
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="text-amber-600 dark:text-amber-400 hover:underline"
+            className="text-[#FF8A00] hover:underline font-medium cursor-pointer"
           >
-            Clear Search
+            Clear search
           </button>
         )}
       </div>
 
-      {/* ── 19 Calculators Responsive Grid ── */}
+      {/* Calculator Grid */}
       {filteredCalculators.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredCalculators.map((calc) => {
             const Icon = ICON_MAP[calc.icon] || Calculator;
-            const isFinancial = calc.category === 'financial';
 
             return (
               <Link
                 key={calc.slug}
                 href={`/calculators/${calc.slug}`}
-                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-xs hover:shadow-xl hover:border-amber-500/50 dark:hover:border-amber-400/50 transition-all duration-200 hover:-translate-y-1"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 hover:border-[#FF8A00]/60 transition-colors duration-150"
               >
                 <div>
-                  <div className="flex items-start justify-between mb-4">
-                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
-                      isFinancial
-                        ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 group-hover:bg-amber-500 group-hover:text-white'
-                        : 'bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 group-hover:bg-[#FF8A00] group-hover:text-white'
-                    }`}>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800/80 text-[#FF8A00]">
                       <Icon className="h-5 w-5" />
                     </div>
-
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                      {calc.badge}
-                    </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-950 dark:text-white tracking-tight group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight group-hover:text-[#FF8A00] transition-colors duration-150">
                     {calc.title}
-                  </h3>
+                  </h2>
 
-                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
                     {calc.tagline}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                  <div className="flex flex-wrap gap-1.5">
-                    {calc.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-2 py-0.5 rounded"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
+                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">
+                    {calc.categoryLabel}
+                  </span>
 
-                  <div className="flex items-center gap-1 text-xs font-semibold text-slate-900 dark:text-slate-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                    <span>Launch</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors duration-150">
+                    <span>Open</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </div>
               </Link>
             );
@@ -293,10 +246,10 @@ export function CalculatorsDirectoryView({
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center">
-          <Calculator className="h-10 w-10 text-slate-400 mx-auto mb-3" />
+          <Calculator className="h-9 w-9 text-slate-400 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-slate-900 dark:text-white">No calculators found</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            No tools matched &quot;{searchQuery}&quot;. Try adjusting your keywords or category filter.
+            No calculators matched &quot;{searchQuery}&quot;. Try different keywords or switch category.
           </p>
           <button
             type="button"
@@ -304,9 +257,9 @@ export function CalculatorsDirectoryView({
               setSearchQuery('');
               setActiveTab('all');
             }}
-            className="mt-4 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold"
+            className="mt-4 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold cursor-pointer"
           >
-            Reset Filters
+            Reset filters
           </button>
         </div>
       )}

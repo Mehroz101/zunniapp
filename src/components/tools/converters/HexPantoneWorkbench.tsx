@@ -6,8 +6,6 @@ import {
   Check,
   Trash2,
   ClipboardPaste,
-  Sparkles,
-  Zap,
   AlertCircle,
   Pipette,
   Layers,
@@ -19,8 +17,8 @@ interface HexPantoneWorkbenchProps {
 }
 
 const PRESET_COLORS = [
-  { name: 'Studio Cyan', hex: '#00D2FF' },
   { name: 'Flame Orange', hex: '#FF8A00' },
+  { name: 'Sky Cyan', hex: '#00B4D8' },
   { name: 'Coca-Cola Red', hex: '#F40000' },
   { name: 'Tiffany Blue', hex: '#0ABAB5' },
   { name: 'Royal Navy', hex: '#002D62' },
@@ -29,7 +27,7 @@ const PRESET_COLORS = [
   { name: 'Golden Sun', hex: '#FFCD00' },
 ];
 
-export function HexPantoneWorkbench({ initialHex = '#00D2FF' }: HexPantoneWorkbenchProps) {
+export function HexPantoneWorkbench({ initialHex = '#FF8A00' }: HexPantoneWorkbenchProps) {
   const [hexInput, setHexInput] = useState<string>(initialHex);
   const [matches, setMatches] = useState<PantoneMatchResult[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -118,22 +116,22 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
     : '#000000';
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#05070c] shadow-lg dark:shadow-[0_0_50px_rgba(0,210,255,0.03)] overflow-hidden transition-colors duration-200">
-      {/* ── Top Header & Palette Presets ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#080d19] px-4 sm:px-6 py-3.5">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-            Hex to Pantone (PMS) Matcher
+    <div className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] overflow-hidden">
+      {/* Top Header & Palette Presets */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16] px-4 sm:px-5 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+            Hex to Pantone matcher
           </span>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-[#00D2FF] border border-cyan-500/20">
-            Perceptual Euclidean ΔE
+          <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+            Coated swatch lookup
           </span>
         </div>
 
         {/* Preset Quick-Click Chips */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">
-            Quick samples:
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">
+            Samples:
           </span>
           {PRESET_COLORS.map((preset) => (
             <button
@@ -141,10 +139,10 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
               type="button"
               onClick={() => setHexInput(preset.hex)}
               title={preset.name}
-              className="group flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:border-orange-500 hover:text-orange-500 dark:hover:border-[#00D2FF] dark:hover:text-[#00D2FF] transition cursor-pointer"
+              className="flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-[#FF8A00]/70 hover:text-[#FF8A00] transition-colors duration-150 cursor-pointer"
             >
               <span
-                className="h-2.5 w-2.5 rounded-full border border-black/10 shadow-2xs"
+                className="h-2.5 w-2.5 rounded-full border border-black/15"
                 style={{ backgroundColor: preset.hex }}
               />
               <span className="hidden md:inline">{preset.name}</span>
@@ -153,14 +151,14 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
         </div>
       </div>
 
-      {/* ── Main Dual-Pane Section ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800/80">
-        {/* Left Column (5 Cols): Hex Input & Controls */}
-        <div className="lg:col-span-5 p-4 sm:p-6 flex flex-col justify-between bg-white dark:bg-[#05070c]">
+      {/* Main Dual-Pane Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+        {/* Left Column: Hex Input & Controls */}
+        <div className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between bg-white dark:bg-[#07090f]">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Input Hex Color
+              <label className="text-sm font-semibold text-slate-900 dark:text-white">
+                Input Hex color
               </label>
 
               <div className="flex items-center gap-1.5">
@@ -168,16 +166,16 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
                   type="button"
                   onClick={handlePaste}
                   title="Paste hex from clipboard"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors duration-150 cursor-pointer"
                 >
-                  <ClipboardPaste className="h-3 w-3 text-slate-500" />
+                  <ClipboardPaste className="h-3 w-3 text-[#FF8A00]" />
                   <span>Paste</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleClear}
                   title="Clear input"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 px-2.5 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 cursor-pointer"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Clear</span>
@@ -186,21 +184,20 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
             </div>
 
             {/* Hex Input Box with Integrated Native Color Picker */}
-            <div className="relative flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#070b14] px-3 py-2 focus-within:border-orange-500 dark:focus-within:border-[#00D2FF] transition">
-              {/* Native Color Picker Trigger */}
-              <div className="relative mr-3 flex items-center justify-center">
+            <div className="relative flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-3 py-2 focus-within:border-[#FF8A00]">
+              <div className="relative mr-3 flex items-center justify-center shrink-0">
                 <input
                   type="color"
                   value={inputRgb ? normalizedHex : '#000000'}
                   onChange={(e) => setHexInput(e.target.value.toUpperCase())}
-                  className="absolute inset-0 opacity-0 w-8 h-8 cursor-pointer"
-                  title="Click to open visual color picker"
+                  className="absolute inset-0 z-10 opacity-0 w-8 h-8 cursor-pointer"
+                  title="Click to open color picker"
                 />
                 <div
-                  className="h-8 w-8 rounded-lg border-2 border-white dark:border-slate-800 shadow-sm transition-transform hover:scale-105 cursor-pointer flex items-center justify-center"
+                  className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center"
                   style={{ backgroundColor: inputRgb ? normalizedHex : '#94a3b8' }}
                 >
-                  <Pipette className="h-3.5 w-3.5 text-white/80 drop-shadow" />
+                  <Pipette className="h-3.5 w-3.5 text-white drop-shadow" />
                 </div>
               </div>
 
@@ -208,128 +205,123 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
                 type="text"
                 value={hexInput}
                 onChange={(e) => setHexInput(e.target.value)}
-                placeholder="#00D2FF or 3b82f6..."
+                placeholder="#FF8A00 or 3b82f6..."
                 maxLength={9}
-                className="w-full bg-transparent font-mono text-[16px] sm:text-base font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none uppercase"
+                spellCheck={false}
+                className="w-full bg-transparent font-mono text-base font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="mt-3 flex items-start gap-2 rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div className="mt-3 flex items-start gap-2 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-500/25 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Input Color Breakdown Card */}
+            {/* Input Color Breakdown */}
             {inputRgb && (
-              <div className="mt-6 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-[#070b14] p-4 text-xs font-mono">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400">Normalized Hex:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{normalizedHex}</span>
+              <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] p-4 text-xs font-mono space-y-2.5">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                  <span className="text-slate-500 dark:text-slate-400 font-sans">Normalized Hex</span>
+                  <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{normalizedHex}</span>
                 </div>
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400">RGB Channels:</span>
-                  <span className="text-slate-900 dark:text-white">rgb({inputRgb.join(', ')})</span>
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                  <span className="text-slate-500 dark:text-slate-400 font-sans">RGB channels</span>
+                  <span className="text-slate-900 dark:text-white tabular-nums">rgb({inputRgb.join(', ')})</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Calculation Speed:</span>
-                  <span className="text-emerald-600 dark:text-[#00D2FF] font-semibold">{execTimeMs} ms</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-sans">Lookup time</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">{execTimeMs} ms</span>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="mt-6 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            Matches calibrated against standard Pantone Matching System (PMS) coated formula guide.
-          </div>
+          <p className="mt-6 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Matches calibrated against coated Pantone Matching System (PMS) swatches in your browser.
+          </p>
         </div>
 
-        {/* Right Column (7 Cols): Side-by-Side Swatch & Matched Pantone Cards */}
-        <div className="lg:col-span-7 p-4 sm:p-6 bg-slate-50/30 dark:bg-[#05070c] flex flex-col justify-between">
+        {/* Right Column: Visual Swatches & Matched Pantone Card */}
+        <div className="lg:col-span-7 p-4 sm:p-5 bg-slate-50/30 dark:bg-[#06080f] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Visual Swatch Comparison &amp; PMS Result
-              </span>
+            <div className="flex items-center justify-between mb-4 gap-2">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Closest PMS match and comparison
+              </h2>
 
               {primaryMatch && (
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 min-h-[44px] text-xs font-bold transition shadow-xs cursor-pointer ${
-                    copiedAll
-                      ? 'bg-emerald-500 text-white shadow-emerald-500/20'
-                      : 'bg-[#FF8A00] dark:bg-[#00D2FF] text-slate-950 hover:opacity-95 shadow-orange-500/20'
-                  }`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF8A00] hover:bg-[#e87d00] text-slate-950 px-3 py-1.5 text-xs font-bold transition-colors duration-150 cursor-pointer"
                 >
                   {copiedAll ? (
                     <>
                       <Check className="h-3.5 w-3.5" />
-                      <span>Copied Summary!</span>
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" />
-                      <span>Copy Full Report</span>
+                      <span>Copy report</span>
                     </>
                   )}
                 </button>
               )}
             </div>
 
-            {/* Side-by-Side Visual Swatches */}
             {primaryMatch && inputRgb ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                {/* Input Swatch Card */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#080d19] shadow-sm">
+                {/* Input Swatch */}
+                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f]">
                   <div
-                    className="h-28 w-full transition-colors duration-200"
+                    className="h-24 w-full transition-colors duration-150"
                     style={{ backgroundColor: normalizedHex }}
                   />
                   <div className="p-4">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Input Color
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Input color
                     </span>
-                    <h4 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums font-mono">
                       {normalizedHex}
-                    </h4>
-                    <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
+                    </h3>
+                    <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
                       rgb({inputRgb.join(', ')})
                     </p>
                   </div>
                 </div>
 
-                {/* Matched Pantone Authentic Swatch Chip */}
-                <div className="overflow-hidden rounded-2xl border-2 border-orange-500/30 dark:border-[#00D2FF]/40 bg-white dark:bg-[#080d19] shadow-md relative">
-                  {/* Match Similarity Badge */}
+                {/* Matched Pantone Swatch */}
+                <div className="overflow-hidden rounded-xl border border-[#FF8A00]/60 bg-white dark:bg-[#07090f] relative">
                   <div className="absolute top-2.5 right-2.5 z-10">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/90 text-white px-2.5 py-0.5 text-[11px] font-black shadow-xs">
-                      {primaryMatch.similarity}% Match
+                    <span className="inline-flex items-center rounded-full bg-slate-900/85 text-white px-2.5 py-0.5 text-xs font-semibold tabular-nums">
+                      {primaryMatch.similarity}% match
                     </span>
                   </div>
 
                   <div
-                    className="h-28 w-full transition-colors duration-200"
+                    className="h-24 w-full transition-colors duration-150"
                     style={{ backgroundColor: primaryMatch.pantone.hex }}
                   />
-                  <div className="p-4 bg-white dark:bg-[#070b14]">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#FF8A00] dark:text-[#00D2FF]">
-                      PANTONE® MATCH
+                  <div className="p-4">
+                    <span className="text-xs font-semibold text-[#FF8A00]">
+                      Closest PMS match
                     </span>
-                    <h4 className="text-base font-black text-slate-900 dark:text-white mt-0.5">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
                       {primaryMatch.pantone.code}
-                    </h4>
-                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    </h3>
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                       {primaryMatch.pantone.name}
                     </p>
 
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                      <span className="text-slate-500">Hex: {primaryMatch.pantone.hex}</span>
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono">
+                      <span className="text-slate-500 dark:text-slate-400">Hex {primaryMatch.pantone.hex}</span>
                       <button
                         type="button"
                         onClick={() => handleCopyText(primaryMatch.pantone.code, 'primary')}
-                        className="text-[11px] font-bold text-orange-600 dark:text-[#00D2FF] hover:underline cursor-pointer flex items-center gap-1"
+                        className="font-sans font-semibold text-[#FF8A00] hover:underline cursor-pointer"
                       >
                         {copiedCode === 'primary' ? 'Copied' : 'Copy PMS'}
                       </button>
@@ -338,48 +330,48 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-slate-400">
-                <Layers className="h-8 w-8 mx-auto mb-2 text-slate-400" />
-                <p className="text-xs">Enter a Hex code on the left to see live Pantone side-by-side swatches.</p>
+              <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center text-slate-400">
+                <Layers className="h-7 w-7 mx-auto mb-2 text-slate-400" />
+                <p className="text-xs">Enter a Hex code on the left to preview matching PMS swatches.</p>
               </div>
             )}
 
-            {/* Runner-up Matches List */}
+            {/* Runner-up Matches */}
             {matches.length > 1 && (
               <div>
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-                  Closest Alternative Pantone Shades
-                </h5>
+                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+                  Alternative coated shades
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {matches.slice(1).map((m, idx) => (
                     <div
                       key={m.pantone.code}
-                      className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#080d19] p-2.5 text-xs transition hover:border-slate-300 dark:hover:border-slate-700"
+                      className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-2.5 text-xs hover:border-[#FF8A00]/60 transition-colors duration-150"
                     >
                       <div
-                        className="h-9 w-9 rounded-lg shrink-0 border border-black/10 shadow-2xs"
+                        className="h-9 w-9 rounded-lg shrink-0 border border-black/10"
                         style={{ backgroundColor: m.pantone.hex }}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900 dark:text-white truncate">
+                          <span className="font-semibold text-slate-900 dark:text-white truncate">
                             {m.pantone.code}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                             {m.similarity}%
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          Hex: {m.pantone.hex}
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate font-mono">
+                          {m.pantone.hex}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleCopyText(m.pantone.code, `alt-${idx}`)}
-                        className="text-[10px] font-semibold text-slate-500 hover:text-orange-500 dark:hover:text-[#00D2FF] p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded cursor-pointer"
-                        title="Copy code"
+                        className="text-xs font-medium text-slate-500 hover:text-[#FF8A00] p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded cursor-pointer transition-colors duration-150"
+                        title="Copy PMS code"
                       >
-                        {copiedCode === `alt-${idx}` ? 'Copied' : <Copy className="h-3 w-3" />}
+                        {copiedCode === `alt-${idx}` ? 'Copied' : <Copy className="h-3.5 w-3.5" />}
                       </button>
                     </div>
                   ))}
@@ -388,15 +380,12 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <Zap className="h-3 w-3 text-orange-500 dark:text-[#00D2FF]" />
-              <span>Instant client color matching</span>
+          {primaryMatch && (
+            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <span>RGB: {primaryMatch.pantone.rgb.join(', ')}</span>
+              <span>CMYK: {primaryMatch.pantone.cmyk.join('%, ')}%</span>
             </div>
-            {primaryMatch && (
-              <span>RGB: {primaryMatch.pantone.rgb.join(', ')} · CMYK: {primaryMatch.pantone.cmyk.join('%, ')}%</span>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>

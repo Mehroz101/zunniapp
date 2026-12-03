@@ -191,13 +191,13 @@ export function ToolsDirectoryView({
   return (
     <div className="space-y-8">
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-2">
-        <div className="space-y-3 max-w-2xl">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950 dark:text-white leading-tight">
-            Developer &amp; Web Tools
+        <div className="space-y-2.5 max-w-2xl">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white leading-[1.12]">
+            Developer and web tools
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            Code converters, formatters, encoders, and SEO tools that run directly in your browser.
+          <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
+            Code converters, formatters, encoders, and SEO tools for everyday work.
           </p>
         </div>
 
@@ -269,25 +269,24 @@ export function ToolsDirectoryView({
               <Link
                 key={tool.slug}
                 href={`/tools/${tool.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 transition-colors duration-200 hover:border-[#FF8A00]/60"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 transition-colors duration-150 hover:border-[#FF8A00]/60"
               >
                 <div>
-                  <span className="text-xs font-medium text-[#FF8A00] block mb-2">
-                    {tag}
-                  </span>
-
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#FF8A00] transition-colors leading-snug">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors leading-snug">
                     {displayTitle}
                   </h3>
 
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2 font-normal">
                     {displayDesc}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#FF8A00] transition-colors">
-                  <span>Open tool</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                <div className="mt-5 flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                  <span>{tag}</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#FF8A00] transition-colors">
+                    Open tool
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </div>
               </Link>
             );

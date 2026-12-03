@@ -7,10 +7,10 @@ import { Footer } from '@/components/home/Footer';
 export const metadata: Metadata = {
   title: 'Free Online Calculators — Finance, Math & Science | TOOLty',
   description:
-    'Explore 19 free online calculators across financial planning, business margins, math, physics, geometry, health, and engineering.',
+    'Browse 20 free online calculators for finance, loans, business margins, math, physics, geometry, health, and chemistry.',
   openGraph: {
-    title: 'Free Online Calculators — Finance, Math & Science Suite',
-    description: 'Explore 19 dedicated calculation engines with real-time mathematical formulas and visual breakdowns.',
+    title: 'Free Online Calculators — Finance, Math & Science',
+    description: 'Browse free calculation engines with real-time formulas and breakdowns.',
     url: 'https://toolty.online/calculators',
     siteName: 'TOOLty',
   },
@@ -47,8 +47,8 @@ export default function CalculatorsHubPage() {
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Universal 19+ Online Calculator Suite',
-    description: 'High-precision financial, scientific, and specialized calculation tools.',
+    name: 'TOOLty Financial & Scientific Calculators',
+    description: `Browse ${calculators.length} financial, scientific, and specialized calculators.`,
     url: 'https://toolty.online/calculators',
     hasPart: calculators.map((c) => ({
       '@type': 'SoftwareApplication',
@@ -60,7 +60,7 @@ export default function CalculatorsHubPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#FF8A00]/30 selection:text-slate-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -72,8 +72,10 @@ export default function CalculatorsHubPage() {
 
       <Navbar />
 
-      <main className="relative pt-32 sm:pt-36 pb-24 px-6 sm:px-8 lg:px-12 max-w-[1440px] mx-auto">
-        <CalculatorsDirectoryView />
+      <main className="flex-1 pt-28 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <CalculatorsDirectoryView calculators={calculators} />
+        </div>
       </main>
 
       <Footer />

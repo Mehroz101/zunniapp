@@ -77,7 +77,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
             </div>
             <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all ${meta.titleTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-full rounded-full transition-[width] duration-200 ${meta.titleTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
                 style={{ width: `${titlePct}%` }}
               />
             </div>
@@ -91,7 +91,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
             </div>
             <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all ${meta.descTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-full rounded-full transition-[width] duration-200 ${meta.descTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
                 style={{ width: `${descPct}%` }}
               />
             </div>
@@ -171,8 +171,8 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
             </div>
           )}
           <div className="p-3 min-w-0 flex-1">
-            <div className="text-[10.5px] uppercase tracking-wide text-slate-500 dark:text-slate-400 truncate">
-              {socialPlatform === 'twitter' ? `${domainLabel} · ${meta.twitterHandle || ''}` : `${domainLabel} · ${meta.siteName || 'TOOLty'}`}
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              {socialPlatform === 'twitter' ? `${domainLabel} (${meta.twitterHandle || '@toolty'})` : `${domainLabel} (${meta.siteName || 'TOOLty'})`}
             </div>
             <div className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white line-clamp-2">
               {meta.title}

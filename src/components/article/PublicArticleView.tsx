@@ -3,8 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  Calendar,
-  Clock,
   ArrowLeft,
   Share2,
   Check,
@@ -113,42 +111,26 @@ export function PublicArticleView({
           </nav>
 
           {/* Article Header */}
-          <header className="mb-10 space-y-5 max-w-4xl">
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-[#FF8A00]">{article.category}</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" />
-                <time dateTime={article.createdAt}>{formattedDate}</time>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                <span>{article.readingTime || 3} min read</span>
-              </span>
+          <header className="mb-10 space-y-4 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <span className="font-medium text-slate-700 dark:text-slate-300">{article.category}</span>
+              <time dateTime={article.createdAt}>{formattedDate}</time>
+              <span>{article.readingTime || 3} min read</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-tight leading-[1.15]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-[-0.03em] leading-[1.12]">
               {article.title}
             </h1>
 
             {article.excerpt && article.excerpt !== article.title && (
-              <p className="text-base sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+              <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-[65ch]">
                 {article.excerpt}
               </p>
             )}
 
             <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-xs text-[#FF8A00]">
-                  TY
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {article.authorName || 'TOOLty Editorial'}
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    Published in {meta.sectionLabel}
-                  </div>
-                </div>
+              <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                {article.authorName || 'TOOLty Editorial'}
               </div>
 
               <button
@@ -193,7 +175,7 @@ export function PublicArticleView({
                 : 'mb-16'
             }
           >
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-[68ch]">
               <div className="article-prose max-w-none">
                 <ArticleContent contentMd={article.content} />
               </div>
@@ -203,9 +185,9 @@ export function PublicArticleView({
                   {article.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-1 text-xs text-slate-600 dark:text-slate-300 font-medium"
+                      className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-1 text-xs text-slate-600 dark:text-slate-300 font-normal"
                     >
-                      #{tag}
+                      {tag}
                     </span>
                   ))}
                 </div>
@@ -258,20 +240,15 @@ export function PublicArticleView({
                     <Link
                       key={rel.id}
                       href={`/blog/${rel.slug}`}
-                      className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 hover:border-[#FF8A00]/50 transition-colors flex flex-col justify-between"
+                      className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 hover:border-[#FF8A00]/60 transition-colors duration-150 flex flex-col justify-between"
                     >
-                      <div>
-                        <span className="text-xs font-medium text-[#FF8A00] block mb-2">
-                          {rel.category}
-                        </span>
-                        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors line-clamp-2 leading-snug">
-                          {rel.title}
-                        </h3>
-                      </div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors line-clamp-2 leading-snug">
+                        {rel.title}
+                      </h3>
 
                       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>{rel.readingTime || 3} min read</span>
-                        <span className="text-[#FF8A00] font-medium">Read more</span>
+                        <span>{rel.category}</span>
+                        <span className="font-medium text-slate-700 dark:text-slate-300 group-hover:text-[#FF8A00]">{rel.readingTime || 3} min read</span>
                       </div>
                     </Link>
                 ))}

@@ -41,10 +41,10 @@ export default function PrivacyPolicyPage() {
           <span className="text-slate-900 dark:text-white font-semibold">Privacy Policy</span>
         </nav>
 
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950 dark:text-white mb-4">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white mb-4">
           Privacy Policy
         </h1>
-        <p className="text-sm font-mono text-slate-500 dark:text-slate-400 mb-10">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-10">
           Last updated: November 25, 2026
         </p>
 

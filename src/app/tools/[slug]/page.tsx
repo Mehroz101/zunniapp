@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
-import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 import { ToolView } from '@/components/tools/ToolView';
 import { prisma } from '@/lib/prisma';
 import { getToolBySlug, getAllTools } from '@/lib/tools/registry';
@@ -173,24 +172,13 @@ export default async function ToolDetailPage({ params }: PageProps) {
       {/* Global Navbar */}
       <Navbar />
 
-      <main className="flex-1 pt-28 pb-20">
+      <main className="flex-1 pt-24 sm:pt-28 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ToolView
             tool={tool}
             seoContent={dbTool?.seoContent}
             relatedTools={relatedTools}
           />
-
-          {/* Newsletter Box */}
-          <div className="mt-20 text-center max-w-xl mx-auto">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Stay Updated</h3>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Subscribe to get notifications when new developer compilers and SEO diagnostic engines go live.
-            </p>
-            <div className="mt-6">
-              <NewsletterForm />
-            </div>
-          </div>
         </div>
       </main>
 

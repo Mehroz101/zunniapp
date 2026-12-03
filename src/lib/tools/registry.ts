@@ -1711,7 +1711,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: 'Paste Base64 encoded string...',
     outputLabel: 'Decoded Plain Text',
     outputLanguage: 'plaintext',
-    sampleInput: 'SGVsbG8sIFdvcmxkISBXZWxjb21lIHRvIEFpVG9vbHMgU3R1ZGlvLg==',
+    sampleInput: 'SGVsbG8sIFdvcmxkISBXZWxjb21lIHRvIFRPT0x0eS4=',
     options: [
       {
         id: 'direction',
@@ -1767,10 +1767,10 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     categorySlug: 'dev',
     icon: 'Layers',
     inputLabel: 'Hex Color Code',
-    inputPlaceholder: '#00D2FF or FF8A00...',
+    inputPlaceholder: '#FF8A00 or 3b82f6...',
     outputLabel: 'Pantone (PMS) Match Report',
     outputLanguage: 'markdown',
-    sampleInput: '#00D2FF',
+    sampleInput: '#FF8A00',
     options: [
       {
         id: 'maxMatches',

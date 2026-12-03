@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getAllCalculators, getCalculatorBySlug } from '@/lib/config/calculators';
+import { getCalculatorBySlug } from '@/lib/config/calculators';
 import { CalculatorWorkbench } from '@/components/calculators/CalculatorWorkbench';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
@@ -106,7 +106,7 @@ export default async function CalculatorDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#FF8A00]/30 selection:text-slate-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -122,8 +122,10 @@ export default async function CalculatorDetailPage({ params }: PageProps) {
 
       <Navbar />
 
-      <main className="relative pt-32 sm:pt-36 pb-24 px-6 sm:px-8 lg:px-12 max-w-[1440px] mx-auto">
-        <CalculatorWorkbench slug={calc.slug} />
+      <main className="flex-1 pt-28 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <CalculatorWorkbench slug={calc.slug} />
+        </div>
       </main>
 
       <Footer />

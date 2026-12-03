@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
-import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 import { ToolsDirectoryView } from '@/components/tools/ToolsDirectoryView';
 import { getAllTools } from '@/lib/tools/registry';
 import { prisma } from '@/lib/prisma';
@@ -92,7 +91,7 @@ export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) 
   const collectionSchema = buildCollectionPageSchema({
     name: 'TOOLty Developer & SEO Tools Directory',
     description:
-      'Explore 26+ production-ready developer compilers, AST code converters, and technical SEO diagnostic suites.',
+      `Browse ${tools.length} free browser-based code converters, SEO utilities, and text formatters.`,
     url: 'https://toolty.online/tools',
     items: tools.map((t) => ({
       name: t.name,
@@ -124,43 +123,6 @@ export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) 
             initialCategory={initialCategory}
             initialQuery={initialQuery}
           />
-
-          {/* Value Summary */}
-          <div className="mt-20 rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#07090f] p-8 sm:p-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="space-y-2">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Runs in Your Browser</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Tools run directly inside your browser tab so formatting and conversions happen right away.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Private by Default</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Tokens, strings, and code snippets in client-side tools stay on your device.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Consistent Formatting</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Standard parsers keep conversions predictable across JSON, YAML, HTML, CSS, SQL, and regex patterns.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Newsletter Call to Action */}
-          <div className="mt-20 text-center max-w-xl mx-auto">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Get Updates on New Tools</h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Receive occasional emails when new converters and SEO checkers are added.
-            </p>
-            <div className="mt-6">
-              <NewsletterForm />
-            </div>
-          </div>
         </div>
       </main>
 

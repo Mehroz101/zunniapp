@@ -7,7 +7,6 @@ import { ToolsDirectoryView } from '@/components/tools/ToolsDirectoryView';
 import { getAllTools } from '@/lib/tools/registry';
 import { prisma } from '@/lib/prisma';
 import { ToolDefinition } from '@/lib/tools/types';
-import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 import {
   buildCollectionPageSchema,
   buildBreadcrumbSchema,
@@ -117,47 +116,25 @@ export default async function AIToolsArchivePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
 
-      {/* ── Global Navigation ── */}
       <Navbar />
 
-      <main className="relative pt-28 pb-20">
-        {/* ── Background Subtle Tint ── */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/2 -top-20 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#FF8A00]/10 to-orange-500/5 blur-[130px]" />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* ── Breadcrumb ── */}
+      <main className="pt-28 pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
             className="mb-8 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400"
           >
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
+            <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-300 dark:text-slate-600" />
-            <span className="text-slate-900 dark:text-white font-semibold">AI Tools Directory</span>
+            <span className="text-slate-900 dark:text-white font-semibold">Tools Directory</span>
           </nav>
 
-          {/* ── Interactive Developer Utilities Suite (Matches Reference Image Exactly) ── */}
           <ToolsDirectoryView tools={tools} />
-
-          {/* ── Newsletter Section ── */}
-          <section className="mt-24 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-8 sm:p-12 text-center">
-            <div className="mx-auto max-w-xl">
-              <h2 className="text-2xl font-extrabold text-slate-950 dark:text-white sm:text-3xl">
-                Get Updates When New Tools Launch
-              </h2>
-              <p className="mt-2 mb-6 text-sm text-slate-600 dark:text-slate-400">
-                Receive occasional email updates when we add new tools and articles.
-              </p>
-              <NewsletterForm />
-            </div>
-          </section>
         </div>
       </main>
 
-      {/* ── Footer ── */}
       <Footer />
     </div>
   );

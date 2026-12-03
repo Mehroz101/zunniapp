@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, CheckCircle2, Zap, HelpCircle, Code2, ArrowRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
-import { NewsletterForm } from '@/components/newsletter/NewsletterForm';
 import { AsciiHexWorkbench } from '@/components/tools/converters/AsciiHexWorkbench';
+import { ConverterGuideSection } from '@/components/tools/ConverterGuideSection';
 import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -41,53 +41,53 @@ export const metadata: Metadata = {
   },
 };
 
-const ASCII_HEX_TABLE = [
-  { char: 'Space', dec: 32, hex: '20', bin: '00100000' },
-  { char: '!', dec: 33, hex: '21', bin: '00100001' },
-  { char: '"', dec: 34, hex: '22', bin: '00100010' },
-  { char: '#', dec: 35, hex: '23', bin: '00100011' },
-  { char: '$', dec: 36, hex: '24', bin: '00100100' },
-  { char: '%', dec: 37, hex: '25', bin: '00100101' },
-  { char: '&', dec: 38, hex: '26', bin: '00100110' },
-  { char: "'", dec: 39, hex: '27', bin: '00100111' },
-  { char: '0', dec: 48, hex: '30', bin: '00110000' },
-  { char: '1', dec: 49, hex: '31', bin: '00110001' },
-  { char: '9', dec: 57, hex: '39', bin: '00111001' },
-  { char: 'A', dec: 65, hex: '41', bin: '01000001' },
-  { char: 'B', dec: 66, hex: '42', bin: '01000010' },
-  { char: 'M', dec: 77, hex: '4D', bin: '01001101' },
-  { char: 'Z', dec: 90, hex: '5A', bin: '01011010' },
-  { char: 'a', dec: 97, hex: '61', bin: '01100001' },
-  { char: 'b', dec: 98, hex: '62', bin: '01100010' },
-  { char: 'm', dec: 109, hex: '6D', bin: '01101101' },
-  { char: 'z', dec: 122, hex: '7A', bin: '01111010' },
+const ASCII_HEX_ROWS = [
+  ['Space', '32', '20', '00100000'],
+  ['!', '33', '21', '00100001'],
+  ['"', '34', '22', '00100010'],
+  ['#', '35', '23', '00100011'],
+  ['$', '36', '24', '00100100'],
+  ['%', '37', '25', '00100101'],
+  ['&', '38', '26', '00100110'],
+  ["'", '39', '27', '00100111'],
+  ['0', '48', '30', '00110000'],
+  ['1', '49', '31', '00110001'],
+  ['9', '57', '39', '00111001'],
+  ['A', '65', '41', '01000001'],
+  ['B', '66', '42', '01000010'],
+  ['M', '77', '4D', '01001101'],
+  ['Z', '90', '5A', '01011010'],
+  ['a', '97', '61', '01100001'],
+  ['b', '98', '62', '01100010'],
+  ['m', '109', '6D', '01101101'],
+  ['z', '122', '7A', '01111010'],
 ];
 
 const FAQS = [
   {
     question: 'How does ASCII to Hex conversion work?',
     answer:
-      'Each character in the ASCII or UTF-8 character set is represented by a numerical byte value (0–255). The ASCII to Hex converter reads each byte and formats it as a base-16 (hexadecimal) two-digit number. For example, the capital letter "A" has decimal value 65, which corresponds to hex 41.',
+      'Each character in ASCII or UTF-8 maps to a byte value between 0 and 255. The converter encodes each byte as a two-digit base-16 number, so "A" (decimal 65) becomes hex 41.',
   },
   {
     question: 'Does this converter support Unicode and emojis?',
     answer:
-      'Yes. Our converter uses native UTF-8 binary encoding (TextEncoder/TextDecoder), allowing multi-byte characters such as accented vowels (é, ü), non-Latin scripts (Arabic, Cyrillic, Chinese), and emojis (🚀) to be cleanly converted to their multi-byte hexadecimal byte sequences.',
+      'Yes. It encodes text with UTF-8 via TextEncoder and TextDecoder, so accented characters, non-Latin scripts, and multi-byte emojis convert cleanly in both directions.',
   },
   {
     question: 'What is the difference between uppercase and lowercase hex?',
     answer:
-      'Hexadecimal values use digits 0–9 and letters A–F. There is no mathematical or computational difference between uppercase (e.g. 48 65 6C 6C 6F) and lowercase (48 65 6c 6c 6f). Uppercase is common in low-level firmware and networking traces, while lowercase is standard in web stylesheets and programming languages.',
+      'Hexadecimal digits 0-9 and letters A-F represent the same values regardless of case. Lowercase hex is common in web code and CSS, while uppercase is often used in protocol logs and firmware docs.',
   },
   {
-    question: 'Can I convert Hexadecimal back to ASCII text?',
+    question: 'Can I convert hexadecimal strings back to ASCII text?',
     answer:
-      'Yes. Click the "Hex → ASCII" button in the workbench toolbar to switch to decoder mode. Paste your hex string with or without prefixes (0x, \\x) or spaces, and the plain text will decode immediately.',
+      'Yes. Click the swap direction button at the top left of the workbench to switch to Hex to ASCII mode and paste hex values with spaces, commas, or 0x prefixes.',
   },
   {
-    question: 'Is my data transmitted to any external server?',
+    question: 'Is my input sent to any external server?',
     answer:
-      'No. The converter runs 100% client-side in your local browser sandbox using modern JavaScript binary APIs. Your data never touches any external server or telemetry pipeline.',
+      'No. Encoding and decoding run directly inside your browser tab without storing or transmitting your text.',
   },
 ];
 
@@ -130,7 +130,6 @@ export default function AsciiToHexPage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#FF8A00]/30 selection:text-slate-950">
-      {/* Schema.org Injections */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
@@ -139,161 +138,63 @@ export default function AsciiToHexPage() {
 
       <main className="flex-1 pt-28 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumbs */}
-          <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono mb-6">
-            <Link href="/" className="hover:text-orange-600 dark:hover:text-[#00D2FF] transition">
+          <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
+            <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
               Home
             </Link>
-            <ChevronRight className="h-3 w-3 text-slate-300 dark:text-slate-700" />
-            <Link href="/tools" className="hover:text-orange-600 dark:hover:text-[#00D2FF] transition">
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <Link href="/tools" className="hover:text-[#FF8A00] transition-colors duration-150">
               Tools
             </Link>
-            <ChevronRight className="h-3 w-3 text-slate-300 dark:text-slate-700" />
-            <span className="text-slate-900 dark:text-slate-100 font-semibold">ASCII to Hex Converter</span>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <span className="text-slate-900 dark:text-slate-100 font-medium">ASCII to Hex Converter</span>
           </nav>
 
-          {/* Heading Block */}
           <div className="max-w-3xl mb-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 dark:border-[#00D2FF]/30 bg-orange-500/5 dark:bg-[#00D2FF]/10 px-3 py-1 text-xs font-bold text-orange-600 dark:text-[#00D2FF] mb-3">
-              <Zap className="h-3.5 w-3.5" />
-              <span>High-Performance Character Encoder</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white tracking-tight leading-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.12] text-slate-950 dark:text-white">
               ASCII to Hex Converter
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Convert plain text and ASCII characters into hexadecimal format with live UTF-8 byte stream processing.
-              Supports custom space, comma, 0x, and \x delimiters with instant two-way decoding.
+            <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Convert plain text and UTF-8 strings into formatted hexadecimal byte output, or swap modes to decode hex back into readable text.
             </p>
           </div>
 
-          {/* ── Interactive Client-Side Workbench ── */}
-          <div className="mb-16">
-            <AsciiHexWorkbench />
-          </div>
+          <AsciiHexWorkbench />
 
-          {/* ── SEO Section: Capabilities & Instructions ── */}
-          <section className="pt-10 border-t border-slate-200 dark:border-slate-800/80 space-y-14">
-            {/* Features Grid */}
-            <div>
-              <h2 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight mb-6">
-                Key Encoder Features
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[
-                  { title: 'UTF-8 Binary Engine', desc: 'Accurately converts standard 7-bit ASCII and multi-byte UTF-8 Unicode characters.' },
-                  { title: 'Custom Output Delimiters', desc: 'Choose between spaces (48 65), comma separation, no spaces, 0x prefixes, or \\x escapes.' },
-                  { title: 'Two-Way Conversion', desc: 'Seamlessly toggle between ASCII to Hex and Hex to ASCII decoding with automatic token cleaning.' },
-                  { title: 'Case Selection', desc: 'Switch between lowercase (6a 6b) and uppercase (6A 6B) hexadecimal formats on demand.' },
-                  { title: 'Live Performance Telemetry', desc: 'Displays exact character count, total generated bytes, and sub-millisecond calculation benchmarks.' },
-                  { title: '100% Client-Side Privacy', desc: 'Executed locally in your browser memory. No data is stored, cached, or transmitted to any server.' },
-                ].map((item) => (
-                  <div
-                    key={item.title}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#070b14] p-5 shadow-xs"
-                  >
-                    <CheckCircle2 className="h-4 w-4 text-orange-500 dark:text-[#00D2FF] mb-2" />
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h3>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ASCII to Hex Reference Table */}
-            <div>
-              <div className="max-w-3xl mb-6">
-                <h2 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight">
-                  Common ASCII to Hex Reference Table
-                </h2>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Standard ASCII character values mapped to decimal, hexadecimal (base-16), and binary (base-2).
-                </p>
-              </div>
-
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b14]">
-                <table className="w-full text-left text-xs font-mono">
-                  <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300">
-                    <tr>
-                      <th className="py-3 px-4 font-bold">Character</th>
-                      <th className="py-3 px-4 font-bold">Decimal</th>
-                      <th className="py-3 px-4 font-bold">Hexadecimal</th>
-                      <th className="py-3 px-4 font-bold">Binary (8-bit)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-600 dark:text-slate-400">
-                    {ASCII_HEX_TABLE.map((row) => (
-                      <tr key={row.dec} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30">
-                        <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-white">{row.char}</td>
-                        <td className="py-2.5 px-4">{row.dec}</td>
-                        <td className="py-2.5 px-4 font-bold text-orange-600 dark:text-[#00D2FF]">{row.hex}</td>
-                        <td className="py-2.5 px-4 text-slate-400">{row.bin}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Step-by-Step How To Guide */}
-            <div>
-              <h2 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight mb-6">
-                How to Convert ASCII to Hex Online
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  { step: '01', title: 'Enter Text', text: 'Type or paste your text into the left input pane. Multi-byte characters and emojis are fully supported.' },
-                  { step: '02', title: 'Choose Format', text: 'Select your preferred delimiter (space, comma, 0x, \\x) and toggle between lowercase and uppercase hex.' },
-                  { step: '03', title: 'Copy Output', text: 'Your converted hexadecimal output generates instantly. Click "Copy to Clipboard" to paste into your codebase.' },
-                ].map((s) => (
-                  <div
-                    key={s.step}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#070b14] p-6 shadow-xs relative"
-                  >
-                    <span className="text-3xl font-black text-orange-500/20 dark:text-[#00D2FF]/20 font-mono">
-                      {s.step}
-                    </span>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white mt-2">{s.title}</h3>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{s.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* FAQ Section */}
-            <div>
-              <h2 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight mb-6">
-                Frequently Asked Questions
-              </h2>
-              <div className="space-y-4">
-                {FAQS.map((faq, i) => (
-                  <div
-                    key={i}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#070b14] p-6 shadow-xs"
-                  >
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <HelpCircle className="h-4 w-4 text-orange-500 dark:text-[#00D2FF] shrink-0" />
-                      <span>{faq.question}</span>
-                    </h3>
-                    <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed pl-6">
-                      {faq.answer}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Newsletter Box */}
-          <div className="mt-20 text-center max-w-xl mx-auto">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Stay in the Loop</h3>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Get notified when new developer compilers, byte decoders, and diagnostic utilities are released.
-            </p>
-            <div className="mt-6">
-              <NewsletterForm />
-            </div>
-          </div>
+          <ConverterGuideSection
+            aboutTitle="What this converter handles"
+            aboutParagraphs={[
+              'Encodes 7-bit ASCII and multi-byte UTF-8 text into clean hexadecimal notation, and reverses hex streams back into readable strings inside your browser.',
+              'Choose space separation, commas, continuous hex bytes, 0x prefixes, or \\x escape notation, and switch between lowercase and uppercase output without retyping.',
+            ]}
+            stepsTitle="How to convert ASCII to Hex"
+            steps={[
+              {
+                title: 'Enter text or hex bytes',
+                description: 'Paste plain text into the left pane, or swap the direction control at the top left to decode an existing hex string.',
+              },
+              {
+                title: 'Pick delimiter and letter case',
+                description: 'Select spaces, commas, 0x prefixes, or \\x escape formatting, and pick lowercase or uppercase hex digits.',
+              },
+              {
+                title: 'Copy the output',
+                description: 'Copy the formatted byte string directly from the output header.',
+              },
+            ]}
+            referenceTable={{
+              title: 'Common ASCII to Hex reference values',
+              headers: ['Character', 'Decimal', 'Hexadecimal', 'Binary (8-bit)'],
+              rows: ASCII_HEX_ROWS,
+            }}
+            faqs={FAQS}
+            relatedLinks={[
+              { href: '/tools/decimal-to-ascii', label: 'Decimal to ASCII Converter' },
+              { href: '/tools/base64-to-text', label: 'Base64 to Text Converter' },
+              { href: '/tools/hex-to-pantone', label: 'Hex to Pantone Converter' },
+              { href: '/tools', label: 'Browse all tools' },
+            ]}
+          />
         </div>
       </main>
 

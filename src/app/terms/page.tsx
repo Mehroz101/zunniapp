@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FileText, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { getCanonicalSiteUrl } from '@/lib/seo';
@@ -32,24 +32,19 @@ export default function TermsOfServicePage() {
       <main className="flex-1 pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400"
+          className="mb-6 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
         >
-          <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
+          <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5 opacity-60" />
           <span className="text-slate-900 dark:text-white font-semibold">Terms of Service</span>
         </nav>
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-3 py-1 text-xs font-mono font-semibold text-orange-600 dark:text-[#FF8A00] mb-4">
-          <FileText className="h-3.5 w-3.5" />
-          <span>PLATFORM TERMS &amp; USAGE</span>
-        </div>
-
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950 dark:text-white mb-4">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white mb-4">
           Terms of Service
         </h1>
-        <p className="text-sm font-mono text-slate-500 dark:text-slate-400 mb-10">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-10">
           Last updated: November 25, 2026
         </p>
 

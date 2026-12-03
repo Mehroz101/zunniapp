@@ -7,18 +7,16 @@ import {
   Trash2,
   ClipboardPaste,
   ArrowRightLeft,
-  Zap,
   AlertCircle,
-  ShieldCheck,
 } from 'lucide-react';
-import { decodeBase64ToText, encodeTextToBase64, Base64Options } from '@/lib/tools/engines/utilityConverters';
+import { decodeBase64ToText, encodeTextToBase64 } from '@/lib/tools/engines/utilityConverters';
 
 interface Base64TextWorkbenchProps {
   initialInput?: string;
 }
 
 export function Base64TextWorkbench({
-  initialInput = 'SGVsbG8sIFdvcmxkISBXZWxjb21lIHRvIEFpVG9vbHMgU3R1ZGlvLg==',
+  initialInput = 'SGVsbG8sIFdvcmxkISBXZWxjb21lIHRvIFRPT0x0eS4=',
 }: Base64TextWorkbenchProps) {
   const [direction, setDirection] = useState<'base64-to-text' | 'text-to-base64'>('base64-to-text');
   const [input, setInput] = useState<string>(initialInput);
@@ -91,23 +89,23 @@ export function Base64TextWorkbench({
   };
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#05070c] shadow-lg dark:shadow-[0_0_50px_rgba(0,210,255,0.03)] overflow-hidden transition-colors duration-200">
-      {/* ── Top Toolbar & Format Toggles ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#080d19] px-4 sm:px-6 py-3.5">
-        <div className="flex items-center gap-2">
+    <div className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] overflow-hidden">
+      {/* Top Toolbar & Format Toggles */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16] px-4 sm:px-5 py-3">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleSwapDirection}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-orange-500 hover:text-orange-500 dark:hover:border-[#00D2FF] dark:hover:text-[#00D2FF] transition cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-[#FF8A00]/70 hover:text-[#FF8A00] transition-colors duration-150 cursor-pointer"
           >
-            <ArrowRightLeft className="h-3.5 w-3.5 text-orange-500 dark:text-[#00D2FF]" />
+            <ArrowRightLeft className="h-3.5 w-3.5 text-[#FF8A00]" />
             <span>
-              {direction === 'base64-to-text' ? 'Base64 → Text' : 'Text → Base64'}
+              {direction === 'base64-to-text' ? 'Base64 to Text' : 'Text to Base64'}
             </span>
           </button>
 
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
-            RFC 4648 UTF-8 Compliant
+          <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+            RFC 4648 UTF-8 encoding
           </span>
         </div>
 
@@ -118,7 +116,7 @@ export function Base64TextWorkbench({
                 type="checkbox"
                 checked={urlSafe}
                 onChange={(e) => setUrlSafe(e.target.checked)}
-                className="rounded border-slate-300 text-orange-500 focus:ring-orange-500 dark:border-slate-700 dark:bg-slate-800"
+                className="rounded border-slate-300 text-[#FF8A00] focus:ring-[#FF8A00] dark:border-slate-700 dark:bg-slate-800 cursor-pointer"
               />
               <span>URL-Safe (- and _)</span>
             </label>
@@ -128,24 +126,24 @@ export function Base64TextWorkbench({
                 type="checkbox"
                 checked={wrapLines}
                 onChange={(e) => setWrapLines(e.target.checked)}
-                className="rounded border-slate-300 text-orange-500 focus:ring-orange-500 dark:border-slate-700 dark:bg-slate-800"
+                className="rounded border-slate-300 text-[#FF8A00] focus:ring-[#FF8A00] dark:border-slate-700 dark:bg-slate-800 cursor-pointer"
               />
-              <span>Wrap Lines (76 chars)</span>
+              <span>Wrap lines (76 chars)</span>
             </label>
           </div>
         )}
       </div>
 
-      {/* ── Responsive Dual-Pane Layout ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800/80">
+      {/* Dual-Pane Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
         {/* Left Pane: Input */}
-        <div className="flex flex-col p-4 sm:p-6 bg-white dark:bg-[#05070c]">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                {direction === 'base64-to-text' ? 'Base64 Encoded Input' : 'Plain Text Input'}
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+        <div className="flex flex-col p-4 sm:p-5 bg-white dark:bg-[#07090f]">
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                {direction === 'base64-to-text' ? 'Base64 input' : 'Plain text input'}
+              </h2>
+              <span className="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums">
                 {input.length} chars
               </span>
             </div>
@@ -155,16 +153,16 @@ export function Base64TextWorkbench({
                 type="button"
                 onClick={handlePaste}
                 title="Paste from clipboard"
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors duration-150 cursor-pointer"
               >
-                <ClipboardPaste className="h-3 w-3 text-slate-500" />
+                <ClipboardPaste className="h-3 w-3 text-[#FF8A00]" />
                 <span>Paste</span>
               </button>
               <button
                 type="button"
                 onClick={handleClear}
                 title="Clear input"
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 px-2.5 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 cursor-pointer"
               >
                 <Trash2 className="h-3 w-3" />
                 <span>Clear</span>
@@ -180,27 +178,28 @@ export function Base64TextWorkbench({
                 ? 'Paste Base64 string here (e.g. SGVsbG8gV29ybGQ=)...'
                 : 'Enter plain text to encode to Base64...'
             }
-            rows={10}
-            className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#070b14] p-4 font-mono text-[16px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-orange-500 dark:focus:border-[#00D2FF] focus:outline-none transition leading-relaxed min-h-[220px]"
+            rows={12}
+            spellCheck={false}
+            className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-[#FF8A00] focus:outline-none leading-relaxed min-h-[260px]"
           />
 
           {error && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div className="mt-3 flex items-start gap-2 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-500/25 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500" />
               <span>{error}</span>
             </div>
           )}
         </div>
 
         {/* Right Pane: Output */}
-        <div className="flex flex-col p-4 sm:p-6 bg-slate-50/30 dark:bg-[#05070c]">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                {direction === 'base64-to-text' ? 'Decoded Plain Text' : 'Base64 Output'}
-              </span>
+        <div className="flex flex-col p-4 sm:p-5 bg-slate-50/30 dark:bg-[#06080f]">
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                {direction === 'base64-to-text' ? 'Decoded plain text' : 'Base64 output'}
+              </h2>
               {output.length > 0 && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-[#00D2FF] border border-orange-500/20 dark:border-[#00D2FF]/20">
+                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                   {output.length} chars
                 </span>
               )}
@@ -210,21 +209,17 @@ export function Base64TextWorkbench({
               type="button"
               onClick={handleCopy}
               disabled={!output}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition shadow-xs cursor-pointer ${
-                copied
-                  ? 'bg-emerald-500 text-white shadow-emerald-500/20'
-                  : 'bg-[#FF8A00] dark:bg-[#00D2FF] text-slate-950 hover:opacity-95 shadow-orange-500/20'
-              } disabled:opacity-40 disabled:cursor-not-allowed`}
+              className="rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-200 dark:text-slate-950 px-3 py-1.5 text-xs font-semibold transition-colors duration-150 disabled:opacity-40 cursor-pointer inline-flex items-center gap-1.5"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Copied!</span>
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Copy to Clipboard</span>
+                  <span>Copy</span>
                 </>
               )}
             </button>
@@ -233,21 +228,20 @@ export function Base64TextWorkbench({
           <textarea
             readOnly
             value={output}
-            placeholder="Decoded text will appear instantly as you type..."
-            rows={10}
-            className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b14] p-4 font-mono text-[16px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[220px]"
+            placeholder="Decoded text will appear as you type..."
+            rows={12}
+            spellCheck={false}
+            className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#05070c] p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[260px]"
           />
-
-          <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
-            <div className="flex items-center gap-1.5">
-              <Zap className="h-3 w-3 text-orange-500 dark:text-[#00D2FF]" />
-              <span>Instant client execution · Zero data transmitted</span>
-            </div>
-            {execTimeMs > 0 && (
-              <span>{execTimeMs} ms</span>
-            )}
-          </div>
         </div>
+      </div>
+
+      {/* Bottom Status Strip */}
+      <div className="px-4 sm:px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>Runs directly in your browser without saving input.</span>
+        {execTimeMs > 0 && (
+          <span className="font-mono tabular-nums">{execTimeMs} ms</span>
+        )}
       </div>
     </div>
   );

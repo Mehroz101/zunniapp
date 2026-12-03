@@ -6,11 +6,13 @@
   :root {
     --background: #ffffff;
     --foreground: #09090b;
+    --brand-accent: #FF8A00;
   }
 
   .dark {
     --background: #05070c;
     --foreground: #f8fafc;
+    --brand-accent: #FF8A00;
   }
 
   * {
@@ -39,10 +41,29 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+
   /* Prevent iOS Safari automatic viewport zooming on form input focus */
   @media (max-width: 768px) {
     input, textarea, select {
       font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
