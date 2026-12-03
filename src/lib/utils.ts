@@ -34,6 +34,7 @@ export function formatDate(date: string | Date, locale = 'en-US'): string {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(date));
 }
 

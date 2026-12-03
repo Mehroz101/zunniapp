@@ -72,6 +72,7 @@ export function PublicArticleView({
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   });
 
   const handleCopy = () => {

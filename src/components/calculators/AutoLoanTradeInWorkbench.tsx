@@ -149,10 +149,10 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
         </p>
       </div>
 
-      {/* Two-Column Calculator Workspace with Sticky Result Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Pane: Input Form */}
-        <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
+      {/* Two-Column Calculator Workspace: Mobile (Inputs -> Summary -> Reference) | Desktop (Inputs + Reference left | Sticky Result Summary right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left Row 1: Input Form */}
+        <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
           <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
             <h2 className="text-base font-bold text-slate-950 dark:text-white">
               Vehicle &amp; loan inputs
@@ -253,8 +253,9 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
           </div>
         </div>
 
-        {/* Right Pane: Sticky Result Card */}
-        <aside className="lg:col-span-6 lg:sticky lg:top-24 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07090f] p-6 sm:p-7 space-y-6">
+        {/* Right Pane (Spans Input + Reference Height): Sticky Result Card */}
+        <aside className="lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 space-y-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07090f] p-6 sm:p-7 space-y-6">
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
             <h2 className="text-base font-bold text-slate-950 dark:text-white">
               Financing summary
@@ -360,12 +361,46 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               <span className="text-[#FF8A00]">${math.pFinanced.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
-        </aside>
-      </div>
+          </div>
 
-      {/* Reference Guide Below Workbench */}
-      <section className="mt-14 pt-10 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-        <div className="lg:col-span-8 space-y-12">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-5 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Related calculators
+            </h3>
+            <ul className="divide-y divide-slate-200/80 dark:divide-slate-800">
+              <li>
+                <Link
+                  href="/calculators/loan-calculator"
+                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                >
+                  <span>Loan &amp; EMI Calculator</span>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/calculators/percentage-calculator"
+                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                >
+                  <span>Percentage Calculator</span>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/calculators"
+                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                >
+                  <span>Browse all calculators</span>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+        {/* Left Row 2: Reference Guide */}
+        <section className="lg:col-span-6 lg:col-start-1 lg:row-start-2 pt-8 border-t border-slate-200 dark:border-slate-800 space-y-12">
           {cmsData?.articleContent ? (
             <div
               className="prose prose-slate dark:prose-invert max-w-[68ch] text-slate-700 dark:text-slate-300 leading-relaxed font-normal"
@@ -510,46 +545,8 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Sidebar */}
-        <aside className="lg:col-span-4 space-y-8">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-6 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Related calculators
-            </h3>
-            <ul className="divide-y divide-slate-200/80 dark:divide-slate-800">
-              <li>
-                <Link
-                  href="/calculators/loan-calculator"
-                  className="group flex items-center justify-between py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
-                >
-                  <span>Loan &amp; EMI Calculator</span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/calculators/percentage-calculator"
-                  className="group flex items-center justify-between py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
-                >
-                  <span>Percentage Calculator</span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/calculators"
-                  className="group flex items-center justify-between py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
-                >
-                  <span>Browse all calculators</span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </aside>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

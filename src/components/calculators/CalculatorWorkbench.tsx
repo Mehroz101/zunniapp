@@ -123,10 +123,10 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
         </p>
       </header>
 
-      {/* Two-Column Calculator Workspace with Sticky Result Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Inputs */}
-        <div className="lg:col-span-6 xl:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
+      {/* Main Two-Column Grid: Mobile (Inputs -> Summary -> Reference) | Desktop (Inputs + Reference left | Sticky Result Summary right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left Row 1: Inputs */}
+        <div className="lg:col-span-6 xl:col-span-7 lg:col-start-1 lg:row-start-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
           <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
             <h2 className="text-base font-bold text-slate-950 dark:text-white">
               Inputs
@@ -229,8 +229,8 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
           </div>
         </div>
 
-        {/* Right Column: Sticky Result Summary */}
-        <aside className="lg:col-span-6 xl:col-span-5 lg:sticky lg:top-24">
+        {/* Right Column (Spans Input + Reference Height): Sticky Result Summary */}
+        <aside className="lg:col-span-6 xl:col-span-5 lg:col-start-7 xl:col-start-8 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 space-y-6">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07090f] p-6 sm:p-7 space-y-6">
             <div>
               <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -314,12 +314,28 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
               )}
             </button>
           </div>
-        </aside>
-      </div>
 
-      {/* Editorial Reference Grid Below Workbench */}
-      <div className="mt-14 pt-10 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-        <div className="lg:col-span-8 space-y-12">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-5 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                Explore more calculators
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Finance, health, math, and science tools.
+              </p>
+            </div>
+            <Link
+              href="/calculators"
+              className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-[#FF8A00] hover:underline"
+            >
+              <span>All calculators</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </aside>
+
+        {/* Left Row 2: Formulas, Usage & FAQs */}
+        <div className="lg:col-span-6 xl:col-span-7 lg:col-start-1 lg:row-start-2 pt-8 border-t border-slate-200 dark:border-slate-800 space-y-12">
           {/* Calculation Steps & Formulas */}
           <section className="space-y-4">
             <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
@@ -347,6 +363,35 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
             </div>
           </section>
 
+          {/* How to Use */}
+          {calculator.usageGuide.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+                How to use this calculator
+              </h2>
+              <ol className="space-y-4 max-w-[68ch]">
+                {calculator.usageGuide.map((uStep) => (
+                  <li
+                    key={uStep.step}
+                    className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/70 last:border-b-0 last:pb-0"
+                  >
+                    <span className="shrink-0 w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center tabular-nums">
+                      {uStep.step}
+                    </span>
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {uStep.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {uStep.text}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
           {/* Frequently Asked Questions */}
           {calculator.faqs.length > 0 && (
             <section className="space-y-4">
@@ -368,50 +413,6 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
             </section>
           )}
         </div>
-
-        {/* Sidebar Reference */}
-        <aside className="lg:col-span-4 space-y-8">
-          {calculator.usageGuide.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-6 space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                How to use this calculator
-              </h3>
-              <ol className="space-y-3">
-                {calculator.usageGuide.map((uStep) => (
-                  <li key={uStep.step} className="flex items-start gap-3">
-                    <span className="shrink-0 w-6 h-6 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center tabular-nums">
-                      {uStep.step}
-                    </span>
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                        {uStep.title}
-                      </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {uStep.text}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              More calculators
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Browse finance, health, chemistry, physics, and engineering calculators.
-            </p>
-            <Link
-              href="/calculators"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF8A00] hover:underline"
-            >
-              <span>All calculators</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </aside>
       </div>
     </div>
   );

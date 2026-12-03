@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { formatDate, formatNumber } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 
 export interface DirectoryPost {
   id: string;
@@ -196,14 +196,14 @@ export function BlogFilterGrid({
       </div>
 
       {/* ── Active Results Counter & Reset ── */}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <div>
-          Showing <span className="font-semibold text-slate-900">{filteredPosts.length}</span> articles
+          Showing <span className="font-semibold text-slate-900 dark:text-white">{filteredPosts.length}</span> articles
           {selectedCategory !== 'all' && (
             <span>
               {' '}
               in{' '}
-              <span className="text-orange-600 font-semibold">
+              <span className="text-[#FF8A00] font-semibold">
                 {categories.find((c) => c.slug === selectedCategory)?.name}
               </span>
             </span>
@@ -214,7 +214,7 @@ export function BlogFilterGrid({
           <button
             type="button"
             onClick={handleClearFilters}
-            className="flex items-center gap-1 text-orange-600 hover:text-orange-700 font-semibold transition cursor-pointer"
+            className="flex items-center gap-1 text-[#FF8A00] hover:underline font-semibold transition-colors cursor-pointer"
           >
             <X className="h-3 w-3" />
             <span>Reset filters</span>
