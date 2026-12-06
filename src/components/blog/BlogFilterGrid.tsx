@@ -16,6 +16,7 @@ export interface DirectoryPost {
   slug: string;
   href?: string;
   contentType?: string;
+  coverImage?: string | null;
   excerpt: string;
   readingTimeMins: number;
   publishedAt: string | null;
@@ -49,7 +50,7 @@ interface BlogFilterGridProps {
   defaultCategory?: string;
 }
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 15;
 
 export function BlogFilterGrid({
   initialPosts,
@@ -222,43 +223,47 @@ export function BlogFilterGrid({
         )}
       </div>
 
-      {/* ── Articles Card Grid ── */}
+      {/* ── Articles Card Grid (5 per row, minimal half-image + full title) ── */}
       {filteredPosts.length > 0 ? (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {paginatedPosts.map((post) => (
             <Link
               key={post.id}
               href={post.href || `/blog/${post.slug}`}
               prefetch={true}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-6 transition-colors duration-150 hover:border-[#FF8A00]/60"
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 transition-colors duration-150 hover:border-[#FF8A00]/60"
             >
-              <div>
-                <h3 className="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors">
+              {/* Top Half Cover Image */}
+              <div className="relative h-32 w-full shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800">
+                {post.coverImage ? (
+                  <img
+                    src={post.coverImage}
+                    alt={post.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 via-orange-50/40 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 px-3 text-center">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      {post.category.name}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Minimal Bottom Content: Category, Date & Full Title */}
+              <div className="flex flex-1 flex-col justify-between p-3.5">
+                <h3 className="text-[13.5px] font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors">
                   {post.title}
                 </h3>
 
-                <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
-                  {post.excerpt}
-                </p>
-              </div>
-
-              <div className="mt-6 space-y-2.5 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs text-slate-500 dark:text-slate-400">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium text-slate-700 dark:text-slate-300">
-                    {post.author?.name || 'TOOLty Editorial'}
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="truncate font-medium text-slate-600 dark:text-slate-300">
+                    {post.category.name}
                   </span>
                   {post.publishedAt && (
                     <span className="shrink-0">{formatDate(post.publishedAt)}</span>
                   )}
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {post.category.name}
-                  </span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#FF8A00] transition-colors">
-                    {post.readingTimeMins} min read
-                  </span>
                 </div>
               </div>
             </Link>

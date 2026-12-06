@@ -31,6 +31,7 @@ export interface PublicArticleData {
     description?: string;
   };
   readingTime: number;
+  publishedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -68,7 +69,7 @@ export function PublicArticleView({
   const meta = BLOG_META;
   const hasToc = tocItems.length > 0;
 
-  const formattedDate = new Date(article.createdAt).toLocaleDateString('en-US', {
+  const formattedDate = new Date(article.publishedAt || article.createdAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -115,8 +116,7 @@ export function PublicArticleView({
           <header className="mb-10 space-y-4 max-w-3xl">
             <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               <span className="font-medium text-slate-700 dark:text-slate-300">{article.category}</span>
-              <time dateTime={article.createdAt}>{formattedDate}</time>
-              <span>{article.readingTime || 3} min read</span>
+              <time dateTime={article.publishedAt || article.createdAt}>{formattedDate}</time>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 dark:text-white tracking-[-0.03em] leading-[1.12]">
@@ -249,7 +249,6 @@ export function PublicArticleView({
 
                       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                         <span>{rel.category}</span>
-                        <span className="font-medium text-slate-700 dark:text-slate-300 group-hover:text-[#FF8A00]">{rel.readingTime || 3} min read</span>
                       </div>
                     </Link>
                 ))}

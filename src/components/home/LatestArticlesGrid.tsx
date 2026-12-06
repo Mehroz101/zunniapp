@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BookOpen, ArrowRight, PlusCircle, Clock, FileText } from 'lucide-react';
+import { BookOpen, ArrowRight, PlusCircle, FileText } from 'lucide-react';
 import type { LivePost } from '@/lib/data';
 import { getArticlePublicPath } from '@/lib/cms';
 
@@ -47,9 +47,6 @@ export function LatestArticlesGrid({ posts }: LatestArticlesGridProps) {
                   <div className="mb-4 flex items-center justify-between">
                     <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                       {post.category.name}
-                    </span>
-                    <span className="flex items-center gap-1 text-[11px] font-mono text-slate-400">
-                      <Clock className="h-3 w-3" /> {post.readingTimeMins} min read
                     </span>
                   </div>
 

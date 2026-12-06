@@ -112,6 +112,7 @@ export async function UnifiedArticlePage({ slug }: { slug: string }) {
       description: article.seoMeta?.description,
     },
     readingTime: article.readingTimeMins,
+    publishedAt: article.publishedAt,
     createdAt: article.publishedAt || article.createdAt,
     updatedAt: article.updatedAt,
   };

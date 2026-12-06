@@ -93,6 +93,7 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
       slug: p.slug,
       href: getArticlePublicPath(p.slug, p.contentType),
       contentType: p.contentType,
+      coverImage: p.coverImage || p.seoMeta?.ogImage || null,
       excerpt: p.excerpt,
       readingTimeMins: p.readingTimeMins || 3,
       publishedAt: p.publishedAt || p.createdAt || null,
