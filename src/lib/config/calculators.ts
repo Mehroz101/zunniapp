@@ -3,7 +3,7 @@ export type CalculatorCategory = 'financial' | 'specialized';
 export interface CalculatorField {
   id: string;
   label: string;
-  type: 'number' | 'select' | 'slider';
+  type: 'number' | 'select' | 'slider' | 'text';
   defaultValue: number | string;
   min?: number;
   max?: number;
@@ -529,16 +529,18 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
       const units = Number(inputs.estimatedSales) || 0;
 
       const cm = price - variable;
-      const breakEvenUnits = cm > 0 ? Math.ceil(fixed / cm) : 0;
-      const breakEvenRevenue = breakEvenUnits * price;
+      const breakEvenUnits = cm > 0 ? Math.ceil(fixed / cm) : null;
+      const breakEvenRevenue = breakEvenUnits !== null ? breakEvenUnits * price : null;
       const totalRevenue = units * price;
       const netProfit = units * cm - fixed;
       const cmRatio = price > 0 ? Math.round((cm / price) * 100) : 0;
 
       return {
-        primaryValue: `${breakEvenUnits.toLocaleString()} Units`,
+        primaryValue: breakEvenUnits !== null ? `${breakEvenUnits.toLocaleString()} Units` : 'Unprofitable',
         primaryLabel: 'Monthly Break-Even Volume',
-        primarySubtext: `Break-Even Sales: $${breakEvenRevenue.toLocaleString()} | Margin: ${cmRatio}%`,
+        primarySubtext: breakEvenRevenue !== null
+          ? `Break-Even Sales: $${breakEvenRevenue.toLocaleString()} | Margin: ${cmRatio}%`
+          : 'Selling price must exceed variable cost per unit to break even',
         summary: [
           { label: 'Contribution Margin per Unit', value: `$${cm.toFixed(2)}` },
           { label: 'Projected Net Profit', value: `$${netProfit.toLocaleString()}` },
@@ -660,10 +662,10 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
       { question: 'Why is a waste buffer required?', answer: 'Subgrade settling, uneven excavation, and spillage typically consume 5-10% extra volume.' },
     ],
     calculate: (inputs) => {
-      const len = Number(inputs.length) || 0;
-      const wid = Number(inputs.width) || 0;
-      const thickInches = Number(inputs.thickness) || 4;
-      const wastePct = Number(inputs.waste) || 10;
+      const len = Number.isFinite(Number(inputs.length)) ? Number(inputs.length) : 0;
+      const wid = Number.isFinite(Number(inputs.width)) ? Number(inputs.width) : 0;
+      const thickInches = Number.isFinite(Number(inputs.thickness)) ? Number(inputs.thickness) : 4;
+      const wastePct = Number.isFinite(Number(inputs.waste)) ? Number(inputs.waste) : 10;
 
       const sqFt = len * wid;
       const cuFt = sqFt * (thickInches / 12);
@@ -880,9 +882,9 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
       { question: 'Does rounding help final grades?', answer: 'Most university faculty round 89.5% to 90%, but always verify departmental grading policies.' },
     ],
     calculate: (inputs) => {
-      const current = Number(inputs.currentGrade) || 85;
-      const target = Number(inputs.targetGrade) || 90;
-      const weight = Number(inputs.finalExamWeight) || 30;
+      const current = Number.isFinite(Number(inputs.currentGrade)) ? Number(inputs.currentGrade) : 85;
+      const target = Number.isFinite(Number(inputs.targetGrade)) ? Number(inputs.targetGrade) : 90;
+      const weight = Math.max(1, Number.isFinite(Number(inputs.finalExamWeight)) ? Number(inputs.finalExamWeight) : 30);
 
       const currentWeight = (100 - weight) / 100;
       const finalWeight = weight / 100;
@@ -948,12 +950,11 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
     ],
     calculate: (inputs) => {
       const shape = inputs.shape || 'cylinder';
-      const a = Number(inputs.dimensionA) || 1;
-      const b = Number(inputs.dimensionB) || 1;
+      const a = Math.max(0.0001, Number(inputs.dimensionA ?? 1) || 0);
+      const b = Math.max(0.0001, Number(inputs.dimensionB ?? 1) || 0);
 
       let volume = 0;
       let surfaceArea = 0;
-      let label = 'Volume';
 
       if (shape === 'cylinder') {
         volume = Math.PI * Math.pow(a, 2) * b;
@@ -962,24 +963,37 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
         volume = (4 / 3) * Math.PI * Math.pow(a, 3);
         surfaceArea = 4 * Math.PI * Math.pow(a, 2);
       } else if (shape === 'box') {
-        volume = a * b * a; // assume depth = a
+        volume = a * b * a;
         surfaceArea = 2 * (a * b + a * a + b * a);
       } else {
-        // circle
-        label = 'Area';
-        volume = Math.PI * Math.pow(a, 2);
-        surfaceArea = 2 * Math.PI * a; // circumference
+        const area = Math.PI * Math.pow(a, 2);
+        const circumference = 2 * Math.PI * a;
+        return {
+          primaryValue: `${area.toFixed(2)} units²`,
+          primaryLabel: 'Total Computed Area',
+          primarySubtext: `Circumference: ${circumference.toFixed(2)} units`,
+          summary: [
+            { label: 'Circle Radius', value: `${a} units` },
+            { label: 'Diameter (2r)', value: `${(2 * a).toFixed(2)} units` },
+            { label: 'Circumference (2πr)', value: `${circumference.toFixed(2)} units` },
+            { label: 'Area (πr²)', value: `${area.toFixed(2)} units²` },
+          ],
+          breakdown: [
+            { label: 'Circle Area', percentage: 65, amount: `${area.toFixed(1)} u²`, color: 'bg-[#FF8A00]' },
+            { label: 'Circumference', percentage: 35, amount: `${circumference.toFixed(1)} u`, color: 'bg-indigo-500' },
+          ],
+        };
       }
 
       return {
         primaryValue: `${volume.toFixed(2)} units³`,
-        primaryLabel: `Total Computed ${label}`,
+        primaryLabel: 'Total Computed Volume',
         primarySubtext: `Surface Area: ${surfaceArea.toFixed(2)} units²`,
         summary: [
           { label: 'Primary Dimension', value: `${a} units` },
           { label: 'Secondary Dimension', value: `${b} units` },
-          { label: 'Surface Area / Perimeter', value: `${surfaceArea.toFixed(2)} units²` },
-          { label: 'Volumetric Metric', value: `${volume.toFixed(2)} units³` },
+          { label: 'Total Surface Area', value: `${surfaceArea.toFixed(2)} units²` },
+          { label: 'Computed Volume', value: `${volume.toFixed(2)} units³` },
         ],
         breakdown: [
           { label: 'Volumetric Capacity', percentage: 65, amount: `${volume.toFixed(1)} u³`, color: 'bg-[#FF8A00]' },
@@ -1010,7 +1024,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
         { label: 'Factorial of X (X!)', value: 'factorial' },
       ]},
       { id: 'valX', label: 'Value X', type: 'number', defaultValue: 15, min: 0, max: 1000000, step: 0.1 },
-      { id: 'valY', label: 'Value Y', type: 'number', defaultValue: 250, min: 0.0001, max: 1000000, step: 0.1 },
+      { id: 'valY', label: 'Value Y', type: 'number', defaultValue: 250, min: 0, max: 1000000, step: 0.1 },
     ],
     formulaSteps: [
       { step: 1, title: 'Percentage of a Value', formula: 'Result = (X / 100) * Y', description: 'Multiply fraction of 100 by base operand.' },
@@ -1029,8 +1043,8 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
     ],
     calculate: (inputs) => {
       const op = inputs.operation || 'pct_of';
-      const x = Number(inputs.valX) || 0;
-      const y = Number(inputs.valY) || 1;
+      const x = Number.isFinite(Number(inputs.valX)) ? Number(inputs.valX) : 0;
+      const y = Number.isFinite(Number(inputs.valY)) ? Number(inputs.valY) : 0;
 
       let res = 0;
       let label = 'Result';
@@ -1041,15 +1055,14 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
         label = `${x}% of ${y}`;
         subtext = `${x}% multiplied by ${y}`;
       } else if (op === 'x_is_pct') {
-        res = (x / y) * 100;
-        label = `${x} is ${res.toFixed(2)}% of ${y}`;
-        subtext = `Proportion of ${x} over ${y}`;
+        res = y !== 0 ? (x / y) * 100 : 0;
+        label = y !== 0 ? `${x} is ${res.toFixed(2)}% of ${y}` : 'Undefined (Y = 0)';
+        subtext = y !== 0 ? `Proportion of ${x} over ${y}` : 'Enter a non-zero Y value';
       } else if (op === 'pct_change') {
-        res = ((y - x) / (x || 1)) * 100;
-        label = `${res >= 0 ? '+' : ''}${res.toFixed(2)}% Change`;
-        subtext = res >= 0 ? `Increase from ${x} to ${y}` : `Decrease from ${x} to ${y}`;
+        res = x !== 0 ? ((y - x) / x) * 100 : 0;
+        label = x !== 0 ? `${res >= 0 ? '+' : ''}${res.toFixed(2)}% Change` : 'Undefined (X = 0)';
+        subtext = x === 0 ? 'Enter a non-zero starting value X' : res >= 0 ? `Increase from ${x} to ${y}` : `Decrease from ${x} to ${y}`;
       } else {
-        // factorial of x
         const n = Math.min(20, Math.max(0, Math.round(x)));
         let f = 1;
         for (let i = 2; i <= n; i++) f *= i;
@@ -1059,7 +1072,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
       }
 
       return {
-        primaryValue: typeof res === 'number' ? res.toLocaleString(undefined, { maximumFractionDigits: 3 }) : String(res),
+        primaryValue: res.toLocaleString(undefined, { maximumFractionDigits: 3 }),
         primaryLabel: label,
         primarySubtext: subtext,
         summary: [
@@ -1069,7 +1082,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
           { label: 'Difference (Y - X)', value: `${(y - x).toFixed(2)}` },
         ],
         breakdown: [
-          { label: 'Calculated Value', percentage: 70, amount: `${res.toFixed(1)}`, color: 'bg-emerald-500' },
+          { label: 'Calculated Value', percentage: 70, amount: `${res.toLocaleString(undefined, { maximumFractionDigits: 2 })}`, color: 'bg-emerald-500' },
           { label: 'Base Component', percentage: 30, amount: `${x}`, color: 'bg-indigo-500' },
         ],
       };
@@ -1090,7 +1103,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
     status: 'ready',
     primaryUnit: 'σ',
     fields: [
-      { id: 'dataset', label: 'Dataset Numbers (Comma or Space separated)', type: 'number', defaultValue: '12, 18, 22, 25, 29, 34, 38, 42, 50', description: 'Enter raw sample dataset values.' },
+      { id: 'dataset', label: 'Dataset Numbers (Comma or Space separated)', type: 'text', defaultValue: '12, 18, 22, 25, 29, 34, 38, 42, 50', description: 'Enter raw sample dataset values.' },
     ],
     formulaSteps: [
       { step: 1, title: 'Sample Mean (Arithmetic Average)', formula: 'μ = (Σ x_i) / n', description: 'Sum of all observation elements divided by sample size.' },
@@ -1108,13 +1121,13 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
       { question: 'Why divide by (n - 1) for sample variance?', answer: 'Bessel\'s correction (n - 1) removes bias when estimating population variance from a finite sample.' },
     ],
     calculate: (inputs) => {
-      const raw = String(inputs.dataset || '10, 20, 30, 40, 50');
-      const nums = raw.split(/[\s,]+/).map(Number).filter((v) => !isNaN(v));
+      const raw = String(inputs.dataset ?? '10, 20, 30, 40, 50');
+      const nums = raw.split(/[\s,]+/).filter((s) => s !== '').map(Number).filter((v) => !isNaN(v));
 
       if (nums.length === 0) {
         return {
           primaryValue: '0',
-          primaryLabel: 'Standard Deviation (s)',
+          primaryLabel: 'Sample Standard Deviation (s)',
           primarySubtext: 'No valid numbers provided',
           summary: [{ label: 'Count (n)', value: '0' }],
           breakdown: [],
@@ -1133,6 +1146,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
 
       const variance = n > 1 ? nums.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / (n - 1) : 0;
       const stdDev = Math.sqrt(variance);
+      const spreadPct = Math.min(50, Math.round((stdDev / (Math.abs(mean) || 1)) * 50));
 
       return {
         primaryValue: `±${stdDev.toFixed(2)}`,
@@ -1146,7 +1160,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
         ],
         breakdown: [
           { label: 'Mean Value', percentage: 50, amount: `${mean.toFixed(1)}`, color: 'bg-indigo-500' },
-          { label: 'Standard Deviation Spread', percentage: Math.min(50, Math.round((stdDev / (mean || 1)) * 50)), amount: `±${stdDev.toFixed(1)}`, color: 'bg-emerald-500' },
+          { label: 'Standard Deviation Spread', percentage: spreadPct, amount: `±${stdDev.toFixed(1)}`, color: 'bg-emerald-500' },
         ],
       };
     },
@@ -1159,7 +1173,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
     tagline: 'Calculate velocity, displacement, acceleration, force, and kinetic energy.',
     category: 'specialized',
     categoryLabel: 'General & Scientific Calculators',
-    description: 'Solve Newtonian kinematics equations ($v = v_0 + at$, $d = v_0t + 1/2at^2$) and compute relativistic kinetic energy ($KE = 1/2mv^2$).',
+    description: 'Solve Newtonian kinematics equations (v = v₀ + at, d = v₀t + ½at²) and compute kinetic energy (KE = ½mv²).',
     icon: 'Atom',
     badge: 'Physics Engine',
     tags: ['physics', 'kinematics', 'velocity', 'acceleration', 'force', 'energy', 'science'],
@@ -1187,15 +1201,18 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
       { question: 'Does mass affect final falling speed in a vacuum?', answer: 'No! In a true vacuum without air resistance, all objects accelerate at g = 9.81 m/s² regardless of mass.' },
     ],
     calculate: (inputs) => {
-      const v0 = Number(inputs.v0) || 0;
-      const a = Number(inputs.acceleration) || 0;
-      const t = Number(inputs.time) || 1;
-      const m = Number(inputs.mass) || 1;
+      const v0 = Number(inputs.v0 ?? 0) || 0;
+      const a = Number(inputs.acceleration ?? 0) || 0;
+      const t = Math.max(0, Number(inputs.time ?? 1) || 0);
+      const m = Math.max(0, Number(inputs.mass ?? 1) || 0);
 
       const v = v0 + (a * t);
       const d = (v0 * t) + (0.5 * a * Math.pow(t, 2));
       const force = m * a;
       const ke = 0.5 * m * Math.pow(v, 2);
+      const dv = Math.abs(a * t);
+      const totalSpeedMag = Math.abs(v0) + dv;
+      const v0Share = totalSpeedMag > 0 ? Math.round((Math.abs(v0) / totalSpeedMag) * 100) : 0;
 
       return {
         primaryValue: `${v.toFixed(2)} m/s`,
@@ -1208,8 +1225,8 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
           { label: 'Terminal Speed in km/h', value: `${(v * 3.6).toFixed(2)} km/h` },
         ],
         breakdown: [
-          { label: 'Initial Velocity Component', percentage: Math.min(100, Math.round((v0 / (v || 1)) * 100)), amount: `${v0} m/s`, color: 'bg-[#FF8A00]' },
-          { label: 'Acceleration Contribution', percentage: Math.max(0, 100 - Math.min(100, Math.round((v0 / (v || 1)) * 100))), amount: `${(a * t).toFixed(1)} m/s`, color: 'bg-amber-500' },
+          { label: 'Initial Velocity Component', percentage: v0Share, amount: `${v0} m/s`, color: 'bg-[#FF8A00]' },
+          { label: 'Acceleration Contribution', percentage: 100 - v0Share, amount: `${(a * t).toFixed(1)} m/s`, color: 'bg-amber-500' },
         ],
       };
     },
@@ -1222,7 +1239,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
     tagline: 'Calculate resistor voltage dividers, current draw, and power dissipation.',
     category: 'specialized',
     categoryLabel: 'General & Scientific Calculators',
-    description: 'Design resistive voltage divider circuits, calculate precise output voltage ($V_{out}$), circuit current ($I$), and thermal power dissipation in Watts.',
+    description: 'Design resistive voltage divider circuits, calculate output voltage (V_out), circuit current (I), and thermal power dissipation in Watts.',
     icon: 'Zap',
     badge: 'Hardware Circuitry',
     tags: ['electronics', 'voltage-divider', 'ohms-law', 'resistor', 'circuit', 'hardware', 'pcb'],
@@ -1284,7 +1301,7 @@ export const CALCULATORS_REGISTRY: Record<string, CalculatorDefinition> = {
     tagline: 'Calculate molar concentrations, stock solution aliquots, and solvent dilution volumes.',
     category: 'specialized',
     categoryLabel: 'General & Scientific Calculators',
-    description: 'Accurately prepare chemical laboratory solutions with the universal dilution equation ($M_1V_1 = M_2V_2$), determining required stock volume and solvent additions.',
+    description: 'Accurately prepare chemical laboratory solutions with the universal dilution equation (M₁V₁ = M₂V₂), determining required stock volume and solvent additions.',
     icon: 'FlaskConical',
     badge: 'Laboratory Science',
     tags: ['chemistry', 'dilution', 'molarity', 'solutions', 'concentration', 'laboratory', 'science'],

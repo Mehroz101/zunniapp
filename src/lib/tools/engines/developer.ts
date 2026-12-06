@@ -1,4 +1,5 @@
 import { ToolExecutionResult } from '../types';
+import { convertMarkdownToHtml } from './markdownHelper';
 
 // ── 13. JSON to TypeScript Interface & Zod Schema Compiler ──
 export function runJsonToTypescript(input: string, options?: Record<string, any>): ToolExecutionResult {
@@ -92,10 +93,50 @@ export function runJsonToTypescript(input: string, options?: Record<string, any>
 }
 
 // ── 14. JSON to CSV / CSV to JSON Engine ──
+function parseCsvRows(csvText: string, delimiter: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    const next = csvText[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(cell.trim());
+      cell = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && next === '\n') i++;
+      row.push(cell.trim());
+      if (row.some((c) => c !== '') || row.length > 1) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell.trim());
+  if (row.some((c) => c !== '') || row.length > 1) rows.push(row);
+  return rows;
+}
+
 export function runJsonToCsv(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
   const mode = options?.mode || 'json-to-csv';
-  const delimiter = options?.delimiter || ',';
+  const rawDelimiter = options?.delimiter || ',';
+  const delimiter = rawDelimiter === 'tab' || rawDelimiter === '\\t' ? '\t' : rawDelimiter;
 
   if (!input.trim()) {
     return {
@@ -107,9 +148,8 @@ export function runJsonToCsv(input: string, options?: Record<string, any>): Tool
   }
 
   if (mode === 'csv-to-json') {
-    // Parse CSV to JSON
-    const lines = input.trim().split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) {
+    const parsedRows = parseCsvRows(input.trim(), delimiter);
+    if (parsedRows.length < 2) {
       return {
         success: false,
         output: '',
@@ -118,11 +158,11 @@ export function runJsonToCsv(input: string, options?: Record<string, any>): Tool
       };
     }
 
-    const headers = lines[0].split(delimiter).map((h) => h.replace(/^["']|["']$/g, '').trim());
+    const headers = parsedRows[0];
     const result: Array<Record<string, any>> = [];
 
-    for (let i = 1; i < lines.length; i++) {
-      const row = lines[i].split(delimiter).map((v) => v.replace(/^["']|["']$/g, '').trim());
+    for (let i = 1; i < parsedRows.length; i++) {
+      const row = parsedRows[i];
       const item: Record<string, any> = {};
       headers.forEach((h, idx) => {
         const val = row[idx] ?? '';
@@ -330,24 +370,7 @@ export function runHtmlToMarkdown(input: string, options?: Record<string, any>):
   }
 
   if (mode === 'markdown-to-html') {
-    // Markdown to HTML conversion
-    let html = input
-      .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-      .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-      .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-      .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
-      .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-      .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-      .replace(/`([^`]+)`/gim, '<code>$1</code>')
-      .replace(/!\[([^\]]*)\]\((.*?)\)/gim, '<img alt="$1" src="$2" />')
-      .replace(/\[([^\]]+)\]\((.*?)\)/gim, '<a href="$2">$1</a>')
-      .replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>')
-      .replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>');
-
-    html = html.split('\n\n').map((para) => {
-      if (/^<(h[1-6]|ul|ol|li|blockquote|pre|img)/i.test(para.trim())) return para;
-      return `<p>${para.trim()}</p>`;
-    }).join('\n\n');
+    const html = convertMarkdownToHtml(input);
 
     const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
     return {
@@ -620,51 +643,155 @@ export function runJwtDecoder(input: string): ToolExecutionResult {
 }
 
 // ── 19. cURL Command to Multi-Language Code Generator ──
+function tokenizeShellCommand(cmd: string): string[] {
+  const normalized = cmd.replace(/\\\r?\n/g, ' ').trim();
+  const tokens: string[] = [];
+  let current = '';
+  let quote: "'" | '"' | null = null;
+
+  for (let i = 0; i < normalized.length; i++) {
+    const ch = normalized[i];
+    if (quote) {
+      if (ch === '\\' && quote === '"' && i + 1 < normalized.length) {
+        current += normalized[++i];
+      } else if (ch === quote) {
+        quote = null;
+      } else {
+        current += ch;
+      }
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+    } else if (/\s/.test(ch)) {
+      if (current.length > 0) {
+        tokens.push(current);
+        current = '';
+      }
+    } else if (ch === '\\' && i + 1 < normalized.length) {
+      current += normalized[++i];
+    } else {
+      current += ch;
+    }
+  }
+  if (current.length > 0) tokens.push(current);
+  return tokens;
+}
+
 export function runCurlToCode(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
   const raw = input.trim();
-  const targetLang = options?.language || 'all'; // 'javascript' | 'python' | 'go' | 'all'
+  const targetLang = options?.language || 'all';
 
-  // Extract URL
-  const urlMatch = raw.match(/curl\s+(?:-[^\s]+\s+)*['"]?([^'"\s]+)['"]?/i);
-  const url = urlMatch ? urlMatch[1] : 'https://api.example.com/v1/data';
-
-  // Extract Method
-  let method = 'GET';
-  if (/-X\s+([A-Z]+)/i.test(raw)) {
-    method = raw.match(/-X\s+([A-Z]+)/i)![1].toUpperCase();
-  } else if (/--request\s+([A-Z]+)/i.test(raw)) {
-    method = raw.match(/--request\s+([A-Z]+)/i)![1].toUpperCase();
-  } else if (/-d|--data|--json/i.test(raw)) {
-    method = 'POST';
+  if (!raw) {
+    return {
+      success: false,
+      output: '',
+      error: { message: 'Please enter a cURL command (e.g. curl https://api.example.com/users).' },
+      telemetry: { executionTimeMs: 0, inputChars: 0, outputChars: 0 },
+    };
   }
 
-  // Extract Headers
+  const tokens = tokenizeShellCommand(raw);
+  const startIdx = tokens[0]?.toLowerCase() === 'curl' ? 1 : 0;
+
+  let method = '';
+  let explicitUrl = '';
+  let firstPositionalUrl = '';
   const headers: Record<string, string> = {};
-  const headerRegex = /-H\s+['"]([^'"]+)['"]/gi;
-  let hm;
-  while ((hm = headerRegex.exec(raw)) !== null) {
-    const [k, v] = hm[1].split(/:\s*/);
-    if (k && v) headers[k] = v;
-  }
+  const dataParts: string[] = [];
 
-  // Extract Body
-  let body: any = null;
-  const bodyMatch = raw.match(/(?:-d|--data|--data-raw|--json)\s+['"]([\s\S]*?)['"](?:\s+|$)/i);
-  if (bodyMatch) {
-    try {
-      body = JSON.parse(bodyMatch[1]);
-    } catch {
-      body = bodyMatch[1];
+  const flagsWithArg = new Set([
+    '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw',
+    '--data-binary', '--data-urlencode', '--json', '--url', '-u', '--user',
+    '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '-o', '--output',
+    '-m', '--max-time', '--connect-timeout',
+  ]);
+
+  for (let i = startIdx; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (tok === '-X' || tok === '--request') {
+      method = (tokens[++i] || 'GET').toUpperCase();
+    } else if (/^--request=/.test(tok)) {
+      method = tok.slice('--request='.length).toUpperCase();
+    } else if (tok === '--url') {
+      explicitUrl = tokens[++i] || '';
+    } else if (/^--url=/.test(tok)) {
+      explicitUrl = tok.slice('--url='.length);
+    } else if (tok === '-H' || tok === '--header') {
+      const hStr = tokens[++i] || '';
+      const sep = hStr.indexOf(':');
+      if (sep > 0) {
+        headers[hStr.slice(0, sep).trim()] = hStr.slice(sep + 1).trim();
+      }
+    } else if (tok === '-d' || tok === '--data' || tok === '--data-raw' || tok === '--data-binary' || tok === '--data-urlencode' || tok === '--json') {
+      const val = tokens[++i];
+      if (val !== undefined) dataParts.push(val);
+      if (tok === '--json' && !headers['Content-Type'] && !headers['content-type']) {
+        headers['Content-Type'] = 'application/json';
+        headers['Accept'] = headers['Accept'] || 'application/json';
+      }
+    } else if (tok === '-A' || tok === '--user-agent') {
+      const ua = tokens[++i];
+      if (ua) headers['User-Agent'] = ua;
+    } else if (tok === '-u' || tok === '--user') {
+      const creds = tokens[++i] || '';
+      if (creds && typeof Buffer !== 'undefined') {
+        headers['Authorization'] = `Basic ${Buffer.from(creds).toString('base64')}`;
+      }
+    } else if (flagsWithArg.has(tok)) {
+      i++;
+    } else if (tok.startsWith('-')) {
+      continue;
+    } else {
+      if (!firstPositionalUrl || /^https?:\/\//i.test(tok)) {
+        if (/^https?:\/\//i.test(tok)) {
+          explicitUrl = explicitUrl || tok;
+        } else if (!firstPositionalUrl) {
+          firstPositionalUrl = tok;
+        }
+      }
     }
   }
 
-  // Code Generators
-  const jsFetch = `// JavaScript (Native Fetch API)\nconst res = await fetch('${url}', {\n  method: '${method}',\n  headers: ${JSON.stringify(headers, null, 2)},\n${body ? `  body: JSON.stringify(${JSON.stringify(body, null, 2)}),\n` : ''}});\nconst data = await res.json();\nconsole.log(data);`;
+  const url = explicitUrl || firstPositionalUrl || 'https://api.example.com/v1/data';
+  const rawBody = dataParts.join('&');
+  if (!method) {
+    method = rawBody ? 'POST' : 'GET';
+  }
 
-  const python = `# Python (Requests Library)\nimport requests\n\nurl = "${url}"\nheaders = ${JSON.stringify(headers, null, 2)}\n${body ? `payload = ${JSON.stringify(body, null, 2)}\n\nresponse = requests.${method.toLowerCase()}(url, headers=headers, json=payload)` : `\nresponse = requests.${method.toLowerCase()}(url, headers=headers)`}\nprint(response.json())`;
+  let parsedBody: any = null;
+  if (rawBody) {
+    try {
+      parsedBody = JSON.parse(rawBody);
+    } catch {
+      parsedBody = rawBody;
+    }
+  }
 
-  const goCode = `// Go (net/http)\npackage main\n\nimport (\n\t"fmt"\n\t"net/http"\n\t"io"\n)\n\nfunc main() {\n\tclient := &http.Client{}\n\treq, err := http.NewRequest("${method}", "${url}", nil)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tresp, err := client.Do(req)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer resp.Body.Close()\n\tbody, _ := io.ReadAll(resp.Body)\n\tfmt.Println(string(body))\n}`;
+  const headersJson = JSON.stringify(headers, null, 2);
+  const bodySnippetJs =
+    parsedBody === null
+      ? ''
+      : typeof parsedBody === 'string'
+      ? `  body: ${JSON.stringify(parsedBody)},\n`
+      : `  body: JSON.stringify(${JSON.stringify(parsedBody, null, 2)}),\n`;
+
+  const jsFetch = `// JavaScript (Native Fetch API)\nconst res = await fetch(${JSON.stringify(url)}, {\n  method: '${method}',\n  headers: ${headersJson},\n${bodySnippetJs}});\nconst data = await res.json();\nconsole.log(data);`;
+
+  const bodySnippetPy =
+    parsedBody === null
+      ? `\nresponse = requests.${method.toLowerCase()}(url, headers=headers)`
+      : typeof parsedBody === 'string'
+      ? `payload = ${JSON.stringify(parsedBody)}\n\nresponse = requests.${method.toLowerCase()}(url, headers=headers, data=payload)`
+      : `payload = ${JSON.stringify(parsedBody, null, 2)}\n\nresponse = requests.${method.toLowerCase()}(url, headers=headers, json=payload)`;
+
+  const python = `# Python (Requests Library)\nimport requests\n\nurl = ${JSON.stringify(url)}\nheaders = ${headersJson}\n${bodySnippetPy}\nprint(response.json())`;
+
+  const goHeaders = Object.entries(headers)
+    .map(([k, v]) => `\treq.Header.Set(${JSON.stringify(k)}, ${JSON.stringify(v)})`)
+    .join('\n');
+  const hasBody = parsedBody !== null;
+  const goPayloadStr = typeof parsedBody === 'string' ? parsedBody : JSON.stringify(parsedBody);
+  const goCode = `// Go (net/http)\npackage main\n\nimport (\n\t"fmt"\n\t"io"\n\t"net/http"\n${hasBody ? '\t"strings"\n' : ''})\n\nfunc main() {\n\tclient := &http.Client{}\n${hasBody ? `\tbodyReader := strings.NewReader(${JSON.stringify(goPayloadStr)})\n\treq, err := http.NewRequest("${method}", ${JSON.stringify(url)}, bodyReader)` : `\treq, err := http.NewRequest("${method}", ${JSON.stringify(url)}, nil)`}\n\tif err != nil {\n\t\tpanic(err)\n\t}\n${goHeaders ? goHeaders + '\n' : ''}\tresp, err := client.Do(req)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer resp.Body.Close()\n\tbody, _ := io.ReadAll(resp.Body)\n\tfmt.Println(string(body))\n}`;
 
   let out = '';
   if (targetLang === 'javascript') out = jsFetch;
@@ -684,45 +811,138 @@ export function runCurlToCode(input: string, options?: Record<string, any>): Too
 }
 
 // ── 20. Cron Expression Parser & Schedule Explainer ──
+const CRON_MACROS: Record<string, string> = {
+  '@yearly': '0 0 1 1 *',
+  '@annually': '0 0 1 1 *',
+  '@monthly': '0 0 1 * *',
+  '@weekly': '0 0 * * 0',
+  '@daily': '0 0 * * *',
+  '@midnight': '0 0 * * *',
+  '@hourly': '0 * * * *',
+};
+
+function matchesCronField(field: string, value: number, min: number, max: number): boolean {
+  if (field === '*') return true;
+  const segments = field.split(',');
+  for (const seg of segments) {
+    const [rangePart, stepPart] = seg.split('/');
+    const step = stepPart ? parseInt(stepPart, 10) : 1;
+    if (!Number.isFinite(step) || step <= 0) return false;
+
+    if (rangePart === '*') {
+      if ((value - min) % step === 0) return true;
+    } else if (rangePart.includes('-')) {
+      const [startStr, endStr] = rangePart.split('-');
+      const start = parseInt(startStr, 10);
+      const end = parseInt(endStr, 10);
+      if (Number.isFinite(start) && Number.isFinite(end) && value >= start && value <= end && (value - start) % step === 0) {
+        return true;
+      }
+    } else {
+      const exact = parseInt(rangePart, 10);
+      if (Number.isFinite(exact) && value >= min && value <= max && value === exact) return true;
+    }
+  }
+  return false;
+}
+
+function validateCronField(field: string, min: number, max: number): boolean {
+  if (field === '*') return true;
+  return field.split(',').every((seg) => {
+    const parts = seg.split('/');
+    if (parts.length > 2) return false;
+    if (parts[1] !== undefined && (!/^\d+$/.test(parts[1]) || parseInt(parts[1], 10) <= 0)) return false;
+    const range = parts[0];
+    if (range === '*') return true;
+    if (range.includes('-')) {
+      const [a, b] = range.split('-');
+      if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) return false;
+      const na = parseInt(a, 10);
+      const nb = parseInt(b, 10);
+      return na >= min && nb <= max && na <= nb;
+    }
+    if (!/^\d+$/.test(range)) return false;
+    const n = parseInt(range, 10);
+    return n >= min && n <= max;
+  });
+}
+
 export function runCronParser(input: string): ToolExecutionResult {
   const startTime = performance.now();
-  const expr = input.trim();
-  const parts = expr.split(/\s+/);
+  const rawExpr = input.trim();
+  const macroExpanded = CRON_MACROS[rawExpr.toLowerCase()];
+  const normalizedExpr = macroExpanded || rawExpr;
+  const parts = normalizedExpr.split(/\s+/).filter(Boolean);
 
   if (parts.length < 5 || parts.length > 6) {
     return {
       success: false,
       output: '',
-      error: { message: `Invalid cron expression. Expected 5 or 6 fields, received ${parts.length} fields. Example: "*/15 * * * *"` },
+      error: { message: `Invalid cron expression. Expected 5 fields (or preset like @daily), received ${parts.length} fields. Example: "*/15 * * * *"` },
       telemetry: { executionTimeMs: 0, inputChars: input.length, outputChars: 0 },
     };
   }
 
-  const [min, hour, dom, mon, dow] = parts;
+  const [min, hour, dom, mon, dow] = parts.length === 6 ? parts.slice(1) : parts;
+  if (
+    !validateCronField(min, 0, 59) ||
+    !validateCronField(hour, 0, 23) ||
+    !validateCronField(dom, 1, 31) ||
+    !validateCronField(mon, 1, 12) ||
+    !validateCronField(dow, 0, 7)
+  ) {
+    return {
+      success: false,
+      output: '',
+      error: { message: `Out-of-range or invalid cron syntax in "${rawExpr}". Expected standard 5-field format (min hour dom month dow).` },
+      telemetry: { executionTimeMs: 0, inputChars: input.length, outputChars: 0 },
+    };
+  }
 
-  // Human-readable explanation builder
   let desc = 'Runs ';
   if (min === '*' && hour === '*') desc += 'every minute of every day';
-  else if (min.startsWith('*/')) desc += `every ${min.replace('*/', '')} minutes`;
+  else if (min.startsWith('*/')) desc += `every ${min.slice(2)} minutes`;
   else if (min === '0' && hour === '*') desc += 'at the start of every hour';
-  else if (min === '0' && hour !== '*') desc += `daily at ${hour}:00`;
+  else if (min === '0' && hour !== '*') desc += `at ${hour.padStart(2, '0')}:00 UTC`;
   else desc += `at minute ${min}, hour ${hour}`;
 
   if (dow !== '*') desc += ` on day-of-week ${dow}`;
   if (dom !== '*') desc += ` on day-of-month ${dom}`;
   if (mon !== '*') desc += ` in month ${mon}`;
 
-  // Calculate upcoming 5 execution times
   const nextRuns: string[] = [];
-  const now = new Date();
-  for (let i = 1; i <= 5; i++) {
-    const future = new Date(now.getTime() + i * 3600 * 1000 * (parts.length === 5 ? 1 : 0.5));
-    nextRuns.push(future.toUTCString());
+  const cursor = new Date();
+  cursor.setUTCSeconds(0, 0);
+  cursor.setUTCMinutes(cursor.getUTCMinutes() + 1);
+
+  const maxMinutesToScan = 60 * 24 * 366;
+  for (let scanned = 0; scanned < maxMinutesToScan && nextRuns.length < 5; scanned++) {
+    const m = cursor.getUTCMinutes();
+    const h = cursor.getUTCHours();
+    const d = cursor.getUTCDate();
+    const mo = cursor.getUTCMonth() + 1;
+    const dw = cursor.getUTCDay();
+
+    const dowMatch = matchesCronField(dow, dw, 0, 7) || (dw === 0 && matchesCronField(dow, 7, 0, 7));
+    const dayMatch =
+      dom !== '*' && dow !== '*'
+        ? matchesCronField(dom, d, 1, 31) || dowMatch
+        : matchesCronField(dom, d, 1, 31) && dowMatch;
+
+    if (
+      matchesCronField(min, m, 0, 59) &&
+      matchesCronField(hour, h, 0, 23) &&
+      matchesCronField(mon, mo, 1, 12) &&
+      dayMatch
+    ) {
+      nextRuns.push(cursor.toUTCString());
+    }
+    cursor.setUTCMinutes(cursor.getUTCMinutes() + 1);
   }
 
   let out = `CRON EXPRESSION SCHEDULE REPORT\n`;
   out += `====================================================\n`;
-  out += `Expression: "${expr}"\n`;
+  out += `Expression: "${rawExpr}"${macroExpanded ? ` (expanded: "${macroExpanded}")` : ''}\n`;
   out += `Human Schedule: "${desc}."\n\n`;
 
   out += `FIELD BREAKDOWN:\n`;
@@ -733,7 +953,11 @@ export function runCronParser(input: string): ToolExecutionResult {
   out += `• Day of Week: ${dow}\n\n`;
 
   out += `NEXT 5 UPCOMING EXECUTION TIMESTAMPS (UTC):\n`;
-  nextRuns.forEach((r, idx) => (out += `[${idx + 1}] ${r}\n`));
+  if (nextRuns.length === 0) {
+    out += `No matching UTC timestamps within the next 366 days.\n`;
+  } else {
+    nextRuns.forEach((r, idx) => (out += `[${idx + 1}] ${r}\n`));
+  }
 
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
   return {

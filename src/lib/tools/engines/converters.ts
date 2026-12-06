@@ -858,11 +858,13 @@ export function runSvgToJsx(input: string, options?: Record<string, any>): ToolE
       viewBox = `0 0 ${w} ${h}`;
     }
 
-    // Strip width, height, and existing viewBox from root attributes
+    // Extract any root class / className attribute cleanly so we never emit duplicate className props
+    const rootClassMatch = rootAttrs.match(/\bclass(?:Name)?=["']([^"']*)["']/i);
+    const rootClass = rootClassMatch ? rootClassMatch[1].trim() : '';
+
+    // Strip width, height, viewBox, xmlns, fill, and class/className from root attributes (emitted explicitly below)
     rootAttrs = rootAttrs
-      .replace(/width=["'][^"']*["']/gi, '')
-      .replace(/height=["'][^"']*["']/gi, '')
-      .replace(/viewBox=["'][^"']*["']/gi, '')
+      .replace(/\b(?:width|height|viewBox|xmlns|class|className)=["'][^"']*["']/gi, '')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -925,6 +927,9 @@ export function runSvgToJsx(input: string, options?: Record<string, any>): ToolE
 
     const sanitizedComponentName = componentName.replace(/[^a-zA-Z0-9_]/g, '');
     const validName = sanitizedComponentName.charAt(0).toUpperCase() + sanitizedComponentName.slice(1);
+    const classPropExpr = rootClass
+      ? `className={\`${rootClass} \${className}\`.trim()}`
+      : 'className={className}';
 
     let componentOutput = '';
 
@@ -945,7 +950,7 @@ export function ${validName}({
       viewBox="${viewBox}"
       width={size}
       height={size}
-      className={className}
+      ${classPropExpr}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       ${rootAttrs ? `${rootAttrs} ` : ''}${expandProps ? '{...props}' : ''}
@@ -970,7 +975,7 @@ export function ${validName}({
       viewBox="${viewBox}"
       width={size}
       height={size}
-      className={className}
+      ${classPropExpr}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       ${rootAttrs ? `${rootAttrs} ` : ''}${expandProps ? '{...props}' : ''}

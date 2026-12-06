@@ -875,9 +875,15 @@ export function runCanonicalHreflangGenerator(input: string, options?: Record<st
 
   if (input.trim()) {
     input.split('\n').forEach((l) => {
-      const parts = l.split(/[:=,\s]+/).map((s) => s.trim()).filter(Boolean);
-      if (parts.length >= 2) {
-        localeMap[parts[0].toLowerCase()] = parts[1];
+      const trimmed = l.trim();
+      if (!trimmed) return;
+      const match = trimmed.match(/^([a-zA-Z-]+)\s*(?:[:=]|\s)\s*(.+)$/);
+      if (match) {
+        const lang = match[1].toLowerCase().trim();
+        const rawUrl = match[2].trim();
+        if (lang && rawUrl) {
+          localeMap[lang] = rawUrl;
+        }
       }
     });
   }

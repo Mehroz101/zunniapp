@@ -1,4 +1,5 @@
 import { ToolExecutionResult } from '../types';
+import { convertMarkdownToHtml } from './markdownHelper';
 
 /* ==============================================================================
    ENGINE 7: AI Syntax Debugger
@@ -99,14 +100,47 @@ export function runAiSyntaxDebugger(input: string, options?: Record<string, any>
       });
     }
 
-    // 5. Missing semicolon or syntax closure check
-    for (const char of line) {
-      if (char === '{') openBraces++;
-      if (char === '}') openBraces--;
-      if (char === '(') openParens++;
-      if (char === ')') openParens--;
-      if (char === '[') openBrackets++;
-      if (char === ']') openBrackets--;
+    // 5. Python block header missing trailing colon check (e.g. `def foo(x)`, `if cond`, `class User`)
+    if (/^(?:async\s+)?(?:def|class)\s+[a-zA-Z_]\w*.*[^:\s\\]$/.test(trimmedLine) || /^(?:if|elif|else|for|while|try|except|finally|with)\b.*[^:\s\\]$/.test(trimmedLine) && !/[;{}]/.test(trimmedLine) && !trimmedLine.startsWith('//') && !trimmedLine.startsWith('#')) {
+      const withoutComment = line.replace(/\s+#.*$/, '');
+      if (!withoutComment.trimEnd().endsWith(':') && !/\belse\s+if\b/.test(trimmedLine) && !/\b(?:const|let|var|return|import|export)\b/.test(trimmedLine)) {
+        issues.push({
+          line: lineNum,
+          severity: 'error',
+          rule: 'python-missing-colon',
+          message: `Block statement appears to be missing a trailing ':' colon.`,
+          fixSuggestion: `Append ':' at the end of the block header: ${trimmedLine}:`,
+        });
+        fixedLines[idx] = `${withoutComment.trimEnd()}:`;
+      }
+    }
+
+    // 6. Track bracket balance outside strings/comments
+    let inSingle = false;
+    let inDouble = false;
+    for (let cIdx = 0; cIdx < line.length; cIdx++) {
+      const char = line[cIdx];
+      if (char === '\\') { cIdx++; continue; }
+      if (!inDouble && char === "'") { inSingle = !inSingle; continue; }
+      if (!inSingle && char === '"') { inDouble = !inDouble; continue; }
+      if (!inSingle && !inDouble) {
+        if (char === '/' && line[cIdx + 1] === '/') break;
+        if (char === '{') openBraces++;
+        if (char === '}') openBraces--;
+        if (char === '(') openParens++;
+        if (char === ')') openParens--;
+        if (char === '[') openBrackets++;
+        if (char === ']') openBrackets--;
+      }
+    }
+    if ((inSingle || inDouble) && !trimmedLine.endsWith('\\')) {
+      issues.push({
+        line: lineNum,
+        severity: 'error',
+        rule: 'unterminated-string',
+        message: `Unterminated ${inSingle ? "single-quoted (')" : 'double-quoted (")'} string literal.`,
+        fixSuggestion: `Add closing ${inSingle ? "'" : '"'} quote at the end of the string.`,
+      });
     }
   });
 
@@ -659,45 +693,8 @@ export function runMarkdownLiveEditor(input: string, options?: Record<string, an
     };
   }
 
-  // Parse GFM Markdown into clean HTML
-  let html = input
-    // Escape HTML entities
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-
-    // Headers
-    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-    .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-
-    // Blockquotes
-    .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
-
-    // Bold & Italics
-    .replace(/\*\*\*(.*?)\*\*\*/gim, '<strong><em>$1</em></strong>')
-    .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-    .replace(/~~(.*?)~~/gim, '<del>$1</del>')
-
-    // Code blocks & inline code
-    .replace(/```([a-zA-Z]*)\n([\s\S]*?)```/gim, '<pre><code class="language-$1">$2</code></pre>')
-    .replace(/`([^`]+)`/gim, '<code>$1</code>')
-
-    // Task lists and bullet lists
-    .replace(/^- \[x\] (.*$)/gim, '<li class="task-done"><input type="checkbox" checked disabled /> $1</li>')
-    .replace(/^- \[ \] (.*$)/gim, '<li class="task-pending"><input type="checkbox" disabled /> $1</li>')
-    .replace(/^- (.*$)/gim, '<li>$1</li>')
-
-    // Links & Images
-    .replace(/!\[([^\]]+)\]\(([^)]+)\)/gim, '<img src="$2" alt="$1" />')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" rel="dofollow" target="_blank">$1</a>')
-
-    // Paragraph line breaks
-    .replace(/\n\n/gim, '</p><p>')
-    .replace(/\n/gim, '<br />');
-
-  html = `<article class="prose prose-slate max-w-none">\n<p>${html}</p>\n</article>`;
+  const renderedBlocks = convertMarkdownToHtml(input, { addDofollowLinks: true });
+  const html = `<article class="prose prose-slate max-w-none">\n${renderedBlocks}\n</article>`;
 
   // Calculate document statistics
   const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
@@ -976,6 +973,74 @@ export function runJsonPatchApplier(input: string, options?: Record<string, any>
    Slug: minifier-pro
    ============================================================================== */
 
+function minifyJsPreserveLiterals(code: string): string {
+  let out = '';
+  let i = 0;
+  const len = code.length;
+
+  while (i < len) {
+    const ch = code[i];
+    const next = code[i + 1];
+
+    // Single, double, or template string literals (preserves https:// inside quotes)
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < len) {
+        const c = code[i];
+        out += c;
+        if (c === '\\' && i + 1 < len) {
+          i++;
+          out += code[i];
+        } else if (c === quote) {
+          break;
+        }
+        i++;
+      }
+      i++;
+      continue;
+    }
+
+    // Line comments outside strings
+    if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < len && code[i] !== '\n') i++;
+      continue;
+    }
+
+    // Block comments outside strings
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < len && !(code[i] === '*' && code[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+
+    // Collapse whitespace safely
+    if (/\s/.test(ch)) {
+      while (i + 1 < len && /\s/.test(code[i + 1])) i++;
+      const prevOut = out[out.length - 1] || '';
+      const nextChar = code[i + 1] || '';
+      const isIdent = (c: string) => /[a-zA-Z0-9_$]/.test(c);
+      if (isIdent(prevOut) && isIdent(nextChar)) {
+        out += ' ';
+      } else if (!prevOut || /[=+\-*%&|^!<>?:;{},()[\]]/.test(prevOut) || /[=+\-*%&|^!<>?:;{},()[\]]/.test(nextChar)) {
+        // omit whitespace around punctuation
+      } else {
+        out += ' ';
+      }
+      i++;
+      continue;
+    }
+
+    out += ch;
+    i++;
+  }
+
+  return out.trim();
+}
+
 export function runMinifierPro(input: string, options?: Record<string, any>): ToolExecutionResult {
   const startTime = performance.now();
   const trimmed = input.trim();
@@ -996,30 +1061,23 @@ export function runMinifierPro(input: string, options?: Record<string, any>): To
     try {
       minified = JSON.stringify(JSON.parse(trimmed));
     } catch {
-      // Fallback
       minified = trimmed.replace(/\s+/g, ' ');
     }
-  } else if (language === 'css' || (language === 'auto' && trimmed.includes('{') && trimmed.includes(';'))) {
+  } else if (language === 'css' || (language === 'auto' && trimmed.includes('{') && trimmed.includes(';') && !/\b(function|const|let|var|return|import|export)\b/.test(trimmed))) {
     minified = trimmed
-      .replace(/\/\*[\s\S]*?\*\//g, '') // remove comments
-      .replace(/\s*([{:;,>+~])\s*/g, '$1') // remove spaces around symbols
-      .replace(/;}/g, '}') // remove trailing semicolons
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s*([{:;,>+~])\s*/g, '$1')
+      .replace(/;}/g, '}')
       .replace(/\s+/g, ' ')
       .trim();
   } else if (language === 'html' || (language === 'auto' && trimmed.startsWith('<'))) {
     minified = trimmed
-      .replace(/<!--[\s\S]*?-->/g, '') // remove comments
-      .replace(/>\s+</g, '><') // remove spaces between tags
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/>\s+</g, '><')
       .replace(/\s{2,}/g, ' ')
       .trim();
   } else {
-    // JavaScript / TypeScript minification
-    minified = trimmed
-      .replace(/\/\*[\s\S]*?\*\//g, '') // block comments
-      .replace(/\/\/.*$/gm, '') // line comments
-      .replace(/\s*([=+\-*\/%&|^!<>?:;{},()[\]])\s*/g, '$1') // operators
-      .replace(/\s+/g, ' ')
-      .trim();
+    minified = minifyJsPreserveLiterals(trimmed);
   }
 
   const savedBytes = Math.max(0, input.length - minified.length);
