@@ -116,7 +116,7 @@ export default function Base64ToTextPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#FF8A00]/30 selection:text-slate-950">
+    <div className="min-h-screen bg-white dark:bg-canvas text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-brand/30 selection:text-slate-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
@@ -126,11 +126,11 @@ export default function Base64ToTextPage() {
       <main className="flex-1 pt-28 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
-            <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
+            <Link href="/" className="hover:text-brand transition-colors duration-150">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <Link href="/tools" className="hover:text-[#FF8A00] transition-colors duration-150">
+            <Link href="/tools" className="hover:text-brand transition-colors duration-150">
               Tools
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-400" />

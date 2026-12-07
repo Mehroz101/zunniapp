@@ -128,11 +128,11 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
       {/* Breadcrumbs & Header */}
       <div className="mb-10 max-w-3xl">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
-          <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
+          <Link href="/" className="hover:text-brand transition-colors duration-150">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <Link href="/calculators/finance" className="hover:text-[#FF8A00] transition-colors duration-150">
+          <Link href="/calculators/finance" className="hover:text-brand transition-colors duration-150">
             Finance calculators
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -152,7 +152,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
       {/* Two-Column Calculator Workspace: Mobile (Inputs -> Summary -> Reference) | Desktop (Inputs + Reference left | Sticky Result Summary right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left Row 1: Input Form */}
-        <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
+        <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 sm:p-7">
           <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
             <h2 className="text-base font-bold text-slate-950 dark:text-white">
               Vehicle &amp; loan inputs
@@ -182,7 +182,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                 value={tradeValue}
                 onChange={(e) => setTradeValue(Number(e.target.value))}
                 placeholder="15000"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-brand tabular-nums"
               />
             </div>
 
@@ -198,7 +198,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                 value={loanPayoff}
                 onChange={(e) => setLoanPayoff(Number(e.target.value))}
                 placeholder="11000"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-brand tabular-nums"
               />
             </div>
 
@@ -214,7 +214,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                 value={newPrice}
                 onChange={(e) => setNewPrice(Number(e.target.value))}
                 placeholder="32000"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-brand tabular-nums"
               />
             </div>
 
@@ -231,7 +231,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                 value={taxRate}
                 onChange={(e) => setTaxRate(Number(e.target.value))}
                 placeholder="6"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-brand tabular-nums"
               />
             </div>
 
@@ -247,7 +247,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                 value={downPayment}
                 onChange={(e) => setDownPayment(Number(e.target.value))}
                 placeholder="1000"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-brand tabular-nums"
               />
             </div>
           </div>
@@ -255,7 +255,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
 
         {/* Right Pane (Spans Input + Reference Height): Sticky Result Card */}
         <aside className="lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07090f] p-6 sm:p-7 space-y-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface p-6 sm:p-7 space-y-6">
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
             <h2 className="text-base font-bold text-slate-950 dark:text-white">
               Financing summary
@@ -264,7 +264,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
             <button
               type="button"
               onClick={handleCopyResult}
-              className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-[#FF8A00] dark:hover:bg-[#e87d00] text-white dark:text-slate-950 text-xs font-semibold transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-slate-950 text-xs font-semibold transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Copy result'}</span>
@@ -297,7 +297,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
 
           {/* 4 Key Metrics */}
           <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="p-3.5 rounded-xl bg-white dark:bg-[#05070c] border border-slate-200 dark:border-slate-800">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400 block">
                 Sales tax saved
               </span>
@@ -306,7 +306,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-[#05070c] border border-slate-200 dark:border-slate-800">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400 block">
                 Net sales tax owed
               </span>
@@ -315,7 +315,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-[#05070c] border border-slate-200 dark:border-slate-800">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400 block">
                 Taxable base price
               </span>
@@ -324,7 +324,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-[#05070c] border border-slate-200 dark:border-slate-800">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400 block">
                 Cash down payment
               </span>
@@ -358,12 +358,12 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
             </div>
             <div className="flex justify-between pt-3 font-bold text-sm text-slate-950 dark:text-white">
               <span className="font-sans">Total amount to finance</span>
-              <span className="text-[#FF8A00]">${math.pFinanced.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              <span className="text-brand">${math.pFinanced.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-5 space-y-3">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               Related calculators
             </h3>
@@ -371,28 +371,28 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               <li>
                 <Link
                   href="/calculators/loan-calculator"
-                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand transition-colors duration-150"
                 >
                   <span>Loan &amp; EMI Calculator</span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand" />
                 </Link>
               </li>
               <li>
                 <Link
                   href="/calculators/percentage-calculator"
-                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand transition-colors duration-150"
                 >
                   <span>Percentage Calculator</span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand" />
                 </Link>
               </li>
               <li>
                 <Link
                   href="/calculators"
-                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                  className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand transition-colors duration-150"
                 >
                   <span>Browse all calculators</span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00]" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand" />
                 </Link>
               </li>
             </ul>
@@ -417,7 +417,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                 </p>
                 <p className="text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   Once you know your estimated principal, run the numbers through the{' '}
-                  <Link href="/calculators/loan-calculator" className="font-semibold text-[#FF8A00] underline hover:opacity-80">
+                  <Link href="/calculators/loan-calculator" className="font-semibold text-brand underline hover:opacity-80">
                     Loan &amp; EMI Calculator
                   </Link>{' '}
                   to check monthly payments and interest over the loan term.

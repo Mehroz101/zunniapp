@@ -14,14 +14,14 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Tools Directory — Online Utilities | TOOLty',
+  title: 'Tools Directory | TOOLty',
   description:
     'Browse free developer utilities, file formatters, code converters, and SEO tools directly in your browser.',
   alternates: {
     canonical: 'https://toolty.online/ai-tools',
   },
   openGraph: {
-    title: 'Tools Directory — Online Utilities | TOOLty',
+    title: 'Tools Directory | TOOLty',
     description:
       'Browse free developer utilities, file formatters, code converters, and SEO tools.',
     url: 'https://toolty.online/ai-tools',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tools Directory — Online Utilities | TOOLty',
+    title: 'Tools Directory | TOOLty',
     description:
       'Browse free developer utilities, file formatters, code converters, and SEO tools.',
     images: ['/og-default.png'],
@@ -93,9 +93,9 @@ export default async function AIToolsArchivePage() {
   ]);
 
   const collectionSchema = buildCollectionPageSchema({
-    name: 'AI Tools Directory — Developer Utilities Suite',
+    name: 'TOOLty Developer Tools Directory',
     description:
-      'High-throughput browser-native code transducers, formatters, and AI debuggers. Zero cloud telemetry.',
+      'Browser-based code converters, formatters, validators, and technical SEO tools.',
     url: 'https://toolty.online/ai-tools',
     items: tools.map((t) => ({
       name: t.name,
@@ -105,7 +105,7 @@ export default async function AIToolsArchivePage() {
   });
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 selection:bg-[#FF8A00]/30 selection:text-slate-950 font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-canvas text-slate-900 dark:text-slate-100 selection:bg-brand/30 selection:text-slate-950 font-sans transition-colors duration-200">
       {/* ── Schema.org JSON-LD ── */}
       <script
         type="application/ld+json"
@@ -124,7 +124,7 @@ export default async function AIToolsArchivePage() {
             aria-label="Breadcrumb"
             className="mb-8 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400"
           >
-            <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
+            <Link href="/" className="hover:text-brand transition-colors duration-150">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-300 dark:text-slate-600" />

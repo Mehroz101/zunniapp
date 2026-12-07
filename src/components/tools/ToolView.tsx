@@ -40,7 +40,7 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
 
         <Link
           href="/tools"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#FF8A00] transition-colors shrink-0 self-start lg:self-end"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand transition-colors shrink-0 self-start lg:self-end"
         >
           <span>All tools</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -57,7 +57,7 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
         {seoContent ? (
           <div className="max-w-[68ch]">
             <div
-              className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-bold prose-headings:tracking-tight prose-a:text-[#FF8A00] prose-a:underline prose-pre:bg-slate-950 prose-pre:border prose-pre:border-slate-800"
+              className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-bold prose-headings:tracking-tight prose-a:text-brand prose-a:underline prose-pre:bg-slate-950 prose-pre:border prose-pre:border-slate-800"
               dangerouslySetInnerHTML={{ __html: seoContent }}
             />
           </div>
@@ -73,7 +73,7 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
                   <ol className="divide-y divide-slate-200/80 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
                     {tool.howToSteps.map((step, idx) => (
                       <li key={idx} className="py-4 flex items-start gap-4">
-                        <span className="text-sm font-bold text-[#FF8A00] tabular-nums shrink-0 mt-0.5">
+                        <span className="text-sm font-bold text-brand tabular-nums shrink-0 mt-0.5">
                           {idx + 1}.
                         </span>
                         <div>
@@ -121,7 +121,7 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
                   <ul className="space-y-3">
                     {tool.features.map((feat, idx) => (
                       <li key={idx} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 font-normal leading-relaxed">
-                        <CheckCircle2 className="h-4 w-4 text-[#FF8A00] shrink-0 mt-1" />
+                        <CheckCircle2 className="h-4 w-4 text-brand shrink-0 mt-1" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -142,14 +142,14 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
                         className="group flex items-start justify-between gap-3 p-4 hover:bg-slate-50/80 dark:hover:bg-slate-900/60 transition-colors duration-150"
                       >
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-[#FF8A00] transition-colors">
+                          <div className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-brand transition-colors">
                             {rel.name}
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                             {rel.tagline}
                           </div>
                         </div>
-                        <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#FF8A00] shrink-0 mt-0.5 transition-colors" />
+                        <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-brand shrink-0 mt-0.5 transition-colors" />
                       </Link>
                     ))}
                   </div>

@@ -30,35 +30,35 @@ export const revalidate = 0;
 const STATIC_CATEGORY_FALLBACKS: Record<string, { name: string; description: string }> = {
   coding: {
     name: 'Code Converters & Transpilers',
-    description: 'AST transcoders, formatters, schema generators, and strict type compilers.',
+    description: 'Code converters, formatters, schema generators, and type translators.',
   },
   dev: {
     name: 'Developer Utilities',
-    description: 'Code formatters, transpilers, token parsers, and regex workbenches.',
+    description: 'Code formatters, transpilers, token parsers, and regex tools.',
   },
   seo: {
     name: 'SEO & Structured Data Builders',
-    description: 'Robots.txt generators, XML sitemap builders, JSON-LD schemas, and SERP auditors.',
+    description: 'Robots.txt generators, XML sitemap builders, JSON-LD schemas, and metadata checkers.',
   },
   text: {
     name: 'Text & Writing Utilities',
-    description: 'Text formatting helpers, readability checkers, and summarization utilities.',
+    description: 'Text formatting helpers, readability checkers, and cleaning utilities.',
   },
   writing: {
-    name: 'Developer Text & NLP Tools',
-    description: 'Markdown editors, prompt compilers, and technical writing helpers.',
+    name: 'Text & Markdown Tools',
+    description: 'Markdown formatters, text comparison tools, and writing helpers.',
   },
   data: {
-    name: 'Data Pipeline & Schema Converters',
+    name: 'Data & Schema Converters',
     description: 'JSON, CSV, YAML, XML, and structured data format converters.',
   },
   security: {
-    name: 'Security & Cryptography',
-    description: 'Zero-log JWT decoders, hash generators, and browser-native security utilities.',
+    name: 'Encoding & Security Utilities',
+    description: 'Browser-based JWT decoders, hash generators, and encoding converters.',
   },
   image: {
-    name: 'Vision AI & Graphics Pipeline',
-    description: 'SVG optimizers, color converters, and vector JSX components.',
+    name: 'SVG & Color Tools',
+    description: 'SVG optimizers, Pantone color matchers, and JSX converters.',
   },
 };
 
@@ -287,7 +287,7 @@ export default async function CategoryToolsPage({ params }: PageProps) {
   });
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-canvas text-slate-900 dark:text-slate-100 flex flex-col justify-between transition-colors duration-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -305,11 +305,11 @@ export default async function CategoryToolsPage({ params }: PageProps) {
             aria-label="Breadcrumb"
             className="mb-8 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
           >
-            <Link href="/" className="hover:text-[#FF8A00] transition-colors duration-150">
+            <Link href="/" className="hover:text-brand transition-colors duration-150">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <Link href="/tools" className="hover:text-[#FF8A00] transition-colors duration-150">
+            <Link href="/tools" className="hover:text-brand transition-colors duration-150">
               Tools
             </Link>
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />

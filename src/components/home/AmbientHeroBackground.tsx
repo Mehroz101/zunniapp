@@ -137,7 +137,7 @@ const AMBIENT_COLUMNS: { duration: number; cards: AmbientCard[] }[] = [
 function AmbientToolCardItem({ card }: { card: AmbientCard }) {
   const Icon = card.icon;
   return (
-    <div className="relative mb-3.5 flex items-center gap-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-[#0c1222] px-4 py-3 shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition-all">
+    <div className="relative mb-3.5 flex items-center gap-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white dark:bg-[#0c1222] px-4 py-3 shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition-colors duration-150">
       {/* Icon with Light Orange Accent Glow */}
       <div className={`p-2 rounded-xl ${card.bg} ${card.color} shrink-0`}>
         <Icon className="h-4 w-4" />

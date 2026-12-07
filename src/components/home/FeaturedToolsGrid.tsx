@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Star, Zap, ArrowRight, PlusCircle, Wrench } from 'lucide-react';
+import { Zap, ArrowRight, PlusCircle, Wrench } from 'lucide-react';
 import type { LiveTool } from '@/lib/data';
 
 interface FeaturedToolsGridProps {
@@ -13,14 +13,8 @@ export function FeaturedToolsGrid({ tools }: FeaturedToolsGridProps) {
         {/* Section Header */}
         <div className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-orange-500/20 bg-orange-500/10 px-3.5 py-1 text-xs font-semibold text-orange-600 dark:text-orange-400 shadow-xs">
-              <Star className="h-3.5 w-3.5 text-[#FF8A00] fill-[#FF8A00]" /> Curated Collection
-            </div>
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl md:text-5xl">
-              Featured{' '}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-                AI Utilities
-              </span>
+              Featured Utilities
             </h2>
           </div>
 
@@ -40,7 +34,7 @@ export function FeaturedToolsGrid({ tools }: FeaturedToolsGridProps) {
               <Link
                 key={tool.id}
                 href={`/tools/${tool.slug}`}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors duration-150 hover:border-brand/60"
               >
                 <div>
                   {/* Top Badges */}
@@ -49,8 +43,8 @@ export function FeaturedToolsGrid({ tools }: FeaturedToolsGridProps) {
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 border border-orange-200/80 text-orange-500">
                         <Zap className="h-5 w-5" />
                       </div>
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-mono uppercase text-slate-600">
-                        {tool.renderType.replace('_', ' ')}
+                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-mono text-slate-600">
+                        {tool.renderType.replace('_', ' ').toLowerCase()}
                       </span>
                     </div>
 

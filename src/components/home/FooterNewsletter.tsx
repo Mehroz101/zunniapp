@@ -57,12 +57,12 @@ export function FooterNewsletter() {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#FF8A00] hover:bg-[#ff9e2e] active:scale-[0.98] text-slate-950 font-bold text-sm shadow-md shadow-orange-500/20 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-slate-950 font-bold text-sm shadow-xs transition-colors duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shrink-0 whitespace-nowrap"
         >
           {status === 'loading' ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Subscribing...</span>
+              <span>Subscribing…</span>
             </>
           ) : (
             <>

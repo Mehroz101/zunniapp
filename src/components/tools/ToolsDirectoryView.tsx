@@ -211,7 +211,7 @@ export function ToolsDirectoryView({
                 onClick={() => setSelectedCategory(tab.id)}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#FF8A00] text-slate-950 font-bold'
+                    ? 'bg-brand text-slate-950 font-bold'
                     : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300'
                 }`}
               >
@@ -229,7 +229,7 @@ export function ToolsDirectoryView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search tools by name or format..."
-          className="w-full rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 py-2.5 pl-10 pr-8 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none transition-colors focus:border-[#FF8A00]"
+          className="w-full rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 py-2.5 pl-10 pr-8 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none transition-colors focus:border-brand"
         />
         {query && (
           <button
@@ -251,7 +251,7 @@ export function ToolsDirectoryView({
               setQuery('');
               setSelectedCategory('all');
             }}
-            className="mt-3 text-xs font-semibold text-orange-600 dark:text-[#FF8A00] hover:underline"
+            className="mt-3 text-xs font-semibold text-orange-600 dark:text-brand hover:underline"
           >
             Reset filters
           </button>
@@ -269,10 +269,10 @@ export function ToolsDirectoryView({
               <Link
                 key={tool.slug}
                 href={`/tools/${tool.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 transition-colors duration-150 hover:border-[#FF8A00]/60"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 transition-colors duration-150 hover:border-brand/60"
               >
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#FF8A00] transition-colors leading-snug">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-brand transition-colors leading-snug">
                     {displayTitle}
                   </h3>
 
@@ -283,7 +283,7 @@ export function ToolsDirectoryView({
 
                 <div className="mt-5 flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
                   <span>{tag}</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#FF8A00] transition-colors">
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 group-hover:text-brand transition-colors">
                     Open tool
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>

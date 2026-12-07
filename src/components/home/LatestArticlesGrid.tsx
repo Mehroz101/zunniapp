@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BookOpen, ArrowRight, PlusCircle, FileText } from 'lucide-react';
+import { ArrowRight, PlusCircle, FileText } from 'lucide-react';
 import type { LivePost } from '@/lib/data';
 import { getArticlePublicPath } from '@/lib/cms';
 
@@ -14,14 +14,8 @@ export function LatestArticlesGrid({ posts }: LatestArticlesGridProps) {
         {/* Section Header */}
         <div className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-orange-50 px-3.5 py-1 text-xs font-semibold text-orange-700 shadow-xs">
-              <BookOpen className="h-3.5 w-3.5 text-orange-500" /> Editorial & Tutorials
-            </div>
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl md:text-5xl">
-              Latest{' '}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-[#FF8A00] bg-clip-text text-transparent">
-                AI Intelligence
-              </span>
+              Latest Articles &amp; Guides
             </h2>
           </div>
 
@@ -41,7 +35,7 @@ export function LatestArticlesGrid({ posts }: LatestArticlesGridProps) {
               <Link
                 key={post.id}
                 href={getArticlePublicPath(post.slug, post.contentType)}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors duration-150 hover:border-brand/60"
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between">

@@ -32,7 +32,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
     const descPct = Math.min(100, Math.round(((meta.descPx || 0) / (meta.descCeiling || 960)) * 100));
 
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0a0f1d] p-4 space-y-3">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-well p-4 space-y-3">
         <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5">
             {isMobile ? <Smartphone className="h-3.5 w-3.5 text-orange-500" /> : <Monitor className="h-3.5 w-3.5 text-orange-500" />}
@@ -45,7 +45,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
 
         {/* Google Result Card */}
         <div
-          className={`rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111726] p-4 shadow-2xs ${
+          className={`rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-surface-card p-4 shadow-2xs ${
             isMobile ? 'max-w-[360px]' : 'w-full'
           }`}
         >
@@ -58,10 +58,10 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
               <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{trail}</div>
             </div>
           </div>
-          <div className="text-[17px] leading-snug font-medium text-[#1a0dab] dark:text-[#8ab4f8] break-words">
+          <div className="text-[17px] leading-snug font-medium text-serp-link dark:text-serp-link-dark break-words">
             {meta.previewTitle || meta.title}
           </div>
-          <p className="mt-1 text-[13px] leading-relaxed text-[#4d5156] dark:text-slate-300 break-words">
+          <p className="mt-1 text-[13px] leading-relaxed text-serp-snippet dark:text-slate-300 break-words">
             {meta.previewDescription || meta.description}
           </p>
         </div>
@@ -77,7 +77,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
             </div>
             <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-[width] duration-200 ${meta.titleTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-full rounded-full transition-colors duration-150 ${meta.titleTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
                 style={{ width: `${titlePct}%` }}
               />
             </div>
@@ -91,7 +91,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
             </div>
             <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-[width] duration-200 ${meta.descTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-full rounded-full transition-colors duration-150 ${meta.descTruncated ? 'bg-amber-500' : 'bg-emerald-500'}`}
                 style={{ width: `${descPct}%` }}
               />
             </div>
@@ -111,7 +111,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
     const isSummarySmall = socialPlatform === 'twitter' && meta.twitterCard === 'summary';
 
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0a0f1d] p-4 space-y-3">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-well p-4 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
             <Share2 className="h-3.5 w-3.5 text-orange-500" />
@@ -144,7 +144,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
         </div>
 
         <div
-          className={`overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111726] ${
+          className={`overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-card ${
             isSummarySmall ? 'flex items-stretch' : ''
           }`}
         >
@@ -196,7 +196,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
         : 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-500/20';
 
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0a0f1d] px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-well px-4 py-2.5 text-xs">
         <div className="flex items-center gap-2">
           <span className={`font-mono font-bold px-2.5 py-0.5 rounded-full border ${scoreTone}`}>
             SEO Score: {score}/100
@@ -221,7 +221,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
 
   if (toolSlug === 'xml-sitemap-generator' && typeof meta.validUrlsCount === 'number') {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0a0f1d] px-4 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-well px-4 py-2 text-xs">
         <span className="font-semibold text-emerald-700 dark:text-emerald-400">
           ✓ {meta.validUrlsCount} valid URL{meta.validUrlsCount === 1 ? '' : 's'} included
         </span>
@@ -239,7 +239,7 @@ export function ToolPreviewPanel({ toolSlug, meta }: ToolPreviewPanelProps) {
 
   if (toolSlug === 'robots-txt-generator' && meta.sitemapUrl) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0a0f1d] px-4 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-well px-4 py-2 text-xs">
         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
           Sitemap: <span className="font-mono text-orange-600 dark:text-orange-400">{meta.sitemapUrl}</span>
         </span>

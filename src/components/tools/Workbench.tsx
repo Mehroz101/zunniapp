@@ -261,14 +261,14 @@ export function Workbench({ tool }: WorkbenchProps) {
       />
 
       {/* Unified IDE Split-Pane Workbench */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface overflow-hidden">
         {/* Top Command & Options Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-subtle">
           <div className="flex flex-wrap items-center gap-4 text-xs">
             {tool.options && tool.options.length > 0 ? (
               <>
                 <div className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-                  <Sliders className="h-3.5 w-3.5 text-[#FF8A00]" />
+                  <Sliders className="h-3.5 w-3.5 text-brand" />
                   <span>Options</span>
                 </div>
                 {tool.options.map((opt) => (
@@ -280,7 +280,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                       <select
                         value={options[opt.id] ?? opt.defaultValue}
                         onChange={(e) => handleOptionChange(opt.id, e.target.value)}
-                        className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-slate-900 dark:text-slate-100 outline-none focus:border-[#FF8A00] cursor-pointer"
+                        className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-slate-900 dark:text-slate-100 outline-none focus:border-brand cursor-pointer"
                       >
                         {opt.choices?.map((choice) => (
                           <option key={choice} value={choice}>
@@ -294,7 +294,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                         type="checkbox"
                         checked={Boolean(options[opt.id] ?? opt.defaultValue)}
                         onChange={(e) => handleOptionChange(opt.id, e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-[#FF8A00] focus:ring-[#FF8A00] cursor-pointer"
+                        className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand cursor-pointer"
                       />
                     )}
                     {opt.type === 'text' && (
@@ -302,7 +302,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                         type="text"
                         value={options[opt.id] ?? opt.defaultValue}
                         onChange={(e) => handleOptionChange(opt.id, e.target.value, false)}
-                        className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-slate-900 dark:text-slate-100 outline-none focus:border-[#FF8A00] min-w-[140px]"
+                        className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-slate-900 dark:text-slate-100 outline-none focus:border-brand min-w-[140px]"
                       />
                     )}
                   </div>
@@ -323,12 +323,12 @@ export function Workbench({ tool }: WorkbenchProps) {
               type="button"
               onClick={() => handleRun()}
               disabled={isRunning}
-              className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-xl bg-[#FF8A00] hover:bg-[#e87d00] text-slate-950 px-4 py-2 text-xs font-bold transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-xl bg-brand hover:bg-brand-hover text-slate-950 px-4 py-2 text-xs font-bold transition-colors duration-150 disabled:opacity-50 cursor-pointer"
             >
               {isRunning ? (
                 <>
                   <span className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  <span>Running...</span>
+                  <span>Running…</span>
                 </>
               ) : (
                 <>
@@ -361,7 +361,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                   title="Upload a file to process"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 cursor-pointer"
                 >
-                  <Upload className="h-3 w-3 text-[#FF8A00]" />
+                  <Upload className="h-3 w-3 text-brand" />
                   <span>Upload</span>
                 </button>
 
@@ -371,7 +371,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                   title="Load sample input"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 cursor-pointer"
                 >
-                  <FileCode className="h-3 w-3 text-[#FF8A00]" />
+                  <FileCode className="h-3 w-3 text-brand" />
                   <span>Sample</span>
                 </button>
 
@@ -405,7 +405,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                       placeholder={`{\n  "title": "My Task",\n  "tags": ["personal"]\n}`}
                       rows={8}
                       spellCheck={false}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-[#FF8A00] focus:outline-none leading-relaxed min-h-[168px]"
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-brand focus:outline-none leading-relaxed min-h-[168px]"
                     />
                   </div>
 
@@ -424,7 +424,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                       placeholder={`[\n  { "op": "add", "path": "/tags/-", "value": "work" },\n  { "op": "replace", "path": "/title", "value": "Finish Seeding" }\n]`}
                       rows={8}
                       spellCheck={false}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-[#FF8A00] focus:outline-none leading-relaxed min-h-[168px]"
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-brand focus:outline-none leading-relaxed min-h-[168px]"
                     />
                   </div>
                 </div>
@@ -439,7 +439,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                   placeholder={tool.inputPlaceholder}
                   rows={18}
                   spellCheck={false}
-                  className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-[#FF8A00] focus:outline-none leading-relaxed min-h-[240px] sm:min-h-[380px]"
+                  className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-brand focus:outline-none leading-relaxed min-h-[240px] sm:min-h-[380px]"
                 />
               )}
 
@@ -449,12 +449,12 @@ export function Workbench({ tool }: WorkbenchProps) {
                   type="button"
                   onClick={() => handleRun()}
                   disabled={isRunning}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF8A00] hover:bg-[#e87d00] text-slate-950 px-5 py-2.5 text-xs font-bold transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand hover:bg-brand-hover text-slate-950 px-5 py-2.5 text-xs font-bold transition-colors duration-150 disabled:opacity-50 cursor-pointer"
                 >
                   {isRunning ? (
                     <>
                       <span className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                      <span>Running...</span>
+                      <span>Running…</span>
                     </>
                   ) : (
                     <>
@@ -468,7 +468,7 @@ export function Workbench({ tool }: WorkbenchProps) {
           </div>
 
           {/* Right Pane: Output */}
-          <div className="flex flex-col min-w-0 bg-slate-50/30 dark:bg-[#06080f]">
+          <div className="flex flex-col min-w-0 bg-slate-50/30 dark:bg-surface-panel">
             <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5 border-b border-slate-100 dark:border-slate-800/80 flex-wrap">
               <div className="flex items-center gap-2.5">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -495,7 +495,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                     title="Send output back into input"
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 cursor-pointer"
                   >
-                    <ArrowRightLeft className="h-3 w-3 text-[#FF8A00]" />
+                    <ArrowRightLeft className="h-3 w-3 text-brand" />
                     <span className="hidden sm:inline">Use as input</span>
                   </button>
                 )}
@@ -507,7 +507,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                   title="Download output"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 disabled:opacity-40 cursor-pointer"
                 >
-                  <Download className="h-3 w-3 text-[#FF8A00]" />
+                  <Download className="h-3 w-3 text-brand" />
                   <span className="hidden sm:inline">Download</span>
                 </button>
 
@@ -529,9 +529,9 @@ export function Workbench({ tool }: WorkbenchProps) {
 
             <div className="p-4 sm:p-5 flex-1 flex flex-col space-y-4">
               {isRunning && (
-                <div className="flex items-center gap-2 text-xs text-[#FF8A00] font-medium">
-                  <span className="inline-block h-2 w-2 rounded-full bg-[#FF8A00] animate-pulse" />
-                  Running...
+                <div className="flex items-center gap-2 text-xs text-brand font-medium">
+                  <span className="inline-block h-2 w-2 rounded-full bg-brand animate-pulse" />
+                  Running…
                 </div>
               )}
 
@@ -558,17 +558,17 @@ export function Workbench({ tool }: WorkbenchProps) {
               <textarea
                 readOnly
                 value={output}
-                placeholder="Result will appear here..."
+                placeholder="Result will appear here…"
                 rows={18}
                 spellCheck={false}
-                className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#05070c] p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[240px] sm:min-h-[380px]"
+                className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[240px] sm:min-h-[380px]"
               />
             </div>
           </div>
         </div>
 
         {/* Bottom Status Strip */}
-        <div className="px-4 py-2.5 sm:px-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-4 py-2.5 sm:px-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-subtle flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <span>
             {tool.slug === 'meta-tag-analyzer'
               ? 'Supports direct HTML <head> markup or public URL inspection.'

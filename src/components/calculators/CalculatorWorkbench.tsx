@@ -58,7 +58,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
     return (
       <div className="py-20 text-center">
         <h2 className="text-xl font-bold">Calculator not found</h2>
-        <Link href="/calculators" className="text-[#FF8A00] hover:underline mt-2 inline-block">
+        <Link href="/calculators" className="text-brand hover:underline mt-2 inline-block">
           Return to calculators directory
         </Link>
       </div>
@@ -102,7 +102,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <Link
           href="/calculators"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#FF8A00] dark:text-slate-400 transition-colors duration-150"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-brand dark:text-slate-400 transition-colors duration-150"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>All calculators</span>
@@ -126,7 +126,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
       {/* Main Two-Column Grid: Mobile (Inputs -> Summary -> Reference) | Desktop (Inputs + Reference left | Sticky Result Summary right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left Row 1: Inputs */}
-        <div className="lg:col-span-6 xl:col-span-7 lg:col-start-1 lg:row-start-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 sm:p-7">
+        <div className="lg:col-span-6 xl:col-span-7 lg:col-start-1 lg:row-start-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 sm:p-7">
           <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
             <h2 className="text-base font-bold text-slate-950 dark:text-white">
               Inputs
@@ -173,7 +173,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                         step={field.step || 1}
                         value={val}
                         onChange={(e) => handleChange(field.id, Number(e.target.value))}
-                        className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#FF8A00]"
+                        className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand"
                       />
                       <div className="flex justify-between text-[11px] font-mono text-slate-400 dark:text-slate-500 tabular-nums">
                         <span>{field.min} {field.unit}</span>
@@ -185,7 +185,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                       id={field.id}
                       value={val}
                       onChange={(e) => handleChange(field.id, e.target.value)}
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-[#FF8A00] cursor-pointer"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-brand cursor-pointer"
                     >
                       {field.options?.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -208,7 +208,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                             typeof field.defaultValue === 'number' ? Number(e.target.value) : e.target.value
                           )
                         }
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#05070c] px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-[#FF8A00] tabular-nums"
+                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-canvas px-4 py-2.5 text-sm font-mono font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-brand tabular-nums"
                       />
                       {field.unit && (
                         <span className="absolute right-3.5 text-xs font-mono font-medium text-slate-400 dark:text-slate-500">
@@ -231,7 +231,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
 
         {/* Right Column (Spans Input + Reference Height): Sticky Result Summary */}
         <aside className="lg:col-span-6 xl:col-span-5 lg:col-start-7 xl:col-start-8 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07090f] p-6 sm:p-7 space-y-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface p-6 sm:p-7 space-y-6">
             <div>
               <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
                 {result.primaryLabel}
@@ -258,7 +258,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                     <div
                       key={idx}
                       style={{ width: `${Math.max(4, item.percentage)}%` }}
-                      className={`h-full ${item.color || 'bg-[#FF8A00]'} transition-[width] duration-200`}
+                      className={`h-full ${item.color || 'bg-brand'} transition-colors duration-150`}
                       title={`${item.label}: ${item.percentage}%`}
                     />
                   ))}
@@ -267,7 +267,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
                 <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
                   {result.breakdown.map((item, idx) => (
                     <div key={idx} className="flex items-center gap-1.5">
-                      <span className={`h-2.5 w-2.5 rounded-full ${item.color || 'bg-[#FF8A00]'}`} />
+                      <span className={`h-2.5 w-2.5 rounded-full ${item.color || 'bg-brand'}`} />
                       <span>{item.label}:</span>
                       <strong className="font-mono text-slate-900 dark:text-slate-200 tabular-nums">
                         {item.amount || `${item.percentage}%`}
@@ -299,23 +299,23 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
             <button
               type="button"
               onClick={handleCopySummary}
-              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-[#FF8A00] dark:hover:bg-[#e87d00] text-white dark:text-slate-950 px-4 py-2.5 text-xs font-bold transition-colors duration-150 cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-slate-950 px-4 py-2.5 text-xs font-bold transition-colors duration-150 cursor-pointer whitespace-nowrap"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Copied summary</span>
+                  <Check className="h-3.5 w-3.5 shrink-0" />
+                  <span className="whitespace-nowrap">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Copy summary</span>
+                  <Copy className="h-3.5 w-3.5 shrink-0" />
+                  <span className="whitespace-nowrap">Copy summary</span>
                 </>
               )}
             </button>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-5 flex items-center justify-between gap-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <p className="text-xs font-semibold text-slate-900 dark:text-white">
                 Explore more calculators
@@ -326,7 +326,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
             </div>
             <Link
               href="/calculators"
-              className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-[#FF8A00] hover:underline"
+              className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
             >
               <span>All calculators</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -345,7 +345,7 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
               {calculator.formulaSteps.map((fStep) => (
                 <div key={fStep.step} className="py-5 space-y-2">
                   <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs font-bold text-[#FF8A00] tabular-nums">
+                    <span className="font-mono text-xs font-bold text-brand tabular-nums">
                       {fStep.step}.
                     </span>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">

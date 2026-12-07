@@ -71,9 +71,9 @@ export function HeroSearchConsole() {
     <div className="mt-6 sm:mt-9 w-full max-w-2xl mx-auto relative z-30 h-[54px] sm:h-[58px]">
       <form
         onSubmit={handleSearchSubmit}
-        className={`relative flex items-center rounded-2xl border transition-all duration-200 shadow-lg h-[54px] sm:h-[58px] ${
+        className={`relative flex items-center rounded-2xl border transition-colors duration-150 shadow-lg h-[54px] sm:h-[58px] ${
           isFocused
-            ? 'border-orange-500/80 dark:border-[#FF8A00]/80 ring-4 ring-orange-500/10 dark:ring-[#FF8A00]/10 bg-white dark:bg-slate-900 shadow-orange-500/10'
+            ? 'border-orange-500/80 dark:border-brand/80 ring-4 ring-orange-500/10 dark:ring-brand/10 bg-white dark:bg-slate-900 shadow-orange-500/10'
             : 'border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 shadow-slate-200/50 dark:shadow-black/40'
         }`}
       >
@@ -117,7 +117,7 @@ export function HeroSearchConsole() {
           </kbd>
           <button
             type="submit"
-            className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#FF8A00] hover:bg-[#ff9e2e] text-slate-950 font-bold text-xs transition active:scale-95 shadow-xs cursor-pointer flex items-center justify-center"
+            className="min-h-[40px] px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-slate-950 font-bold text-xs transition-colors duration-150 active:scale-95 shadow-xs cursor-pointer flex items-center justify-center whitespace-nowrap"
             aria-label="Submit search"
           >
             <span>Go</span>
@@ -127,9 +127,9 @@ export function HeroSearchConsole() {
 
       {/* Instant Autocomplete Flyout */}
       {isFocused && filteredTools.length > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-2xl p-2 z-50 text-left animate-fadeIn">
-          <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Matching Tools ({filteredTools.length})
+        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-well shadow-2xl p-2 z-50 text-left animate-fadeIn">
+          <div className="px-3 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Matching tools ({filteredTools.length})
           </div>
           <div className="space-y-1">
             {filteredTools.map((t, idx) => (

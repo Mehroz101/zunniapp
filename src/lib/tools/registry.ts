@@ -600,7 +600,7 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     slug: 'xml-to-json',
     name: 'XML to JSON / JSON to XML Stream Engine',
     tagline: 'Deep bidirectional serialization engine preserving tag attributes, text nodes, arrays, and CDATA payloads.',
-    description: 'Seamlessly convert between legacy XML data protocols (SOAP, RSS, Sitemaps) and modern JSON application architectures.',
+    description: 'Convert between XML data formats (SOAP, RSS, Sitemaps) and JSON objects directly in your browser.',
     category: 'data',
     categoryName: 'Data Converters',
     categorySlug: 'data',
@@ -614,7 +614,7 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
   <updated>2026-04-12T12:00:00Z</updated>
   <entry>
     <id>post-101</id>
-    <title>Next-Gen Neural Code Compilation</title>
+    <title>Incremental Build Caching</title>
     <author>Engineering Editorial</author>
   </entry>
   <entry>
@@ -1229,7 +1229,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
       'Converts all hyphenated SVG attributes (stroke-width -> strokeWidth) to React camelCase',
       'Transforms inline style strings into valid JSX style objects',
       'Strips redundant Illustrator/Figma metadata and unneeded XML wrappers',
-      'Provides dynamic size and currentColor support for seamless Tailwind integration',
+      'Provides dynamic size and currentColor support for direct Tailwind CSS integration',
     ],
     howToSteps: [
       { title: 'Paste SVG Code', description: 'Paste your raw SVG code exported from Figma, Illustrator, or icon sets.' },

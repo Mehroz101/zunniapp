@@ -160,7 +160,7 @@ export function ConverterGuideSection({
         </div>
 
         {relatedLinks.length > 0 && (
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07090f] p-6 space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               Related converters
             </h3>
@@ -169,10 +169,10 @@ export function ConverterGuideSection({
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="group flex items-center justify-between py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-[#FF8A00] transition-colors duration-150"
+                    className="group flex items-center justify-between py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand active:opacity-80 transition-colors duration-150"
                   >
                     <span>{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF8A00] transition-colors duration-150 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand transition-colors duration-150 shrink-0" />
                   </Link>
                 </li>
               ))}

@@ -50,7 +50,7 @@ interface BlogFilterGridProps {
   defaultCategory?: string;
 }
 
-const ITEMS_PER_PAGE = 15;
+const ITEMS_PER_PAGE = 12;
 
 export function BlogFilterGrid({
   initialPosts,
@@ -223,9 +223,9 @@ export function BlogFilterGrid({
         )}
       </div>
 
-      {/* ── Articles Card Grid (5 per row, minimal half-image + full title) ── */}
+      {/* ── Articles Card Grid (4 per row, minimal half-image + full title) ── */}
       {filteredPosts.length > 0 ? (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {paginatedPosts.map((post) => (
             <Link
               key={post.id}
@@ -234,7 +234,7 @@ export function BlogFilterGrid({
               className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 transition-colors duration-150 hover:border-[#FF8A00]/60"
             >
               {/* Top Half Cover Image */}
-              <div className="relative h-32 w-full shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800">
+              <div className="relative h-40 w-full shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800">
                 {post.coverImage ? (
                   <img
                     src={post.coverImage}
@@ -244,7 +244,7 @@ export function BlogFilterGrid({
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 via-orange-50/40 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 px-3 text-center">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {post.category.name}
                     </span>
                   </div>
