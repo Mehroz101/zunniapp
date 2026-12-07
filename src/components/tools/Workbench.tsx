@@ -7,14 +7,13 @@ import {
   Check,
   Download,
   AlertCircle,
-  Clock,
   Sliders,
   Trash2,
   Upload,
   ArrowRightLeft,
   FileCode,
 } from 'lucide-react';
-import { ToolDefinition, ToolExecutionResult } from '@/lib/tools/types';
+import { ToolDefinition } from '@/lib/tools/types';
 import { executeToolServerAction } from '@/app/actions/executeToolAction';
 import { ToolPreviewPanel } from './ToolPreviewPanel';
 
@@ -44,7 +43,6 @@ export function Workbench({ tool }: WorkbenchProps) {
   });
 
   const [copied, setCopied] = useState(false);
-  const [telemetry, setTelemetry] = useState<ToolExecutionResult['telemetry'] | null>(null);
   const [error, setError] = useState<{ message: string; line?: number; column?: number } | null>(null);
   const [meta, setMeta] = useState<Record<string, any> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -88,7 +86,6 @@ export function Workbench({ tool }: WorkbenchProps) {
         if (currentRunId !== runIdRef.current) return;
         if (res.success) {
           setOutput(res.output);
-          setTelemetry(res.telemetry);
           setMeta(res.meta || null);
           setError(null);
         } else {
@@ -123,7 +120,6 @@ export function Workbench({ tool }: WorkbenchProps) {
     setSingleInput(tool.sampleInput || '');
     setOutput('');
     setError(null);
-    setTelemetry(null);
     setMeta(null);
 
     const initialOpts: Record<string, any> = {};
@@ -161,7 +157,6 @@ export function Workbench({ tool }: WorkbenchProps) {
     setSingleInput('');
     setOutput('');
     setError(null);
-    setTelemetry(null);
     setMeta(null);
   };
 
@@ -246,9 +241,6 @@ export function Workbench({ tool }: WorkbenchProps) {
     }
   };
 
-  const currentInputLength = isDualInput ? input1.length + input2.length : singleInput.length;
-  const currentLinesCount = (isDualInput ? input1 : singleInput).split(/\r?\n/).length;
-
   return (
     <div className="w-full">
       {/* Hidden file input */}
@@ -323,11 +315,11 @@ export function Workbench({ tool }: WorkbenchProps) {
               type="button"
               onClick={() => handleRun()}
               disabled={isRunning}
-              className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-xl bg-brand hover:bg-brand-hover text-slate-950 px-4 py-2 text-xs font-bold transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-slate-950 px-4 py-2 text-xs font-bold transition-colors duration-150 disabled:opacity-50 cursor-pointer"
             >
               {isRunning ? (
                 <>
-                  <span className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full motion-safe:animate-spin" />
                   <span>Running…</span>
                 </>
               ) : (
@@ -349,9 +341,6 @@ export function Workbench({ tool }: WorkbenchProps) {
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   {tool.inputLabel || 'Input'}
                 </h2>
-                <span className="font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-                  {currentLinesCount} lines, {currentInputLength} chars
-                </span>
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -393,7 +382,6 @@ export function Workbench({ tool }: WorkbenchProps) {
                   <div>
                     <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5 flex justify-between items-center">
                       <span>Original JSON document</span>
-                      <span className="font-mono text-[11px] text-slate-400 tabular-nums">{input1.length} chars</span>
                     </div>
                     <textarea
                       value={input1}
@@ -412,7 +400,6 @@ export function Workbench({ tool }: WorkbenchProps) {
                   <div>
                     <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5 flex justify-between items-center">
                       <span>RFC 6902 patch array</span>
-                      <span className="font-mono text-[11px] text-slate-400 tabular-nums">{input2.length} chars</span>
                     </div>
                     <textarea
                       value={input2}
@@ -474,17 +461,6 @@ export function Workbench({ tool }: WorkbenchProps) {
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   {tool.outputLabel || 'Output'}
                 </h2>
-                {telemetry && (
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20 px-2 py-0.5 rounded-full tabular-nums">
-                    <Clock className="h-3 w-3" />
-                    {telemetry.executionTimeMs} ms
-                  </span>
-                )}
-                {output && !error && (
-                  <span className="font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-                    {output.length} chars
-                  </span>
-                )}
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -542,7 +518,7 @@ export function Workbench({ tool }: WorkbenchProps) {
                     <p className="font-semibold">Check your input</p>
                     <p className="mt-0.5">{error.message}</p>
                     {error.line && (
-                      <p className="mt-1 font-mono text-[11px] text-rose-500 dark:text-rose-400">
+                      <p className="mt-1 text-xs font-medium tabular-nums text-rose-500 dark:text-rose-400">
                         Line {error.line}
                         {error.column ? `, Column ${error.column}` : ''}
                       </p>
@@ -565,20 +541,6 @@ export function Workbench({ tool }: WorkbenchProps) {
               />
             </div>
           </div>
-        </div>
-
-        {/* Bottom Status Strip */}
-        <div className="px-4 py-2.5 sm:px-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-subtle flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <span>
-            {tool.slug === 'meta-tag-analyzer'
-              ? 'Supports direct HTML <head> markup or public URL inspection.'
-              : 'Runs directly in your browser without saving input.'}
-          </span>
-          {telemetry && (
-            <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">
-              Completed in {telemetry.executionTimeMs} ms
-            </span>
-          )}
         </div>
       </div>
     </div>

@@ -291,13 +291,9 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>TOOLty - Free Online Developer Tools & Calculators</title>
-  <meta name="description" content="Explore free interactive code converters, formatters, financial calculators, and technical SEO diagnostic tools directly in your browser.">
-  <link rel="canonical" href="https://toolty.online/tools">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta property="og:title" content="TOOLty Developer Suite">
-  <meta property="og:image" content="https://toolty.online/og-default.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <title>Example Product Page</title>
+  <meta name="description" content="Summary of product details and pricing.">
+  <link rel="canonical" href="https://example.com/product">
 </head>
 </html>`,
     features: [
@@ -331,14 +327,11 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     inputPlaceholder: '<h1>Main Topic</h1>\n<h2>Sub Topic</h2>\n<p>Content...</p>',
     outputLabel: 'Heading Hierarchy Tree & Audit',
     outputLanguage: 'text',
-    sampleInput: `<h1>Architectural Guide to Neural Compilers</h1>
-<p>Modern compilers require deterministic evaluation pipelines.</p>
-<h2>1. Core Compilation Topologies</h2>
-<h3>1.1 Abstract Syntax Tree (AST) Extraction</h3>
-<h4>Detailed Token Inspection</h4>
-<h2>2. Distributed State Synchronization</h2>
-<h3>2.1 Edge Caching Strategies</h3>
-<h2>3. Production Verification Protocol</h2>`,
+    sampleInput: `<h1>Getting Started Guide</h1>
+<p>Overview of workspace setup.</p>
+<h2>1. Installation</h2>
+<h3>1.1 Package setup</h3>
+<h2>2. Configuration</h2>`,
     features: [
       'Visual hierarchical node tree rendering',
       'Validates sequential nesting (catches skipped levels like H1 -> H3)',
@@ -370,7 +363,7 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     inputPlaceholder: 'Artificial intelligence is reshaping software engineering workflows. Modern AI developer tools allow teams to build reliable code faster...',
     outputLabel: 'N-Gram Frequency & Density Report',
     outputLanguage: 'text',
-    sampleInput: `Artificial intelligence tools and developer utilities are accelerating modern software engineering. With advanced neural code converters, teams can transform legacy code into modern frameworks with zero manual friction. Developer tools powered by AI ensure clean architecture, reliable AST parsing, and robust error handling. Embracing AI developer tools empowers engineers to focus on high-impact system architecture.`,
+    sampleInput: `Browser-based tools help developers convert JSON, format CSS stylesheets, inspect HTML meta tags, and test regular expressions without switching editors.`,
     features: [
       'Strips 150+ common English stop words for authentic signal extraction',
       'Calculates 1-gram and 2-gram phrase frequency distributions',
@@ -439,10 +432,9 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     outputLabel: 'Image Alt Audit & Suggestions',
     outputLanguage: 'text',
     sampleInput: `<div class="gallery">
-  <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995" alt="image">
-  <img src="/static/neural-network-diagram.png">
-  <img src="/icons/brand-logo.svg" alt="logo">
-  <img src="/previews/workbench-ide-screen.png" alt="TOOLty Developer IDE Workbench with dual editor panes">
+  <img src="/assets/chart.png" alt="image">
+  <img src="/assets/product-preview.png">
+  <img src="/assets/team-photo.jpg" alt="Support team in office">
 </div>`,
     features: [
       'Scans all <img> markup elements across raw HTML',
@@ -477,11 +469,9 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     outputLanguage: 'text',
     sampleInput: `<nav>
   <a href="/">Home</a>
-  <a href="/ai-tools">All AI Tools</a>
-  <a href="/blog/developer-productivity">Productivity Article</a>
-  <a href="https://twitter.com/toolty" target="_blank">Twitter Follow</a>
-  <a href="https://github.com/toolty" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-  <a href="mailto:support@toolty.online">Email Us</a>
+  <a href="/tools">Tools</a>
+  <a href="/blog">Blog</a>
+  <a href="https://github.com/example" target="_blank" rel="noopener noreferrer">GitHub</a>
 </nav>`,
     options: [
       { id: 'domain', label: 'Primary Internal Domain', type: 'text', defaultValue: 'toolty.online' },
@@ -609,20 +599,12 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     inputPlaceholder: '<catalog>\n  <item id="1">Product A</item>\n</catalog>',
     outputLabel: 'Converted JSON or XML Output',
     outputLanguage: 'json',
-    sampleInput: `<feed xmlns="http://www.w3.org/2005/Atom">
-  <title>TOOLty Developer Feed</title>
-  <updated>2026-04-12T12:00:00Z</updated>
-  <entry>
-    <id>post-101</id>
-    <title>Incremental Build Caching</title>
-    <author>Engineering Editorial</author>
-  </entry>
-  <entry>
-    <id>post-102</id>
-    <title>Deterministic Micro-Service Routing</title>
-    <author>DevOps Team</author>
-  </entry>
-</feed>`,
+    sampleInput: `<catalog>
+  <item id="1">
+    <title>HTTP Guide</title>
+    <status>published</status>
+  </item>
+</catalog>`,
     options: [
       { id: 'mode', label: 'Conversion Direction', type: 'select', choices: ['xml-to-json', 'json-to-xml'], defaultValue: 'xml-to-json' },
     ],
@@ -658,15 +640,12 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     outputLabel: 'Converted Markdown or HTML Output',
     outputLanguage: 'markdown',
     sampleInput: `<article>
-  <h1>Mastering Modern AI Developer Tooling</h1>
-  <p>Software development in 2026 demands <strong>deterministic execution</strong> and high-throughput pipelines.</p>
-  <h2>Core Requirements</h2>
+  <h1>HTML to Markdown Example</h1>
+  <p>Convert <strong>formatted markup</strong> into clean Markdown syntax.</p>
   <ul>
-    <li>Abstract Syntax Tree (AST) compilation</li>
-    <li>Edge-rendered micro-tools</li>
-    <li>Zero runtime exceptions</li>
+    <li>Headings and paragraphs</li>
+    <li>Links and blockquotes</li>
   </ul>
-  <blockquote>"Architecture is the art of eliminating unnecessary friction."</blockquote>
 </article>`,
     options: [
       { id: 'mode', label: 'Mode', type: 'select', choices: ['html-to-markdown', 'markdown-to-html'], defaultValue: 'html-to-markdown' },
@@ -702,16 +681,11 @@ export const TOOLS_REGISTRY: Record<string, ToolDefinition> = {
     inputPlaceholder: '.card {\n  display: flex;\n  justify-content: center;\n  padding: 16px;\n  border-radius: 8px;\n}',
     outputLabel: 'Equivalent Tailwind CSS Classes',
     outputLanguage: 'html',
-    sampleInput: `.hero-banner {
+    sampleInput: `.card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  margin: 0 auto;
-  border-radius: 12px;
-  cursor: pointer;
-  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 8px;
 }`,
     features: [
       'Maps display, flexbox, grid, and alignment properties',
@@ -884,7 +858,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: 'Enter any text to hash or encode...',
     outputLabel: 'Cryptographic Hashes & Encoded Strings',
     outputLanguage: 'text',
-    sampleInput: 'TOOLty: The Enterprise AI & Developer Tooling Platform',
+    sampleInput: 'hello@example.com',
     features: [
       'Calculates SHA-256, SHA-512, and SHA-1 checksums via native Web Crypto API',
       'Base64 encode and decode conversions',
@@ -917,18 +891,9 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '<div class="hero-container">\n  <h1 class="hero-title">Hello</h1>\n  <button class="cta-btn">Click</button>\n</div>',
     outputLabel: 'Generated Scoped CSS Stylesheet',
     outputLanguage: 'css',
-    sampleInput: `<div class="dashboard-wrapper">
-  <header class="header-bar">
-    <h1 class="page-title">Developer Console</h1>
-    <button class="action-btn">New Project</button>
-  </header>
-  <main class="content-panel">
-    <div class="metrics-grid">
-      <div class="metric-card">
-        <span class="card-label">Execution Time</span>
-      </div>
-    </div>
-  </main>
+    sampleInput: `<div class="card">
+  <h2 class="card-title">Profile</h2>
+  <button class="btn-primary">Save</button>
 </div>`,
     features: [
       'Extracts all CSS classes and unique element IDs automatically',
@@ -961,7 +926,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '{"name":"TOOLty","tools":26,"isFree":true}',
     outputLabel: 'Beautified or Minified JSON',
     outputLanguage: 'json',
-    sampleInput: '{"name":"TOOLty","categories":["SEO","Developer","Security"],"tools":26,"metrics":{"speedMs":1.2,"activeUsers":15200},"status":"OPERATIONAL"}',
+    sampleInput: '{"name":"example","version":"1.0","tags":["seo","dev"],"active":true}',
     options: [
       { id: 'mode', label: 'Formatting Mode', type: 'select', choices: ['format', 'minify'], defaultValue: 'format' },
       { id: 'indent', label: 'Indentation Spaces', type: 'select', choices: ['2', '4'], defaultValue: '2' },
@@ -997,7 +962,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: 'Paste long articles, research studies, or meeting notes...',
     outputLabel: 'Executive Summary & Bullet Points',
     outputLanguage: 'text',
-    sampleInput: `Artificial intelligence is fundamentally restructuring how software engineers design, test, and deploy applications. Rather than manually writing boilerplate components, modern engineering teams leverage specialized AI developer tools that handle deterministic transformations, AST parsing, and security auditing. This shift drastically reduces development cycles and allows engineers to focus on architectural reliability and system scalability. High-throughput platforms built around interactive web worker tools provide instant sub-millisecond responsiveness without incurring unnecessary cloud API costs. Ultimately, the integration of intelligent developer suites represents the most significant productivity inflection point in modern software engineering history.`,
+    sampleInput: `Clear technical documentation explains how an API behaves, lists required parameters, and gives short working examples. Keeping examples brief helps engineers test edge cases quickly and share feedback with teammates.`,
     options: [
       { id: 'length', label: 'Summary Length', type: 'select', choices: ['short', 'medium', 'detailed'], defaultValue: 'medium' },
     ],
@@ -1032,7 +997,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: 'Paste your blog post, email, or documentation here...',
     outputLabel: 'Readability Score & Comprehension Report',
     outputLanguage: 'text',
-    sampleInput: `Building distributed web applications requires clear architectural design and disciplined engineering practices. When systems are designed with modular components and deterministic compilers, developers can iterate with confidence. Clear code leads to reliable software and happier engineering teams across the entire organization.`,
+    sampleInput: `Good technical writing uses short sentences, concrete nouns, and active verbs. When instructions stay concise, readers find answers faster and spend less time decoding long paragraphs.`,
     features: [
       'Flesch Reading Ease score calculation (0 - 100)',
       'Flesch-Kincaid Grade Level mapping (e.g. Grade 8, College level)',
@@ -1065,7 +1030,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '.navbar {\n  display: flex;\n}\n.navbar .brand-logo {\n  font-weight: bold;\n}\n.navbar .nav-menu a.nav-link:hover {\n  color: #0070f3;\n}',
     outputLabel: 'Generated HTML / JSX Scaffolding',
     outputLanguage: 'html',
-    sampleInput: `/* Navigation Header */\n.navbar {\n  display: flex;\n  justify-content: space-between;\n  padding: 1rem 2rem;\n}\n\n.navbar .brand-logo {\n  font-weight: bold;\n  font-size: 1.25rem;\n}\n\n.navbar .nav-menu {\n  display: flex;\n  gap: 1.5rem;\n}\n\n.navbar .nav-menu a.nav-link {\n  color: #333;\n  text-decoration: none;\n}\n\n.navbar .cta-button {\n  background: #0070f3;\n  color: #fff;\n  padding: 0.5rem 1rem;\n  border-radius: 4px;\n}\n\n/* Card Showcase Grid */\n.showcase-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 1.5rem;\n}\n\n.showcase-grid .product-card {\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  padding: 1.5rem;\n}\n\n.product-card .card-badge {\n  background: #f1f5f9;\n  font-size: 0.75rem;\n}\n\n.product-card h3.card-title {\n  font-size: 1.125rem;\n}\n\n.product-card p.card-description {\n  color: #64748b;\n}`,
+    sampleInput: `.navbar {\n  display: flex;\n  justify-content: space-between;\n  padding: 1rem;\n}\n\n.navbar a.nav-link {\n  color: #333;\n}`,
     options: [
       { id: 'mode', label: 'Output Syntax', type: 'select', choices: ['html', 'jsx'], defaultValue: 'html' },
       { id: 'semantic', label: 'Infer Semantic HTML Tags', type: 'boolean', defaultValue: true },
@@ -1103,7 +1068,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '<header id="main-header">\n  <h1>Article Title</h1>\n</header>\n<div class="product-card">\n  <h2>Product Name</h2>\n  <a href="/buy">Buy Now</a>\n</div>',
     outputLabel: 'Generated Python Script / DOM AST',
     outputLanguage: 'python',
-    sampleInput: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Tech Insights Daily</title>\n</head>\n<body>\n  <header id="main-header">\n    <h1>Latest Artificial Intelligence Breakthroughs</h1>\n    <p class="lead-text">Curated daily dispatch on LLMs, neural compute, and robotics.</p>\n  </header>\n\n  <main class="content-container">\n    <div class="articles-grid">\n      <article class="article-card" data-id="101">\n        <h2 class="article-title">OpenAI Releases Next-Gen Reasoning Models</h2>\n        <a class="read-more-link" href="https://example.com/articles/reasoning-models">Read Deep Dive</a>\n        <img class="hero-image" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe" alt="Neural network visualization" />\n      </article>\n\n      <article class="article-card" data-id="102">\n        <h2 class="article-title">Google DeepMind Demonstrates Real-Time Code Synthesis</h2>\n        <a class="read-more-link" href="https://example.com/articles/code-synthesis">Read Deep Dive</a>\n        <img class="hero-image" src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5" alt="Code stream monitor" />\n      </article>\n    </div>\n\n    <table class="benchmark-table">\n      <thead>\n        <tr><th>Model</th><th>MMLU Score</th><th>Latency (ms)</th></tr>\n      </thead>\n      <tbody>\n        <tr><td>Gemini 2.5 Pro</td><td>91.2%</td><td>180ms</td></tr>\n        <tr><td>GPT-4o</td><td>88.7%</td><td>210ms</td></tr>\n      </tbody>\n    </table>\n  </main>\n</body>\n</html>`,
+    sampleInput: `<header id="main-header">\n  <h1>Release Notes</h1>\n</header>\n<main>\n  <article class="post-card">\n    <h2 class="post-title">v2.4 Update</h2>\n    <a href="https://example.com/releases/2-4">Read notes</a>\n  </article>\n</main>`,
     options: [
       { id: 'mode', label: 'Output Mode', type: 'select', choices: ['scraping', 'ast'], defaultValue: 'scraping' },
       { id: 'parser', label: 'BS4 Parser', type: 'select', choices: ['html.parser', 'lxml'], defaultValue: 'html.parser' },
@@ -1141,7 +1106,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '{\n  "apiVersion": "v1",\n  "kind": "Pod"\n}',
     outputLabel: 'Converted Output (YAML / JSON)',
     outputLanguage: 'yaml',
-    sampleInput: `{\n  "apiVersion": "apps/v1",\n  "kind": "Deployment",\n  "metadata": {\n    "name": "ai-neural-api",\n    "namespace": "production",\n    "labels": {\n      "app": "toolty-api",\n      "tier": "backend",\n      "environment": "production"\n    }\n  },\n  "spec": {\n    "replicas": 5,\n    "strategy": {\n      "type": "RollingUpdate",\n      "rollingUpdate": {\n        "maxSurge": 1,\n        "maxUnavailable": 0\n      }\n    },\n    "template": {\n      "spec": {\n        "containers": [\n          {\n            "name": "api-service",\n            "image": "registry.toolty.online/api:v2.4.0",\n            "ports": [\n              { "containerPort": 4000, "name": "http" }\n            ],\n            "resources": {\n              "limits": { "cpu": "2000m", "memory": "4Gi" },\n              "requests": { "cpu": "500m", "memory": "1Gi" }\n            },\n            "readinessProbe": {\n              "httpGet": { "path": "/health", "port": 4000 },\n              "initialDelaySeconds": 5,\n              "periodSeconds": 10\n            }\n          }\n        ]\n      }\n    }\n  }\n}`,
+    sampleInput: `{\n  "name": "web-api",\n  "port": 4000,\n  "env": "production",\n  "features": ["cache", "metrics"]\n}`,
     options: [
       { id: 'mode', label: 'Conversion Direction', type: 'select', choices: ['auto', 'json-to-yaml', 'yaml-to-json'], defaultValue: 'auto' },
       { id: 'indent', label: 'Indentation Spaces', type: 'select', choices: ['2', '4'], defaultValue: '2' },
@@ -1180,7 +1145,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: 'const user = { name: "Alice", age: 30 };\nfunction getUser(id) { ... }',
     outputLabel: 'Inferred TypeScript Definitions & Implementation',
     outputLanguage: 'typescript',
-    sampleInput: `// User Profile Configuration\nconst userProfile = {\n  id: "usr_99214a",\n  username: "alex_coder",\n  email: "alex@toolty.online",\n  reputation: 1450,\n  isVerified: true,\n  roles: ["admin", "developer"],\n  preferences: {\n    theme: "dark",\n    notificationsEnabled: true,\n    timezone: "UTC"\n  }\n};\n\n// Database Query Function\nasync function fetchUserById(userId, includeProfile = false) {\n  const query = { id: userId };\n  if (includeProfile) {\n    query.populate = "profile";\n  }\n  const result = await db.collection("users").findOne(query);\n  return result;\n}\n\n// Math Utility Function\nfunction calculateTax(amount, taxRate = 0.08, currency = "USD") {\n  const tax = amount * taxRate;\n  const total = amount + tax;\n  return {\n    subtotal: amount,\n    tax,\n    total,\n    currency\n  };\n}`,
+    sampleInput: `const user = {\n  id: "usr_101",\n  username: "alex",\n  isVerified: true,\n  roles: ["editor"]\n};\n\nasync function fetchUser(id, includeRole = false) {\n  return includeRole ? { id, role: "editor" } : { id };\n}`,
     options: [
       { id: 'strict', label: 'Strict Mode (unknown instead of any)', type: 'boolean', defaultValue: true },
       { id: 'target', label: 'Type Declaration Style', type: 'select', choices: ['interfaces', 'types'], defaultValue: 'interfaces' },
@@ -1218,7 +1183,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '<svg width="24" height="24" viewBox="0 0 24 24">...</svg>',
     outputLabel: 'Generated React JSX/TSX Component',
     outputLanguage: 'typescript',
-    sampleInput: `<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">\n  <!-- Generator: Adobe Illustrator 28.0, SVG Export Plug-In -->\n  <defs>\n    <linearGradient id="gradient-mark" x1="0%" y1="0%" x2="100%" y2="100%">\n      <stop offset="0%" stop-color="#FF8A00" stop-opacity="1" />\n      <stop offset="100%" stop-color="#FFB03A" stop-opacity="1" />\n    </linearGradient>\n  </defs>\n  <rect x="4" y="4" width="40" height="40" rx="8" fill="url(#gradient-mark)" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />\n  <path d="M16 24L22 30L32 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />\n  <circle cx="24" cy="24" r="16" stroke="#000000" stroke-width="1.5" stroke-dasharray="4 2" />\n</svg>`,
+    sampleInput: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\n  <rect x="2" y="2" width="20" height="20" rx="4" stroke="#000000" stroke-width="2" />\n  <path d="M8 12L11 15L16 9" stroke="#FF8A00" stroke-width="2" stroke-linecap="round" />\n</svg>`,
     options: [
       { id: 'componentName', label: 'Component Name', type: 'text', defaultValue: 'CheckmarkIcon' },
       { id: 'typescript', label: 'Generate TypeScript Props (TSX)', type: 'boolean', defaultValue: true },
@@ -1257,7 +1222,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: 'CREATE TABLE users (\n  id UUID PRIMARY KEY,\n  email VARCHAR(255) NOT NULL UNIQUE\n);',
     outputLabel: 'Generated ORM Schema / Entity Models',
     outputLanguage: 'typescript',
-    sampleInput: `-- ── Database Schema: E-Commerce & Users ──\n\nCREATE TYPE user_role AS ENUM ('super_admin', 'admin', 'customer', 'guest');\n\nCREATE TABLE users (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  email VARCHAR(255) NOT NULL UNIQUE,\n  password_hash VARCHAR(255) NOT NULL,\n  full_name VARCHAR(150),\n  role user_role DEFAULT 'customer',\n  is_active BOOLEAN NOT NULL DEFAULT true,\n  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE categories (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL UNIQUE,\n  slug VARCHAR(120) NOT NULL UNIQUE,\n  description TEXT\n);\n\nCREATE TABLE products (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  title VARCHAR(200) NOT NULL,\n  slug VARCHAR(220) NOT NULL UNIQUE,\n  description TEXT,\n  price DECIMAL(10, 2) NOT NULL,\n  stock_quantity INT NOT NULL DEFAULT 0,\n  category_id INT NOT NULL REFERENCES categories(id) ON DELETE CASCADE,\n  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE orders (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  total_amount DECIMAL(10, 2) NOT NULL,\n  status VARCHAR(50) NOT NULL DEFAULT 'pending',\n  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP\n);`,
+    sampleInput: `CREATE TABLE users (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  email VARCHAR(255) NOT NULL UNIQUE,\n  is_active BOOLEAN NOT NULL DEFAULT true,\n  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE posts (\n  id SERIAL PRIMARY KEY,\n  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  title VARCHAR(200) NOT NULL\n);`,
     options: [
       { id: 'target', label: 'Target ORM Framework', type: 'select', choices: ['prisma', 'drizzle', 'typeorm'], defaultValue: 'prisma' },
       { id: 'casing', label: 'Field Casing Convention', type: 'select', choices: ['camelCase', 'snake_case'], defaultValue: 'camelCase' },
@@ -1537,7 +1502,7 @@ For enterprise licensing inquiries, reach out to enterprise-leads@google.com.`,
     inputPlaceholder: '# Welcome to TOOLty\n\n- [x] Complete tool execution engines\n- [ ] Deploy live to production',
     outputLabel: 'Sanitized Semantic HTML',
     outputLanguage: 'html',
-    sampleInput: `# API Architecture Overview\n\nHigh-throughput **AST execution** engine with zero cloud latency.\n\n### Key Features\n- [x] 100% Deterministic parsers\n- [x] RFC 6902 JSON Patch compliance\n- [ ] Cloud telemetry: *Disabled*\n\n> "Simplicity is prerequisite for reliability."\n\n\`\`\`ts\nexport function executeTool(slug: string): void {}\n\`\`\``,
+    sampleInput: `# Release Notes\n\nCompact **Markdown** example.\n\n- [x] Heading support\n- [ ] Task checklists`,
     features: ['Real-time GFM compilation', 'Word & character count analytics', 'Clean semantic HTML output', 'Sanitized security-safe conversion'],
     howToSteps: [
       { title: 'Write Markdown', description: 'Type or paste GitHub Flavored Markdown in the editor.' },

@@ -37,9 +37,7 @@ export function runHtmlToCssConverter(input: string, options?: Record<string, an
     tags.add(t.replace('<', '').toLowerCase());
   });
 
-  let css = `/* ====================================================\n`;
-  css += `   SCOPED STYLESHEET GENERATED FROM HTML\n`;
-  css += `   ==================================================== */\n\n`;
+  let css = `/* Extracted stylesheet */\n\n`;
 
   if (classes.size === 0 && ids.size === 0) {
     css += `/* Base Element Defaults */\n`;
@@ -198,15 +196,13 @@ export function runAiSummarizer(input: string, options?: Record<string, any>): T
     .slice(0, topCount)
     .sort((a, b) => a.index - b.index);
 
-  let out = `EXECUTIVE SUMMARY & ACTIONABLE TAKEAWAYS\n`;
-  out += `====================================================\n\n`;
-  out += `Key Synthesis:\n`;
+  let out = `Summary\n\n`;
   topSentences.forEach((s) => (out += `• ${s.text}\n\n`));
 
-  out += `DOCUMENT METRICS:\n`;
-  out += `• Original Sentence Count: ${sentences.length}\n`;
-  out += `• Original Word Count: ${words.length}\n`;
-  out += `• Summary Ratio: ${Math.round((topCount / sentences.length) * 100)}% of original length\n`;
+  out += `Stats:\n`;
+  out += `• Sentences: ${sentences.length}\n`;
+  out += `• Words: ${words.length}\n`;
+  out += `• Summary ratio: ${Math.round((topCount / sentences.length) * 100)}%\n`;
 
   const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
   return {
@@ -277,13 +273,12 @@ export function runReadabilityChecker(input: string): ToolExecutionResult {
   else if (fleschReadingEase >= 30) readingLevel = 'Difficult (College Level)';
   else readingLevel = 'Very Difficult (Professional / Academic)';
 
-  let out = `READABILITY AUDIT & COMPREHENSION METRICS\n`;
-  out += `====================================================\n\n`;
-  out += `• Flesch Reading Ease Score: ${fleschReadingEase} / 100\n`;
-  out += `• Reading Grade Level: Grade ${fleschKincaidGrade} (${readingLevel})\n`;
+  let out = `Readability Report\n\n`;
+  out += `• Flesch Reading Ease: ${fleschReadingEase} / 100\n`;
+  out += `• Grade Level: Grade ${fleschKincaidGrade} (${readingLevel})\n`;
   out += `• Estimated Reading Time: ${Math.ceil(wordCount / 200)} min\n\n`;
 
-  out += `STATISTICAL BREAKDOWN:\n`;
+  out += `Breakdown:\n`;
   out += `• Total Words: ${wordCount}\n`;
   out += `• Total Sentences: ${sentenceCount}\n`;
   out += `• Total Syllables: ${totalSyllables}\n`;

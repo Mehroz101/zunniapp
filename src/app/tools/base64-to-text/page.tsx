@@ -5,7 +5,12 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { Base64TextWorkbench } from '@/components/tools/converters/Base64TextWorkbench';
 import { ConverterGuideSection } from '@/components/tools/ConverterGuideSection';
+import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
+import { getCmsArticles, type CmsArticle } from '@/lib/cms';
+import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Base64 to Text Converter — Free Online Decoder & Encoder | TOOLty',
@@ -182,10 +187,31 @@ export default function Base64ToTextPage() {
               { href: '/tools', label: 'Browse all tools' },
             ]}
           />
+          <Base64RelatedBlogs />
         </div>
       </main>
 
       <Footer />
     </div>
   );
+}
+
+async function Base64RelatedBlogs() {
+  let relevantArticles: CmsArticle[] = [];
+  try {
+    const cmsPosts = await getCmsArticles('ALL', 100);
+    relevantArticles = findRelevantArticles(
+      {
+        slug: 'base64-to-text',
+        title: 'Base64 to Text Converter',
+        keywords: ['base64', 'decode', 'encode', 'utf-8', 'encoding'],
+        category: 'Developer Tools',
+      },
+      cmsPosts,
+      4
+    );
+  } catch {
+    // Non-fatal
+  }
+  return <RelatedBlogStrip articles={relevantArticles} subjectName="Base64 to Text Converter" />;
 }

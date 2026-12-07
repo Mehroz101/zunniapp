@@ -15,6 +15,9 @@ import {
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { ToolView } from '@/components/tools/ToolView';
+import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
+import { getCmsArticles, type CmsArticle } from '@/lib/cms';
+import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 import { prisma } from '@/lib/prisma';
 import { getToolBySlug, getAllTools } from '@/lib/tools/registry';
 import {
@@ -140,6 +143,23 @@ export default async function ToolDetailPage({ params }: PageProps) {
     .filter((t) => t.slug !== tool.slug && (t.category === tool.category || true))
     .slice(0, 3);
 
+  let relevantArticles: CmsArticle[] = [];
+  try {
+    const cmsPosts = await getCmsArticles('ALL', 100);
+    relevantArticles = findRelevantArticles(
+      {
+        slug: tool.slug,
+        title: tool.name,
+        keywords: tool.seoKeywords,
+        category: tool.categoryName,
+      },
+      cmsPosts,
+      4
+    );
+  } catch {
+    // Non-fatal if CMS is unavailable
+  }
+
   // Schema.org Structured Data
   const canonicalUrl = `https://toolty.online/tools/${tool.slug}`;
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -179,6 +199,7 @@ export default async function ToolDetailPage({ params }: PageProps) {
             seoContent={dbTool?.seoContent}
             relatedTools={relatedTools}
           />
+          <RelatedBlogStrip articles={relevantArticles} subjectName={tool.name} />
         </div>
       </main>
 

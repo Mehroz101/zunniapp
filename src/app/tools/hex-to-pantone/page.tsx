@@ -5,7 +5,12 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { HexPantoneWorkbench } from '@/components/tools/converters/HexPantoneWorkbench';
 import { ConverterGuideSection } from '@/components/tools/ConverterGuideSection';
+import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
+import { getCmsArticles, type CmsArticle } from '@/lib/cms';
+import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Hex Code to Pantone Converter — Nearest PMS Color Matcher | TOOLty',
@@ -185,10 +190,31 @@ export default function HexToPantonePage() {
               { href: '/tools', label: 'Browse all tools' },
             ]}
           />
+          <HexPantoneRelatedBlogs />
         </div>
       </main>
 
       <Footer />
     </div>
   );
+}
+
+async function HexPantoneRelatedBlogs() {
+  let relevantArticles: CmsArticle[] = [];
+  try {
+    const cmsPosts = await getCmsArticles('ALL', 100);
+    relevantArticles = findRelevantArticles(
+      {
+        slug: 'hex-to-pantone',
+        title: 'Hex Code to Pantone Converter',
+        keywords: ['hex', 'pantone', 'color', 'pms', 'rgb', 'cmyk'],
+        category: 'Design & Code Utilities',
+      },
+      cmsPosts,
+      4
+    );
+  } catch {
+    // Non-fatal
+  }
+  return <RelatedBlogStrip articles={relevantArticles} subjectName="Hex Code to Pantone Converter" />;
 }

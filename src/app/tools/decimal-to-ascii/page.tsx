@@ -5,7 +5,12 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { DecimalAsciiWorkbench } from '@/components/tools/converters/DecimalAsciiWorkbench';
 import { ConverterGuideSection } from '@/components/tools/ConverterGuideSection';
+import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
+import { getCmsArticles, type CmsArticle } from '@/lib/cms';
+import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Decimal to ASCII Converter — Character Code Translator | TOOLty',
@@ -189,10 +194,31 @@ export default function DecimalToAsciiPage() {
               { href: '/tools', label: 'Browse all tools' },
             ]}
           />
+          <DecimalAsciiRelatedBlogs />
         </div>
       </main>
 
       <Footer />
     </div>
   );
+}
+
+async function DecimalAsciiRelatedBlogs() {
+  let relevantArticles: CmsArticle[] = [];
+  try {
+    const cmsPosts = await getCmsArticles('ALL', 100);
+    relevantArticles = findRelevantArticles(
+      {
+        slug: 'decimal-to-ascii',
+        title: 'Decimal to ASCII Converter',
+        keywords: ['decimal', 'ascii', 'char code', 'encoding'],
+        category: 'Developer Tools',
+      },
+      cmsPosts,
+      4
+    );
+  } catch {
+    // Non-fatal
+  }
+  return <RelatedBlogStrip articles={relevantArticles} subjectName="Decimal to ASCII Converter" />;
 }

@@ -25,7 +25,6 @@ export function Base64TextWorkbench({
   const [wrapLines, setWrapLines] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [execTimeMs, setExecTimeMs] = useState<number>(0);
 
   const performConversion = useCallback((val: string, dir: 'base64-to-text' | 'text-to-base64', isUrlSafe: boolean, isWrap: boolean) => {
     if (!val) {
@@ -34,7 +33,6 @@ export function Base64TextWorkbench({
       return;
     }
 
-    const t0 = performance.now();
     try {
       if (dir === 'base64-to-text') {
         const decoded = decodeBase64ToText(val);
@@ -45,7 +43,6 @@ export function Base64TextWorkbench({
         setOutput(encoded);
         setError(null);
       }
-      setExecTimeMs(Math.round((performance.now() - t0) * 100) / 100);
     } catch (err: any) {
       setError(err?.message || 'Invalid Base64 sequence: malformed characters or padding.');
       setOutput('');
@@ -143,9 +140,6 @@ export function Base64TextWorkbench({
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {direction === 'base64-to-text' ? 'Base64 input' : 'Plain text input'}
               </h2>
-              <span className="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums">
-                {input.length} chars
-              </span>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -198,11 +192,6 @@ export function Base64TextWorkbench({
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {direction === 'base64-to-text' ? 'Decoded plain text' : 'Base64 output'}
               </h2>
-              {output.length > 0 && (
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                  {output.length} chars
-                </span>
-              )}
             </div>
 
             <button
@@ -234,14 +223,6 @@ export function Base64TextWorkbench({
             className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[260px]"
           />
         </div>
-      </div>
-
-      {/* Bottom Status Strip */}
-      <div className="px-4 sm:px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-subtle flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Runs directly in your browser without saving input.</span>
-        {execTimeMs > 0 && (
-          <span className="font-mono tabular-nums">{execTimeMs} ms</span>
-        )}
       </div>
     </div>
   );

@@ -552,8 +552,7 @@ export function runCssToTailwind(input: string): ToolExecutionResult {
     convertedRules.push({ selector: currentSelector || 'Inline Styles', classes: currentClasses });
   }
 
-  let out = `TAILWIND CSS UTILITY CLASSES\n`;
-  out += `====================================================\n\n`;
+  let out = `/* Tailwind utility classes */\n\n`;
 
   convertedRules.forEach((rule) => {
     if (rule.selector) out += `/* ${rule.selector} */\n`;
@@ -619,15 +618,14 @@ export function runJwtDecoder(input: string): ToolExecutionResult {
       : `VALID until ${expDate.toUTCString()} (Expires in ${Math.round((expDate.getTime() - now.getTime()) / 60000)} mins)`;
   }
 
-  let out = `JWT DECODED PAYLOAD & SECURITY REPORT\n`;
-  out += `====================================================\n`;
-  out += `Status: ${isExpired ? '⚠️ EXPIRED TOKEN' : '✓ ACTIVE TOKEN'}\n`;
+  let out = `JWT Decoded Payload\n`;
+  out += `Status: ${isExpired ? 'Expired' : 'Active'}\n`;
   out += `Expiration: ${expirationStatus}\n\n`;
 
-  out += `HEADER (Algorithm & Type):\n`;
+  out += `Header:\n`;
   out += JSON.stringify(header, null, 2) + '\n\n';
 
-  out += `PAYLOAD (Data Claims):\n`;
+  out += `Payload:\n`;
   out += JSON.stringify(payload, null, 2) + '\n\n';
 
   out += `SIGNATURE:\n`;
@@ -940,19 +938,18 @@ export function runCronParser(input: string): ToolExecutionResult {
     cursor.setUTCMinutes(cursor.getUTCMinutes() + 1);
   }
 
-  let out = `CRON EXPRESSION SCHEDULE REPORT\n`;
-  out += `====================================================\n`;
+  let out = `Cron Schedule\n`;
   out += `Expression: "${rawExpr}"${macroExpanded ? ` (expanded: "${macroExpanded}")` : ''}\n`;
-  out += `Human Schedule: "${desc}."\n\n`;
+  out += `Schedule: ${desc}.\n\n`;
 
-  out += `FIELD BREAKDOWN:\n`;
+  out += `Fields:\n`;
   out += `• Minute: ${min}\n`;
   out += `• Hour: ${hour}\n`;
   out += `• Day of Month: ${dom}\n`;
   out += `• Month: ${mon}\n`;
   out += `• Day of Week: ${dow}\n\n`;
 
-  out += `NEXT 5 UPCOMING EXECUTION TIMESTAMPS (UTC):\n`;
+  out += `Next 5 runs (UTC):\n`;
   if (nextRuns.length === 0) {
     out += `No matching UTC timestamps within the next 366 days.\n`;
   } else {
@@ -1006,10 +1003,9 @@ export function runRegexTester(input: string, options?: Record<string, any>): To
     }
   }
 
-  let out = `REGEX MATCHING REPORT\n`;
-  out += `====================================================\n`;
+  let out = `Regex Match Results\n`;
   out += `Pattern: /${pattern}/${flags}\n`;
-  out += `Total Matches: ${matches.length}\n\n`;
+  out += `Matches: ${matches.length}\n\n`;
 
   if (matches.length === 0) {
     out += `No matches found in the provided text.\n`;
@@ -1082,10 +1078,9 @@ export async function runHashEncoder(input: string, options?: Record<string, any
     urlDecoded = '(Input contains invalid percent-encoding)';
   }
 
-  let out = `MULTI-FORMAT ENCODING & CRYPTOGRAPHIC HASH REPORT\n`;
-  out += `====================================================\n\n`;
+  let out = `Hashes & Encodings\n\n`;
 
-  out += `CRYPTOGRAPHIC HASHES:\n`;
+  out += `Hashes:\n`;
   out += `• SHA-256:\n  ${sha256}\n\n`;
   out += `• SHA-512:\n  ${sha512}\n\n`;
   out += `• SHA-1:\n  ${sha1}\n\n`;

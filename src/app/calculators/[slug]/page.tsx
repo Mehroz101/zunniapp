@@ -4,6 +4,9 @@ import { getCalculatorBySlug } from '@/lib/config/calculators';
 import { CalculatorWorkbench } from '@/components/calculators/CalculatorWorkbench';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
+import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
+import { getCmsArticles, type CmsArticle } from '@/lib/cms';
+import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -51,6 +54,23 @@ export default async function CalculatorDetailPage({ params }: PageProps) {
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://toolty.online';
+
+  let relevantArticles: CmsArticle[] = [];
+  try {
+    const cmsPosts = await getCmsArticles('ALL', 100);
+    relevantArticles = findRelevantArticles(
+      {
+        slug: calc.slug,
+        title: calc.title,
+        keywords: calc.tags,
+        category: calc.categoryLabel,
+      },
+      cmsPosts,
+      4
+    );
+  } catch {
+    // Non-fatal if CMS is unavailable
+  }
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -125,6 +145,7 @@ export default async function CalculatorDetailPage({ params }: PageProps) {
       <main className="flex-1 pt-28 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <CalculatorWorkbench slug={calc.slug} />
+          <RelatedBlogStrip articles={relevantArticles} subjectName={calc.title} />
         </div>
       </main>
 

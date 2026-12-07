@@ -33,7 +33,6 @@ export function HexPantoneWorkbench({ initialHex = '#FF8A00' }: HexPantoneWorkbe
   const [error, setError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
-  const [execTimeMs, setExecTimeMs] = useState<number>(0);
 
   const resolvePantone = useCallback((hex: string) => {
     const clean = hex.trim().replace(/^#/, '');
@@ -43,7 +42,6 @@ export function HexPantoneWorkbench({ initialHex = '#FF8A00' }: HexPantoneWorkbe
       return;
     }
 
-    const t0 = performance.now();
     const rgb = hexToRgb(clean);
     if (!rgb) {
       setError(`Invalid Hex color "${hex}". Enter a valid 3 or 6 digit hex code (e.g. #FF5733).`);
@@ -54,7 +52,6 @@ export function HexPantoneWorkbench({ initialHex = '#FF8A00' }: HexPantoneWorkbe
     setError(null);
     const results = findNearestPantone(`#${clean}`, 5);
     setMatches(results);
-    setExecTimeMs(Math.round((performance.now() - t0) * 100) / 100);
   }, []);
 
   useEffect(() => {
@@ -226,13 +223,9 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Normalized Hex</span>
                   <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{normalizedHex}</span>
                 </div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">RGB channels</span>
                   <span className="text-slate-900 dark:text-white tabular-nums">rgb({inputRgb.join(', ')})</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 font-sans">Lookup time</span>
-                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">{execTimeMs} ms</span>
                 </div>
               </div>
             )}
@@ -316,8 +309,10 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
                       {primaryMatch.pantone.name}
                     </p>
 
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono">
-                      <span className="text-slate-500 dark:text-slate-400">Hex {primaryMatch.pantone.hex}</span>
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        Hex <span className="font-mono">{primaryMatch.pantone.hex}</span>
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleCopyText(primaryMatch.pantone.code, 'primary')}
@@ -381,9 +376,13 @@ Match Fidelity: ${best.similarity}% (Delta-E: ${best.deltaE})`;
           </div>
 
           {primaryMatch && (
-            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-              <span>RGB: {primaryMatch.pantone.rgb.join(', ')}</span>
-              <span>CMYK: {primaryMatch.pantone.cmyk.join('%, ')}%</span>
+            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                RGB: <span className="font-mono tabular-nums">{primaryMatch.pantone.rgb.join(', ')}</span>
+              </span>
+              <span>
+                CMYK: <span className="font-mono tabular-nums">{primaryMatch.pantone.cmyk.join('%, ')}%</span>
+              </span>
             </div>
           )}
         </div>

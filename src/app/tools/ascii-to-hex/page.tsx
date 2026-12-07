@@ -5,7 +5,12 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { AsciiHexWorkbench } from '@/components/tools/converters/AsciiHexWorkbench';
 import { ConverterGuideSection } from '@/components/tools/ConverterGuideSection';
+import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
+import { getCmsArticles, type CmsArticle } from '@/lib/cms';
+import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'ASCII to Hex Converter — Free Online Character Encoder | TOOLty',
@@ -195,10 +200,31 @@ export default function AsciiToHexPage() {
               { href: '/tools', label: 'Browse all tools' },
             ]}
           />
+          <AsciiHexRelatedBlogs />
         </div>
       </main>
 
       <Footer />
     </div>
   );
+}
+
+async function AsciiHexRelatedBlogs() {
+  let relevantArticles: CmsArticle[] = [];
+  try {
+    const cmsPosts = await getCmsArticles('ALL', 100);
+    relevantArticles = findRelevantArticles(
+      {
+        slug: 'ascii-to-hex',
+        title: 'ASCII to Hex Converter',
+        keywords: ['ascii', 'hex', 'hexadecimal', 'utf-8', 'encoding'],
+        category: 'Developer Tools',
+      },
+      cmsPosts,
+      4
+    );
+  } catch {
+    // Non-fatal
+  }
+  return <RelatedBlogStrip articles={relevantArticles} subjectName="ASCII to Hex Converter" />;
 }

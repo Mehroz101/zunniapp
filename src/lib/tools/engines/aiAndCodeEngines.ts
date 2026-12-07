@@ -177,19 +177,13 @@ export function runAiSyntaxDebugger(input: string, options?: Record<string, any>
   }
 
   // Construct output report with inline unified diff
-  let report = `// ==========================================================================\n`;
-  report += `// AI SYNTAX DIAGNOSTIC ENGINE REPORT\n`;
-  report += `// Neural Analysis Status: ${issues.length === 0 ? 'CLEAN (0 Issues)' : `${issues.length} Issue(s) Pinpointed`}\n`;
-  report += `// ==========================================================================\n\n`;
+  let report = `// Syntax Check Report (${issues.length === 0 ? '0 issues found' : `${issues.length} issue(s) found`})\n\n`;
 
   if (issues.length === 0) {
-    report += `/* DIAGNOSTIC SUMMARY */\n`;
-    report += `[+] Code structure passed all heuristic syntax & lexical validations.\n`;
-    report += `[+] Bracket parity verified (Curly: OK, Parens: OK, Square: OK).\n`;
-    report += `[+] No illegal conditionals or JSON syntax anomalies detected.\n\n`;
-    report += `/* REFACTORED CODE */\n` + input;
+    report += `No syntax or bracket issues found.\n\n`;
+    report += `// Input code\n` + input;
   } else {
-    report += `/* IDENTIFIED ANOMALIES & HEURISTIC FIXES */\n`;
+    report += `// Issues found\n`;
     issues.forEach((iss, i) => {
       const icon = iss.severity === 'error' ? '[! ERROR]' : iss.severity === 'warning' ? '[? WARN ]' : '[* INFO ]';
       report += `${icon} Line ${iss.line}: ${iss.message}\n`;
@@ -279,7 +273,7 @@ export function runPromptOptimizer(input: string, options?: Record<string, any>)
 
   if (framework === 'xml') {
     structuredPrompt = `<system>
-You are an expert specialist adhering strictly to deterministic, high-fidelity responses.
+Respond concisely and follow all formatting instructions.
 </system>
 
 <context>
@@ -287,13 +281,13 @@ ${cleaned}
 </context>
 
 <instructions>
-1. Execute the objective step-by-step with zero conversational filler.
-2. Maintain high technical precision and factual consistency.
-3. Adhere strictly to user-defined constraints and formatting schemes.
+1. Answer step by step without conversational filler.
+2. Keep facts consistent with the provided context.
+3. Follow the requested output format strictly.
 </instructions>
 
 <output_format>
-Return the finalized, production-grade output directly.
+Return the final result directly.
 </output_format>`;
   } else if (framework === 'markdown') {
     structuredPrompt = `### [ROLE & OBJECTIVE]
@@ -343,13 +337,7 @@ Execute the primary objective with end-to-end completeness and logical rigor.
   const optimizedTokens = Math.max(1, Math.round(structuredPrompt.length / 3.8));
   const tokenSavingsPercent = Math.round(((originalTokens - Math.round(cleaned.length / 3.8)) / originalTokens) * 100);
 
-  const telemetryHeader = `// ==========================================================================\n` +
-    `// PROMPT OPTIMIZER PRO — COMPRESSION & STRUCTURE REPORT\n` +
-    `// Raw Input Tokens (Est.): ${originalTokens} | Compressed Core: ${Math.round(cleaned.length / 3.8)} | Clean Savings: ${Math.max(0, tokenSavingsPercent)}%\n` +
-    `// Framework Architecture: ${framework.toUpperCase()} (Zero-Bloat Production Spec)\n` +
-    `// ==========================================================================\n\n`;
-
-  const finalOutput = telemetryHeader + structuredPrompt;
+  const finalOutput = structuredPrompt;
   const execTime = performance.now() - startTime;
 
   return {
@@ -527,33 +515,23 @@ export function runRegexNeuralGenerator(input: string, options?: Record<string, 
     };
   }
 
-  let output = `// ==========================================================================\n`;
-  output += `// REGEX NEURAL GENERATOR & VM EXPLANATION\n`;
-  output += `// Synthesized Expression: /${spec.regex}/${flags}\n`;
-  output += `// Backtracking Protection: O(N) Linear DFA Safe\n`;
-  output += `// ==========================================================================\n\n`;
+  let output = `// Pattern: /${spec.regex}/${flags}\n\n`;
 
-  output += `/* 1. REGULAR EXPRESSION */\n`;
-  output += `/${spec.regex}/${flags}\n\n`;
-
-  output += `/* 2. TOKEN-BY-TOKEN BREAKDOWN */\n`;
   spec.explanation.forEach((line) => {
-    output += `${line}\n`;
+    output += `// ${line}\n`;
   });
   output += `\n`;
 
-  output += `/* 3. TEST CASES VALIDATION MATRIX */\n`;
-  output += `✓ POSITIVE SAMPLES (Should Match):\n`;
-  spec.samples.match.forEach((s) => (output += `  [MATCH] "${s}"\n`));
-  output += `✗ NEGATIVE SAMPLES (Should Reject):\n`;
-  spec.samples.reject.forEach((s) => (output += `  [REJECT] "${s}"\n`));
+  output += `// Matches:\n`;
+  spec.samples.match.forEach((s) => (output += `//   + "${s}"\n`));
+  output += `// Non-matches:\n`;
+  spec.samples.reject.forEach((s) => (output += `//   - "${s}"\n`));
   output += `\n`;
 
-  output += `/* 4. RUNTIME CODE SNIPPETS */\n`;
-  output += `// JavaScript / TypeScript:\n`;
+  output += `// JavaScript / TypeScript\n`;
   output += `const regex = new RegExp("${spec.regex.replace(/\\/g, '\\\\')}", "${flags}");\n`;
   output += `const isValid = regex.test(userInput);\n\n`;
-  output += `// Python:\n`;
+  output += `// Python\n`;
   output += `import re\n`;
   output += `pattern = re.compile(r"${spec.regex}")\n`;
   output += `is_valid = bool(pattern.search(user_input))\n`;

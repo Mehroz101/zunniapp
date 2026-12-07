@@ -25,31 +25,24 @@ export function AsciiHexWorkbench({
   const [letterCase, setLetterCase] = useState<AsciiToHexOptions['letterCase']>('lowercase');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [byteCount, setByteCount] = useState<number>(0);
-  const [execTimeMs, setExecTimeMs] = useState<number>(0);
 
   const performConversion = useCallback((val: string, dir: 'ascii-to-hex' | 'hex-to-ascii', delim: any, lCase: any) => {
     if (!val) {
       setOutput('');
       setError(null);
-      setByteCount(0);
       return;
     }
 
-    const t0 = performance.now();
     try {
       if (dir === 'ascii-to-hex') {
         const res = convertAsciiToHex(val, { delimiter: delim, letterCase: lCase });
         setOutput(res.output);
-        setByteCount(res.byteCount);
         setError(null);
       } else {
         const res = convertHexToAscii(val);
         setOutput(res.output);
-        setByteCount(res.byteCount);
         setError(null);
       }
-      setExecTimeMs(Math.round((performance.now() - t0) * 100) / 100);
     } catch (err: any) {
       setError(err?.message || 'Conversion failed. Please verify your input.');
       setOutput('');
@@ -64,7 +57,6 @@ export function AsciiHexWorkbench({
     setInput('');
     setOutput('');
     setError(null);
-    setByteCount(0);
   };
 
   const handlePaste = async () => {
@@ -105,7 +97,7 @@ export function AsciiHexWorkbench({
           <button
             type="button"
             onClick={handleSwapDirection}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-brand/70 hover:text-brand transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-brand/70 hover:text-brand active:scale-[0.98] transition-colors duration-150 cursor-pointer"
           >
             <ArrowRightLeft className="h-3.5 w-3.5 text-brand" />
             <span>
@@ -163,9 +155,6 @@ export function AsciiHexWorkbench({
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {direction === 'ascii-to-hex' ? 'ASCII / UTF-8 text' : 'Hexadecimal input'}
               </h2>
-              <span className="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums">
-                {input.length} chars
-              </span>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -218,11 +207,6 @@ export function AsciiHexWorkbench({
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {direction === 'ascii-to-hex' ? 'Hexadecimal output' : 'Decoded text'}
               </h2>
-              {byteCount > 0 && (
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                  {byteCount} bytes
-                </span>
-              )}
             </div>
 
             <button
@@ -254,14 +238,6 @@ export function AsciiHexWorkbench({
             className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[260px]"
           />
         </div>
-      </div>
-
-      {/* Bottom Status Strip */}
-      <div className="px-4 sm:px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-subtle flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Runs directly in your browser without saving input.</span>
-        {execTimeMs > 0 && (
-          <span className="font-mono tabular-nums">{execTimeMs} ms</span>
-        )}
       </div>
     </div>
   );

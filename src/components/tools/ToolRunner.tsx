@@ -321,14 +321,12 @@ function ApiPoweredRunner({
   const [result, setResult] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [responseTime, setResponseTime] = useState<number | null>(null);
 
   const handleExecute = async () => {
     if (!prompt.trim()) return;
     setLoading(true);
     setResult(null);
     setApiError(null);
-    const start = Date.now();
 
     try {
       const endpoint = config.endpoint ?? `/api/v1/tools/${tool.slug}/run`;
@@ -347,7 +345,6 @@ function ApiPoweredRunner({
     } catch {
       setApiError('Unable to reach the tool service right now. Please check your connection and try again.');
     } finally {
-      setResponseTime(Date.now() - start);
       setLoading(false);
     }
   };
@@ -359,9 +356,6 @@ function ApiPoweredRunner({
           <Terminal className="h-4 w-4 text-brand" />
           <span className="font-semibold">Server execution ready</span>
         </div>
-        {responseTime && (
-          <span className="font-mono text-emerald-700 font-semibold">{responseTime}ms</span>
-        )}
       </div>
 
       <div className="space-y-2">

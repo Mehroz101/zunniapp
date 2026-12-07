@@ -28,7 +28,6 @@ export function DecimalAsciiWorkbench({
   const [delimiter, setDelimiter] = useState<DecimalToAsciiOptions['delimiter']>('space');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [execTimeMs, setExecTimeMs] = useState<number>(0);
 
   const performConversion = useCallback(
     (val: string, dir: 'decimal-to-ascii' | 'ascii-to-decimal', delim: any) => {
@@ -38,7 +37,6 @@ export function DecimalAsciiWorkbench({
         return;
       }
 
-      const t0 = performance.now();
       try {
         if (dir === 'decimal-to-ascii') {
           const res = convertDecimalToAscii(val);
@@ -49,7 +47,6 @@ export function DecimalAsciiWorkbench({
           setOutput(res);
           setError(null);
         }
-        setExecTimeMs(Math.round((performance.now() - t0) * 100) / 100);
       } catch (err: any) {
         setError(err?.message || 'Invalid decimal code sequence.');
         setOutput('');
@@ -142,9 +139,6 @@ export function DecimalAsciiWorkbench({
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {direction === 'decimal-to-ascii' ? 'Decimal character codes' : 'ASCII / text input'}
               </h2>
-              <span className="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums">
-                {input.length} chars
-              </span>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -197,11 +191,6 @@ export function DecimalAsciiWorkbench({
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {direction === 'decimal-to-ascii' ? 'Decoded text' : 'Decimal numbers'}
               </h2>
-              {output.length > 0 && (
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                  {output.length} chars
-                </span>
-              )}
             </div>
 
             <button
@@ -233,14 +222,6 @@ export function DecimalAsciiWorkbench({
             className="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas p-4 font-mono text-[15px] sm:text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none leading-relaxed min-h-[260px]"
           />
         </div>
-      </div>
-
-      {/* Bottom Status Strip */}
-      <div className="px-4 sm:px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-surface-subtle flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Supports 7-bit ASCII and Unicode code points locally in your browser.</span>
-        {execTimeMs > 0 && (
-          <span className="font-mono tabular-nums">{execTimeMs} ms</span>
-        )}
       </div>
     </div>
   );
