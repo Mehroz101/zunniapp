@@ -145,9 +145,9 @@ export function findRelevantArticles(
         artTitleTokens.has('faqs') ||
         artTitleLower.includes('schema markup');
 
-      if (isSeoSchemaTarget && artIsDbSchema) return { article, score: 0, directSlugHits: 0, directTitleHits: 0 };
-      if (isSqlTarget && artIsSeo) return { article, score: 0, directSlugHits: 0, directTitleHits: 0 };
-      if (!isSeoTarget && artIsSeo) return { article, score: 0, directSlugHits: 0, directTitleHits: 0 };
+      if (isSeoSchemaTarget && artIsDbSchema) return { article, score: 0, directSlugHits: 0, directTitleHits: 0, synonymHits: 0 };
+      if (isSqlTarget && artIsSeo) return { article, score: 0, directSlugHits: 0, directTitleHits: 0, synonymHits: 0 };
+      if (!isSeoTarget && artIsSeo) return { article, score: 0, directSlugHits: 0, directTitleHits: 0, synonymHits: 0 };
 
       // Strong match if tool slug phrase appears inside article title/slug
       if (
