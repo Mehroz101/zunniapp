@@ -146,6 +146,8 @@ export async function UnifiedArticlePage({ slug }: { slug: string }) {
     keywords: article.tags,
   });
 
+  const primaryArticleSchema = article.schemaMarkup || articleSchema;
+
   return (
     <>
       <script
@@ -154,7 +156,7 @@ export async function UnifiedArticlePage({ slug }: { slug: string }) {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(primaryArticleSchema) }}
       />
       <PublicArticleView
         article={formattedArticle}

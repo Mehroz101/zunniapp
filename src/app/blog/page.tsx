@@ -59,7 +59,7 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
   let rawCategories: Array<any> = [];
 
   const [cmsPosts, prismaCats] = await Promise.all([
-    getCmsArticles('ALL', 100),
+    getCmsArticles('ALL', null),
     prisma.contentCategory
       .findMany({
         where: { isActive: true },

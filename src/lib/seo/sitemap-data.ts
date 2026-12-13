@@ -26,7 +26,7 @@ export async function buildDynamicSitemapEntries(): Promise<MetadataRoute.Sitema
         orderBy: { displayOrder: 'asc' },
       })
       .catch(() => []),
-    getCmsArticles('ALL', 500).catch(() => []),
+    getCmsArticles('ALL', null).catch(() => []),
   ]);
 
   let latestEditorialDate: Date | undefined;

@@ -20,6 +20,7 @@ export interface CmsArticle {
   viewCount: number;
   tags: string[];
   canonicalUrl?: string | null;
+  schemaMarkup?: Record<string, any> | null;
   seoMeta: {
     title?: string;
     description?: string;
@@ -79,6 +80,39 @@ async function queryD1Direct<T = Record<string, any>>(
   }
 }
 
+function parseTagsField(rawTags: unknown): string[] {
+  if (Array.isArray(rawTags)) {
+    return rawTags.map((t: any) => (typeof t === 'string' ? t.trim() : String(t?.name || '').trim())).filter(Boolean);
+  }
+  if (typeof rawTags === 'string' && rawTags.trim()) {
+    try {
+      const parsed = JSON.parse(rawTags);
+      if (Array.isArray(parsed)) {
+        return parsed.map((t: any) => String(t).trim()).filter(Boolean);
+      }
+    } catch {
+      return rawTags.split(',').map((t) => t.trim()).filter(Boolean);
+    }
+  }
+  return [];
+}
+
+function parseSchemaField(rawSchema: unknown): Record<string, any> | null {
+  if (!rawSchema) return null;
+  if (typeof rawSchema === 'object' && !Array.isArray(rawSchema)) {
+    return rawSchema as Record<string, any>;
+  }
+  if (typeof rawSchema === 'string' && rawSchema.trim()) {
+    try {
+      const parsed = JSON.parse(rawSchema);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, any>;
+      }
+    } catch {}
+  }
+  return null;
+}
+
 function mapRawArticle(raw: Record<string, any>): CmsArticle {
   const content = String(raw.content || raw.contentHtml || raw.contentMd || '');
   const plainText = content.replace(/<[^>]*>/g, ' ').trim();
@@ -106,10 +140,8 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
   const publishedAt = raw.publishedAt ? new Date(raw.publishedAt).toISOString() : createdAt;
   const updatedAt = raw.updatedAt ? new Date(raw.updatedAt).toISOString() : publishedAt;
 
-  const tags: string[] = Array.isArray(raw.tags)
-    ? raw.tags.map((t: any) => (typeof t === 'string' ? t : t?.name || '')).filter(Boolean)
-    : [];
-
+  const tags = parseTagsField(raw.tags);
+  const schemaMarkup = parseSchemaField(raw.schemaMarkup || raw.structuredData);
   const seoRaw = (raw.seoMeta || raw.seo || {}) as Record<string, any>;
 
   return {
@@ -127,9 +159,10 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
     viewCount: Number(raw.viewCount) || 0,
     tags,
     canonicalUrl: raw.canonicalUrl || seoRaw.canonicalUrl || seoRaw.canonical || null,
+    schemaMarkup,
     seoMeta: {
-      title: seoRaw.metaTitle || seoRaw.title,
-      description: seoRaw.metaDescription || seoRaw.description,
+      title: seoRaw.metaTitle || seoRaw.title || raw.metaTitle,
+      description: seoRaw.metaDescription || seoRaw.description || raw.metaDescription,
       canonical: seoRaw.canonicalUrl || seoRaw.canonical || raw.canonicalUrl,
       ogImage: seoRaw.ogImage || coverImage || undefined,
       keywords: Array.isArray(seoRaw.keywords) ? seoRaw.keywords : undefined,
@@ -250,8 +283,9 @@ export async function getCmsArticleBySlug(slug: string): Promise<CmsArticle | nu
  */
 export async function getCmsArticles(
   _contentType: CmsContentType | 'ALL' = 'ALL',
-  limit = 60
+  limit: number | null = 60
 ): Promise<CmsArticle[]> {
+  const effectiveLimit = typeof limit === 'number' && limit > 0 ? limit : null;
   const results = new Map<string, CmsArticle>();
   const addItem = (item: CmsArticle) => {
     const key = item.slug.toLowerCase();
@@ -262,10 +296,11 @@ export async function getCmsArticles(
 
   // 1. Direct D1 (if env vars present)
   let loadedFromD1 = false;
-  const d1Rows = await queryD1Direct<Record<string, any>>(
-    `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC LIMIT ?;`,
-    [limit]
-  );
+  const d1Sql = effectiveLimit !== null
+    ? `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC LIMIT ?;`
+    : `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC;`;
+  const d1Params = effectiveLimit !== null ? [effectiveLimit] : [];
+  const d1Rows = await queryD1Direct<Record<string, any>>(d1Sql, d1Params);
   if (d1Rows) {
     loadedFromD1 = true;
     d1Rows.forEach((r) => addItem(mapRawArticle(r)));
@@ -275,8 +310,8 @@ export async function getCmsArticles(
   if (!loadedFromD1) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
-      const qs = new URLSearchParams({ limit: String(limit) });
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const qs = new URLSearchParams({ limit: effectiveLimit !== null ? String(effectiveLimit) : 'all' });
       const res = await fetch(`${getDashboardApiBase()}/api/public/posts?${qs}`, {
         cache: 'no-store',
         signal: controller.signal,
@@ -299,7 +334,7 @@ export async function getCmsArticles(
       where: { status: 'PUBLISHED' },
       include: { contentCategory: true, author: true },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      take: limit,
+      ...(effectiveLimit !== null ? { take: effectiveLimit } : {}),
     });
     prismaPosts.forEach((p) => addItem(mapRawArticle(p as unknown as Record<string, any>)));
   } catch {
@@ -309,16 +344,18 @@ export async function getCmsArticles(
   // 4. MongoDB Mongoose Articles
   try {
     await connectToDatabase();
-    const docs = (await Article.find({ status: 'published' })
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .lean()) as Array<Record<string, any>>;
+    const query = Article.find({ status: 'published' }).sort({ createdAt: -1 });
+    if (effectiveLimit !== null) {
+      query.limit(effectiveLimit);
+    }
+    const docs = (await query.lean()) as Array<Record<string, any>>;
     docs.forEach((d) => addItem(mapRawArticle(d)));
   } catch {
     // Non-fatal
   }
 
-  return Array.from(results.values()).slice(0, limit);
+  const allItems = Array.from(results.values());
+  return effectiveLimit !== null ? allItems.slice(0, effectiveLimit) : allItems;
 }
 
 /**
