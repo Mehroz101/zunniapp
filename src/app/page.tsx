@@ -12,11 +12,14 @@ export const metadata: Metadata = {
   title: 'TOOLty — Free Online Tools & Calculators Directory',
   description:
     'TOOLty is a free online directory of developer tools, file converters, and financial or scientific calculators running directly in your browser.',
+  alternates: {
+    canonical: 'https://toolty.online/',
+  },
   openGraph: {
     title: 'TOOLty — Free Online Tools & Calculators Directory',
     description:
       'Explore free developer tools, file converters, and financial or scientific calculators.',
-    url: 'https://toolty.online',
+    url: 'https://toolty.online/',
     siteName: 'TOOLty',
     images: [{ url: '/og-default.png', width: 1200, height: 630 }],
   },
@@ -28,6 +31,26 @@ export const metadata: Metadata = {
   },
 };
 
+const HOME_WEBSITE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'TOOLty',
+  url: 'https://toolty.online/',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://toolty.online/search?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const HOME_ORGANIZATION_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'TOOLty',
+  url: 'https://toolty.online/',
+  logo: 'https://toolty.online/icon.png',
+};
+
 export const revalidate = 300;
 
 export default async function HomePage() {
@@ -35,6 +58,14 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 selection:bg-[#FF8A00]/30 selection:text-slate-950 font-sans overflow-x-clip transition-colors duration-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_WEBSITE_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_ORGANIZATION_SCHEMA) }}
+      />
       <Navbar />
 
       <main className="relative">

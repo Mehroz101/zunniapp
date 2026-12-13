@@ -44,10 +44,11 @@ export async function buildArticlePageMetadata(slug: string): Promise<Metadata> 
   const pageDescription =
     article.seoMeta?.description || article.excerpt || fallbackDescription;
   const defaultCanonical = `${siteUrl}${getArticlePublicPath(article.slug)}`;
-  const rawCanonical = article.seoMeta?.canonical;
-  const isExternalCanonical =
-    Boolean(rawCanonical?.startsWith('http')) && !rawCanonical?.startsWith(siteUrl);
-  const canonicalUrl = isExternalCanonical && rawCanonical ? rawCanonical : defaultCanonical;
+  const rawCanonical = article.seoMeta?.canonical?.trim();
+  const canonicalUrl =
+    rawCanonical && rawCanonical.startsWith('http')
+      ? rawCanonical
+      : defaultCanonical;
   const imageUrl = resolveAbsoluteImage(article.coverImage || article.seoMeta?.ogImage);
 
   return {
@@ -92,7 +93,11 @@ export async function UnifiedArticlePage({ slug }: { slug: string }) {
     .filter((r) => r.slug.toLowerCase() !== article.slug.toLowerCase())
     .slice(0, 3);
 
-  const canonicalUrl = `${siteUrl}/blog/${article.slug}`;
+  const rawCanonical = article.seoMeta?.canonical?.trim();
+  const canonicalUrl =
+    rawCanonical && rawCanonical.startsWith('http')
+      ? rawCanonical
+      : `${siteUrl}/blog/${article.slug}`;
   const imageUrl = resolveAbsoluteImage(article.coverImage || article.seoMeta?.ogImage);
   const tocItems = extractArticleHeadings(article.content);
 

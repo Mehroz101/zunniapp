@@ -20,14 +20,14 @@ import {
 export const metadata: Metadata = {
   title: 'Blog & Articles | TOOLty',
   description:
-    'Practical articles, tutorials, and updates on web development, SEO, and online developer tools.',
+    'Explore practical engineering articles, step-by-step developer tutorials, technical SEO guides, and automation workflows for building fast web tools on TOOLty.',
   alternates: {
     canonical: 'https://toolty.online/blog',
   },
   openGraph: {
     title: 'Blog & Articles | TOOLty',
     description:
-      'Practical articles, tutorials, and updates on web development, SEO, and online developer tools.',
+      'Explore practical engineering articles, step-by-step developer tutorials, technical SEO guides, and automation workflows for building fast web tools on TOOLty.',
     url: 'https://toolty.online/blog',
     siteName: 'TOOLty',
     images: [{ url: '/og-default.png', width: 1200, height: 630 }],
@@ -36,7 +36,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Blog & Articles | TOOLty',
-    description: 'Practical articles, tutorials, and updates on web development, SEO, and online tools.',
+    description:
+      'Explore practical engineering articles, developer tutorials, technical SEO guides, and automation workflows on TOOLty.',
     images: ['/og-default.png'],
   },
   other: buildGeoMetaTags({
