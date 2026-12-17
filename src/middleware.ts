@@ -25,12 +25,14 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
   const { valid } = await verifyAdminSessionToken(token);
 
-  // If already authenticated and trying to visit /login, redirect to /dashboard
+  // If visiting /login, redirect authenticated users to /dashboard or mark page noindex
   if (pathname === '/login') {
     if (valid) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
-    return NextResponse.next();
+    const res = NextResponse.next();
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return res;
   }
 
   // Intercept protected paths
@@ -40,13 +42,6 @@ export async function middleware(request: NextRequest) {
       loginUrl.searchParams.set('callbackUrl', pathname);
       return NextResponse.redirect(loginUrl);
     }
-    const res = NextResponse.next();
-    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    return res;
-  }
-
-  // If on /login page, enforce noindex
-  if (pathname === '/login') {
     const res = NextResponse.next();
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     return res;

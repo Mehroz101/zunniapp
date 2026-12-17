@@ -49,9 +49,8 @@ export const metadata: Metadata = {
   creator: 'TOOLty',
   publisher: 'TOOLty',
 
-  // ── Canonical & Alternates ────────────────────
+  // ── Alternates (each indexable page declares its own self-referencing canonical) ──
   alternates: {
-    canonical: './',
     types: {
       'application/rss+xml': '/rss.xml',
     },

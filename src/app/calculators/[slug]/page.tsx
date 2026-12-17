@@ -7,6 +7,7 @@ import { Footer } from '@/components/home/Footer';
 import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
 import { getCmsArticles, type CmsArticle } from '@/lib/cms';
 import { findRelevantArticles } from '@/lib/tools/relatedArticles';
+import { getCanonicalSiteUrl } from '@/lib/seo';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://toolty.online';
+  const siteUrl = getCanonicalSiteUrl();
+  const canonicalUrl = `${siteUrl}/calculators/${calc.slug}`;
 
   return {
     title: `${calc.title} — Free Online Tool | TOOLty`,
@@ -35,12 +37,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${calc.title} — Free Online Tool`,
       description: calc.description,
-      url: `${siteUrl}/calculators/${calc.slug}`,
+      url: canonicalUrl,
       siteName: 'TOOLty',
       type: 'website',
     },
     alternates: {
-      canonical: `${siteUrl}/calculators/${calc.slug}`,
+      canonical: canonicalUrl,
     },
   };
 }
@@ -53,7 +55,7 @@ export default async function CalculatorDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://toolty.online';
+  const siteUrl = getCanonicalSiteUrl();
 
   let relevantArticles: CmsArticle[] = [];
   try {

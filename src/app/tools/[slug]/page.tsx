@@ -23,6 +23,7 @@ import { getToolBySlug, getAllTools } from '@/lib/tools/registry';
 import {
   buildSoftwareApplicationSchema,
   buildBreadcrumbSchema,
+  getCanonicalSiteUrl,
 } from '@/lib/seo';
 
 interface PageProps {
@@ -63,8 +64,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = `${name} — Free Online Tool`;
   const desc = tagline || description || `Free ${name} online utility.`;
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://toolty.online').replace(/\/+$/, '');
-  const canonicalUrl = `${siteUrl}/tools/${slug}`;
+  const siteUrl = getCanonicalSiteUrl();
+  const resolvedSlug = publishedDbTool?.slug || tool?.slug || slug;
+  const canonicalUrl = `${siteUrl}/tools/${resolvedSlug}`;
 
   return {
     title,
@@ -161,10 +163,11 @@ export default async function ToolDetailPage({ params }: PageProps) {
   }
 
   // Schema.org Structured Data
-  const canonicalUrl = `https://toolty.online/tools/${tool.slug}`;
+  const siteUrl = getCanonicalSiteUrl();
+  const canonicalUrl = `${siteUrl}/tools/${tool.slug}`;
   const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: 'Home', item: 'https://toolty.online' },
-    { name: 'Tools', item: 'https://toolty.online/tools' },
+    { name: 'Home', item: siteUrl },
+    { name: 'Tools', item: `${siteUrl}/tools` },
     { name: tool.name, item: canonicalUrl },
   ]);
 
