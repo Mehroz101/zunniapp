@@ -190,7 +190,7 @@ export default function DecimalToAsciiPage() {
             relatedLinks={[
               { href: '/tools/ascii-to-hex', label: 'ASCII to Hex Converter' },
               { href: '/tools/base64-to-text', label: 'Base64 to Text Converter' },
-              { href: '/tools/url-encoder-decoder', label: 'URL Encoder & Decoder' },
+              { href: '/tools/hash-encoder', label: 'URL & Hash Encoder' },
               { href: '/tools', label: 'Browse all tools' },
             ]}
           />

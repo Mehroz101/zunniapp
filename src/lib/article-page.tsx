@@ -88,7 +88,12 @@ export async function UnifiedArticlePage({ slug }: { slug: string }) {
   }
 
   const siteUrl = getCanonicalSiteUrl();
-  const relatedRaw = await getCmsArticles('ALL', 6);
+  let relatedRaw: Awaited<ReturnType<typeof getCmsArticles>> = [];
+  try {
+    relatedRaw = await getCmsArticles('ALL', 6);
+  } catch {
+    relatedRaw = [];
+  }
   const filteredRelated = relatedRaw
     .filter((r) => r.slug.toLowerCase() !== article.slug.toLowerCase())
     .slice(0, 3);

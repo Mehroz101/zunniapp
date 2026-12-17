@@ -161,7 +161,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
             <button
               type="button"
               onClick={handleReset}
-              className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
+              className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 transition-colors duration-150 cursor-pointer"
               title="Reset inputs to defaults"
               aria-label="Reset inputs"
             >
@@ -379,10 +379,10 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
               </li>
               <li>
                 <Link
-                  href="/calculators/percentage-calculator"
+                  href="/calculators/mathematics-calculator"
                   className="group flex items-center justify-between py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand transition-colors duration-150"
                 >
-                  <span>Percentage Calculator</span>
+                  <span>Percentage &amp; Math Calculator</span>
                   <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand" />
                 </Link>
               </li>

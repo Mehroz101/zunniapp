@@ -113,8 +113,37 @@ function parseSchemaField(rawSchema: unknown): Record<string, any> | null {
   return null;
 }
 
+// Maps retired or mismatched internal blog slugs inside CMS article content to live destinations
+const LEGACY_INTERNAL_LINK_REWRITES: Array<[RegExp, string]> = [
+  [
+    /https:\/\/toolty\.online\/blog\/automated-api-contract-testing-tools-for-microservices-architecture/gi,
+    'https://toolty.online/blog/automated-grpc-contract-testing-tools-for-microservices-communication',
+  ],
+  [
+    /https:\/\/toolty\.online\/blog\/ai-powered-api-workflow-automation-developer-saas/gi,
+    'https://toolty.online/blog/ai-powered-workflow-automation-tools-for-developers',
+  ],
+  [
+    /https:\/\/toolty\.online\/blog\/ai-powered-api-testing-workflows-modern-saas/gi,
+    'https://toolty.online/blog/rest-api-testing-and-debugging-workflows-2026',
+  ],
+  [
+    /https:\/\/toolty\.online\/blog\/ai-driven-developer-workflow-optimization/gi,
+    'https://toolty.online/blog/ai-powered-saas-workflow-automation-best-practices',
+  ],
+];
+
+function sanitizeArticleContentLinks(rawHtml: string): string {
+  let out = rawHtml;
+  for (const [pattern, replacement] of LEGACY_INTERNAL_LINK_REWRITES) {
+    out = out.replace(pattern, replacement);
+  }
+  return out;
+}
+
 function mapRawArticle(raw: Record<string, any>): CmsArticle {
-  const content = String(raw.content || raw.contentHtml || raw.contentMd || '');
+  const rawContent = String(raw.content || raw.contentHtml || raw.contentMd || '');
+  const content = sanitizeArticleContentLinks(rawContent);
   const plainText = content.replace(/<[^>]*>/g, ' ').trim();
   const title = String(raw.title || 'Untitled Article');
   const excerpt =

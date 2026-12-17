@@ -153,16 +153,21 @@ export function ArticleContent({ contentMd }: ArticleContentProps) {
       },
     });
 
-    const parsed = markedInstance.parse(contentMd || '') as string;
+    const addHeadingAnchors = (html: string) =>
+      html.replace(/<h([23])([^>]*)>(.*?)<\/h\1>/gi, (full, level, attrs, inner) => {
+        if (/\bid\s*=/.test(attrs)) return full;
+        const text = inner.replace(/<[^>]*>/g, '').trim();
+        const id = slugify(text);
+        if (!id) return full;
+        return `<h${level} id="${id}" class="scroll-mt-28"${attrs}>${inner}</h${level}>`;
+      });
 
-    // Ensure raw HTML <h2>/<h3> tags (from Tiptap) also carry id anchors for TOC navigation
-    return parsed.replace(/<h([23])([^>]*)>(.*?)<\/h\1>/gi, (full, level, attrs, inner) => {
-      if (/\bid\s*=/.test(attrs)) return full;
-      const text = inner.replace(/<[^>]*>/g, '').trim();
-      const id = slugify(text);
-      if (!id) return full;
-      return `<h${level} id="${id}" class="scroll-mt-28"${attrs}>${inner}</h${level}>`;
-    });
+    try {
+      const parsed = markedInstance.parse(contentMd || '') as string;
+      return addHeadingAnchors(parsed);
+    } catch {
+      return addHeadingAnchors(String(contentMd || ''));
+    }
   }, [contentMd]);
 
   useEffect(() => {

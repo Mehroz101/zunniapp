@@ -184,8 +184,8 @@ export default function HexToPantonePage() {
             }}
             faqs={FAQS}
             relatedLinks={[
-              { href: '/tools/css-gradient-generator', label: 'CSS Gradient Generator' },
-              { href: '/tools/svg-to-jsx-converter', label: 'SVG to JSX Converter' },
+              { href: '/tools/css-to-tailwind', label: 'CSS to Tailwind Converter' },
+              { href: '/tools/svg-to-jsx', label: 'SVG to JSX Converter' },
               { href: '/tools/ascii-to-hex', label: 'ASCII to Hex Converter' },
               { href: '/tools', label: 'Browse all tools' },
             ]}
