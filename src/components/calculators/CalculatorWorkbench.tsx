@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { CALCULATORS_REGISTRY, type CalculatorDefinition } from '@/lib/config/calculators';
+import { getCalculatorGuide } from '@/lib/config/calculatorGuides';
 
 interface CalculatorWorkbenchProps {
   slug: string;
@@ -18,6 +19,7 @@ interface CalculatorWorkbenchProps {
 
 export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWorkbenchProps) {
   const calculator = propCalc || CALCULATORS_REGISTRY[slug];
+  const guide = calculator ? getCalculatorGuide(calculator.slug) : undefined;
 
   const initialInputs = useMemo(() => {
     if (!calculator) return {};
@@ -121,6 +123,11 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
         <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
           {calculator.description}
         </p>
+        {guide?.headerNote && (
+          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            {guide.headerNote}
+          </p>
+        )}
       </header>
 
       {/* Main Two-Column Grid: Mobile (Inputs -> Summary -> Reference) | Desktop (Inputs + Reference left | Sticky Result Summary right) */}
@@ -334,8 +341,36 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
           </div>
         </aside>
 
-        {/* Left Row 2: Formulas, Usage & FAQs */}
+        {/* Left Row 2: Overview, Formulas, Usage & FAQs */}
         <div className="lg:col-span-6 xl:col-span-7 lg:col-start-1 lg:row-start-2 pt-8 border-t border-slate-200 dark:border-slate-800 space-y-12">
+          {guide && (
+            <section className="space-y-6 max-w-[68ch]">
+              <div className="space-y-3.5">
+                <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+                  {guide.overviewTitle}
+                </h2>
+                {guide.overviewParagraphs.map((paragraph, idx) => (
+                  <p key={idx} className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+
+              {guide.practicalNotes.length > 0 && (
+                <div className="space-y-2.5">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    {guide.notesTitle}
+                  </h3>
+                  <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-5">
+                    {guide.practicalNotes.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Calculation Steps & Formulas */}
           <section className="space-y-4">
             <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
@@ -393,13 +428,13 @@ export function CalculatorWorkbench({ slug, calculator: propCalc }: CalculatorWo
           )}
 
           {/* Frequently Asked Questions */}
-          {calculator.faqs.length > 0 && (
+          {(calculator.faqs.length > 0 || (guide?.extraFaqs && guide.extraFaqs.length > 0)) && (
             <section className="space-y-4">
               <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
                 Common questions
               </h2>
               <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800 max-w-[68ch]">
-                {calculator.faqs.map((faq, idx) => (
+                {[...calculator.faqs, ...(guide?.extraFaqs || [])].map((faq, idx) => (
                   <div key={idx} className="py-5 space-y-1.5">
                     <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                       {faq.question}

@@ -84,6 +84,16 @@ const FAQS = [
     answer:
       '"C" stands for Coated paper stock (smooth surface where ink sits crisp and vivid), whereas "U" denotes Uncoated paper stock.',
   },
+  {
+    question: 'How close is the nearest Pantone match for neon web colors?',
+    answer:
+      'Highly saturated RGB shades (like #00FF66) lie outside standard four-color CMYK printing inks, so check the Delta-E score and request a physical ink proof from your print vendor when exact saturation is critical.',
+  },
+  {
+    question: 'Should designers specify PMS codes or CMYK percentages to printers?',
+    answer:
+      'Spot PMS inks guarantee consistent brand color on packaging, stationery, and merchandise across presses, while CMYK values are used when combining photography and text in four-color process printing.',
+  },
 ];
 
 export default function HexToPantonePage() {
@@ -152,6 +162,9 @@ export default function HexToPantonePage() {
             <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               Match digital Hex and RGB brand colors to the nearest coated Pantone (PMS) swatch with side-by-side visual comparison and CMYK print values.
             </p>
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              Bridge web UI tokens and physical packaging specs quickly using perceptual Delta-E distance scoring and four closest alternative coated swatches.
+            </p>
           </div>
 
           <HexPantoneWorkbench />
@@ -159,8 +172,10 @@ export default function HexToPantonePage() {
           <ConverterGuideSection
             aboutTitle="What this matcher handles"
             aboutParagraphs={[
-              'Matches 3-digit or 6-digit web Hex colors against coated Pantone Formula Guide swatches using weighted perceptual color distance.',
-              'Displays the closest primary PMS swatch beside your original color along with RGB channels, CMYK percentages, and four alternative shades for print production.',
+              'Matches 3-digit shorthand (#F80) or 6-digit (#FF8A00) web Hex colors against coated Pantone Matching System (PMS) Formula Guide references using perceptually weighted RGB distance rather than naive linear arithmetic.',
+              'Alongside the nearest primary PMS swatch, the inspector displays live side-by-side color blocks, RGB channel tuples, process CMYK percentages, perceptual Delta-E similarity scores, and four close runner-up coated swatches so designers can compare subtle warm vs. cool shifts.',
+              'Brand designers and product teams use Hex-to-Pantone matching when translating Tailwind, CSS, or Figma digital palettes into physical trade-show banners, box packaging, screen-printed apparel, or printed style guides where spot inks keep brand colors consistent across print vendors.',
+              'Because additive sRGB monitors emit light while physical presses deposit subtractive ink onto coated or uncoated paper stocks, very bright digital hues can sit slightly outside ink gamut—making visual side-by-side proofing and runner-up swatch inspection essential before final press sign-off.',
             ]}
             stepsTitle="How to match Hex colors to Pantone"
             steps={[

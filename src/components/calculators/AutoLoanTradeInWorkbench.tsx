@@ -10,6 +10,7 @@ import {
   TrendingDown,
   ChevronRight,
 } from 'lucide-react';
+import { getCalculatorGuide } from '@/lib/config/calculatorGuides';
 
 export interface CmsCalculatorData {
   title?: string;
@@ -30,6 +31,7 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
   const [downPayment, setDownPayment] = useState<number>(1000);
 
   const [copied, setCopied] = useState<boolean>(false);
+  const guide = getCalculatorGuide('auto-loan-trade-in-equity-calculator');
 
   const math = useMemo(() => {
     const vTrade = Math.max(0, Number(tradeValue) || 0);
@@ -147,6 +149,11 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
         <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
           Calculate your net trade-in equity, state sales tax credit savings, and final amount to finance before heading to the dealership.
         </p>
+        {guide?.headerNote && (
+          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            {guide.headerNote}
+          </p>
+        )}
       </div>
 
       {/* Two-Column Calculator Workspace: Mobile (Inputs -> Summary -> Reference) | Desktop (Inputs + Reference left | Sticky Result Summary right) */}
@@ -524,6 +531,33 @@ export function AutoLoanTradeInWorkbench({ cmsData }: AutoLoanTradeInWorkbenchPr
                   </table>
                 </div>
               </div>
+            </div>
+          )}
+
+          {guide && (
+            <div className="space-y-5 max-w-[68ch]">
+              <div className="space-y-3">
+                <h2 className="text-xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
+                  {guide.overviewTitle}
+                </h2>
+                {guide.overviewParagraphs.map((paragraph, idx) => (
+                  <p key={idx} className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+              {guide.practicalNotes.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-base font-bold text-slate-950 dark:text-white">
+                    {guide.notesTitle}
+                  </h3>
+                  <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-5">
+                    {guide.practicalNotes.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 

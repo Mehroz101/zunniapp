@@ -81,6 +81,16 @@ const FAQS = [
     answer:
       'Yes. All decoding and encoding happens inside your local browser tab without sending data to a backend server.',
   },
+  {
+    question: 'Why does Base64 increase text size by about 33 percent?',
+    answer:
+      'Base64 packs every 3 bytes (24 bits) of binary data into 4 printable 6-bit ASCII characters, expanding output length at a fixed 4:3 ratio plus up to two trailing "=" padding bytes.',
+  },
+  {
+    question: 'How is Base64 different from encryption or hashing?',
+    answer:
+      'Base64 is a completely reversible transport encoding with no secret key. Anyone can decode a Base64 string back to plain text, so never treat Base64 alone as a security boundary.',
+  },
 ];
 
 export default function Base64ToTextPage() {
@@ -149,6 +159,9 @@ export default function Base64ToTextPage() {
             <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               Decode Base64 payloads to readable UTF-8 text or encode strings to standard and URL-safe Base64 directly in your browser.
             </p>
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              Built for inspecting HTTP Basic Auth headers, JSON Web Token claims, email MIME bodies, and inline data URIs with full multi-byte Unicode preservation.
+            </p>
           </div>
 
           <Base64TextWorkbench />
@@ -156,8 +169,10 @@ export default function Base64ToTextPage() {
           <ConverterGuideSection
             aboutTitle="What this converter handles"
             aboutParagraphs={[
-              'Decodes standard and URL-safe Base64 strings to UTF-8 text with automatic whitespace trimming and padding repair.',
-              'Switch to encoding mode from the top toolbar to convert plain text back to Base64 with optional URL-safe replacements (- and _) and 76-character MIME line wrapping.',
+              'Decodes standard (RFC 4648 Section 4) and URL-safe (Section 5) Base64 strings into clean UTF-8 text, automatically trimming line breaks and whitespace while repairing missing trailing "=" padding characters when decoding partial tokens.',
+              'Switching to encode mode converts plain Unicode text into Base64 bytes using TextEncoder so accented characters, non-Latin alphabets, and emojis survive round-trip transport intact. Optional 76-character line wrapping supports MIME email headers and PEM certificate formatting.',
+              'In everyday engineering, developers rely on Base64 to transmit JSON payloads inside HTTP Authorization headers, inspect OAuth or Kubernetes secret values from YAML manifests, and decode small SVG or text payloads stored inside data: URIs without risking byte corruption from legacy Latin-1 helpers.',
+              'Keep in mind that Base64 is strictly a transport encoding rather than encryption: any decoder can invert an unencrypted Base64 string, and output size expands by roughly 33% (four ASCII bytes for every three raw bytes).',
             ]}
             stepsTitle="How to decode Base64 to text"
             steps={[

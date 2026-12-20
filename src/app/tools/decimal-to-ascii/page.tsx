@@ -88,6 +88,16 @@ const FAQS = [
     answer:
       'No. All decimal and text conversion runs directly inside your browser tab without transmitting or saving input.',
   },
+  {
+    question: 'What happens with ASCII control codes between 0 and 31?',
+    answer:
+      'Codes 0 through 31 represent non-printing control signals such as newline (10), carriage return (13), and horizontal tab (9). Printable letters, digits, and punctuation start at decimal 32 (space) through 126 (~).',
+  },
+  {
+    question: 'Can this tool decode numeric HTML entities like &#65;&#66;?',
+    answer:
+      'Yes. Decimal character references such as &#72;&#101;&#108;&#108;&#111; parse cleanly into readable text alongside space-separated and comma-separated integers.',
+  },
 ];
 
 export default function DecimalToAsciiPage() {
@@ -156,6 +166,9 @@ export default function DecimalToAsciiPage() {
             <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               Translate base-10 character codes into ASCII and Unicode text, or flip the mode to convert text into space, comma, or newline-delimited codes.
             </p>
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              Inspect decimal byte arrays from embedded serial logs, HTML character entities (&#65;), network packet dumps, and JavaScript String.fromCodePoint sequences.
+            </p>
           </div>
 
           <DecimalAsciiWorkbench />
@@ -163,8 +176,10 @@ export default function DecimalToAsciiPage() {
           <ConverterGuideSection
             aboutTitle="What this converter handles"
             aboutParagraphs={[
-              'Parses decimal integers separated by spaces, commas, semicolons, line breaks, or numeric HTML entities into readable text.',
-              'Supports full Unicode code points up to 0x10FFFF alongside standard 7-bit ASCII characters, with reversible ASCII to Decimal output delimiters.',
+              'Parses base-10 integers separated by spaces, commas, semicolons, line breaks, or numeric HTML entities (for example &#72;&#101;) directly into readable UTF-8 text while flagging out-of-range or malformed tokens immediately.',
+              'Standard 7-bit ASCII reserves decimal 0 through 31 for control signals (such as 9 for Tab and 10 for LF newline) and decimal 32 through 126 for printable characters—where digits 0-9 occupy 48-57, uppercase A-Z occupy 65-90, and lowercase a-z occupy 97-122. Extended Unicode code points up to 1,114,111 (0x10FFFF) decode safely via String.fromCodePoint().',
+              'Engineers use Decimal-to-ASCII conversion when debugging microcontroller UART telemetry, parsing raw uint8 byte buffers in C or Python logs, decoding obfuscated HTML numeric entities, and verifying character encoding fixtures in unit tests.',
+              'Reversing the direction encodes plain text back into decimal integers formatted with spaces, commas, or line breaks, making it easy to paste byte arrays straight into test assertions or firmware lookup tables.',
             ]}
             stepsTitle="How to convert decimal codes to ASCII"
             steps={[

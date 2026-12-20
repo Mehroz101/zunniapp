@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChevronRight, CheckCircle2, ArrowRight } from 'lucide-react';
 import { ToolDefinition } from '@/lib/tools/types';
+import { getToolGuide } from '@/lib/tools/toolGuides';
 import { Workbench } from './Workbench';
 
 interface ToolViewProps {
@@ -10,6 +11,8 @@ interface ToolViewProps {
 }
 
 export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps) {
+  const guide = getToolGuide(tool.slug);
+
   return (
     <div className="w-full">
       {/* ── Breadcrumbs ── */}
@@ -36,6 +39,11 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
           <p className="mt-2 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
             {tool.description}
           </p>
+          {guide?.headerNote && (
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
+              {guide.headerNote}
+            </p>
+          )}
         </div>
 
         <Link
@@ -63,8 +71,62 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left Column: Steps & Questions */}
+            {/* Left Column: Guide, Steps & Questions */}
             <div className="lg:col-span-7 space-y-10">
+              {guide && (
+                <div className="space-y-8">
+                  <div className="space-y-3.5 max-w-[68ch]">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+                      {guide.overviewTitle}
+                    </h2>
+                    {guide.overviewParagraphs.map((para, idx) => (
+                      <p
+                        key={idx}
+                        className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 font-normal leading-relaxed"
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+
+                  {guide.useCases.length > 0 && (
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white mb-4">
+                        {guide.useCasesTitle}
+                      </h2>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {guide.useCases.map((uc, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 p-4 space-y-1.5"
+                          >
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                              {uc.title}
+                            </h3>
+                            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                              {uc.detail}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {guide.edgeCases.length > 0 && (
+                    <div className="space-y-3 max-w-[68ch]">
+                      <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white">
+                        {guide.edgeCasesTitle}
+                      </h2>
+                      <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-5">
+                        {guide.edgeCases.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {tool.howToSteps && tool.howToSteps.length > 0 && (
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white mb-5">
@@ -90,13 +152,13 @@ export function ToolView({ tool, seoContent, relatedTools = [] }: ToolViewProps)
                 </div>
               )}
 
-              {tool.faqs && tool.faqs.length > 0 && (
+              {(tool.faqs?.length > 0 || (guide?.extraFaqs && guide.extraFaqs.length > 0)) && (
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white mb-4">
                     Common questions
                   </h2>
                   <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
-                    {tool.faqs.map((faq, idx) => (
+                    {[...(tool.faqs || []), ...(guide?.extraFaqs || [])].map((faq, idx) => (
                       <div key={idx} className="py-4">
                         <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                           {faq.question}

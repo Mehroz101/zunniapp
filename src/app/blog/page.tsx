@@ -160,7 +160,7 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
   });
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-[#FF8A00]/30 selection:text-slate-950">
+    <div className="min-h-screen bg-white dark:bg-canvas text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-brand/30 selection:text-slate-950">
       {/* JSON-LD Schemas */}
       <script
         type="application/ld+json"
@@ -195,6 +195,9 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
             <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
               Practical articles, walkthroughs, and updates on web development, SEO, and everyday tools.
             </p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
+              Browse step-by-step guides covering structured data, REST API debugging, TypeScript migrations, CI/CD security checks, and applied financial formulas.
+            </p>
           </div>
 
           <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-normal">
@@ -209,6 +212,103 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
             categories={categories}
             defaultCategory={defaultCategory}
           />
+        </section>
+
+        {/* Editorial Topic Overview & Guide Directory */}
+        <section className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800 space-y-10">
+          <div className="max-w-[70ch] space-y-3">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
+              Topics covered in the TOOLty engineering blog
+            </h2>
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              Every article on TOOLty connects real production workflows with browser-based utilities so developers, technical SEOs, and analysts can move directly from reading a specification to validating live payloads, schemas, and formulas without leaving the page.
+            </p>
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              Guides focus on concrete implementation details (exact HTTP headers, RFC specifications, regex edge cases, Prisma DDL mappings, CI migration safety checks, and transparent financial equations) written for practitioners who prefer verifiable steps over surface-level summaries.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Technical SEO &amp; Indexing
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Canonicalization, hreflang tag matrices, robots.txt crawl rules, XML sitemaps, JSON-LD rich results, and heading hierarchy audits.
+              </p>
+              <Link href="/tools/meta-tag-analyzer" className="inline-block text-xs font-semibold text-brand hover:underline">
+                Try SEO checkers
+              </Link>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Code &amp; Schema Converters
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                TypeScript interface inference, YAML and JSON Patch workflows, Prisma ORM DDL migrations, CSS-to-Tailwind rules, and SVG JSX cleanup.
+              </p>
+              <Link href="/tools/json-to-typescript" className="inline-block text-xs font-semibold text-brand hover:underline">
+                Explore converters
+              </Link>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                API Security &amp; Reliability
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                JWT inspection, SHA-256 checksums, cURL debugging scripts, cron expression validation, incident runbooks, and dependency hardening.
+              </p>
+              <Link href="/tools/curl-to-code" className="inline-block text-xs font-semibold text-brand hover:underline">
+                Open API utilities
+              </Link>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Financial &amp; STEM Math
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Break-even margins, compound investment returns, loan amortization schedules, dilution chemistry, Ohm law circuits, and statistical spread.
+              </p>
+              <Link href="/calculators" className="inline-block text-xs font-semibold text-brand hover:underline">
+                Browse calculators
+              </Link>
+            </div>
+          </div>
+
+          <div className="max-w-[70ch] space-y-4">
+            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
+              Frequently asked questions about TOOLty guides
+            </h2>
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+              <div className="py-4 space-y-1">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  How are code examples and formulas tested?
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Command snippets, TypeScript types, and calculation walkthroughs follow the exact logic implemented in TOOLty client utilities so you can reproduce every output directly inside your browser.
+                </p>
+              </div>
+              <div className="py-4 space-y-1">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Can I jump from an article straight into the matching tool?
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Yes. Tool and calculator pages surface contextually matched blog articles below each workbench, and articles link directly back to the relevant browser converters and calculators.
+                </p>
+              </div>
+              <div className="py-4 space-y-1">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  How frequently are new technical guides added?
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  New articles covering CI workflows, DevOps automation, technical SEO, and developer tooling are published regularly and indexed automatically via the RSS and XML sitemaps.
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
