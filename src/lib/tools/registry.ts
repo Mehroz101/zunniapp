@@ -2004,6 +2004,9 @@ export function getAllTools(): ToolDefinition[] {
 }
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
-  const resolved = SLUG_ALIASES[slug] || slug;
-  return TOOLS_REGISTRY[resolved];
+  if (TOOLS_REGISTRY[slug]) {
+    return TOOLS_REGISTRY[slug];
+  }
+  const resolved = SLUG_ALIASES[slug];
+  return resolved ? TOOLS_REGISTRY[resolved] : undefined;
 }
