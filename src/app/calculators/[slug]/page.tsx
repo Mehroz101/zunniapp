@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `${siteUrl}/calculators/${calc.slug}`;
 
   return {
-    title: `${calc.title} — Free Online Tool | TOOLty`,
+    title: `${calc.title} — Free Online Tool`,
     description: calc.description,
     keywords: [...calc.tags, 'calculator', 'online tool', 'free calculator', calc.category],
     openGraph: {

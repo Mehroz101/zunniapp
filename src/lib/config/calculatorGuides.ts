@@ -595,6 +595,7 @@ export const CALCULATOR_GUIDES: Record<string, CalculatorGuide> = {
     overviewParagraphs: [
       'Sound rental underwriting separates property operating performance from loan leverage. Net Operating Income (NOI) equals Effective Gross Rent (after deducting 5% to 8% vacancy allowance) minus operating expenses—property taxes, landlord insurance, maintenance reserves, HOA fees, and property management—excluding mortgage principal and interest.',
       'Capitalization Rate (Cap Rate = NOI / Purchase Price) compares properties on an all-cash apples-to-apples basis, while Cash-on-Cash Return divides annual pre-tax cash flow (NOI minus annual debt service) by total out-of-pocket cash invested (down payment plus closing and rehab funds).',
+      'For example, on a $350,000 duplex collecting $2,800 monthly gross rent ($33,600/yr) with 5% vacancy ($1,680) and $10,920 in annual taxes, insurance, maintenance, and management, NOI equals $21,000—a 6.0% unlevered Cap Rate.',
     ],
     notesTitle: 'Property underwriting reminders',
     practicalNotes: [
@@ -613,6 +614,11 @@ export const CALCULATOR_GUIDES: Record<string, CalculatorGuide> = {
         question: 'Can leverage lower Cash-on-Cash return when interest rates are high?',
         answer:
           'Yes—negative leverage occurs when your mortgage interest rate exceeds the property cap rate, lowering levered Cash-on-Cash yield below unlevered Cap Rate.',
+      },
+      {
+        question: 'What is a typical vacancy and maintenance reserve percentage?',
+        answer:
+          'Conservative residential underwriting commonly models 5% to 8% for vacancy plus 8% to 10% combined for ongoing repairs and long-term capital reserves.',
       },
     ],
   },

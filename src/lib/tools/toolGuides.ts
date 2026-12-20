@@ -1176,6 +1176,642 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       },
     ],
   },
+
+  'sql-to-schema-orm': {
+    headerNote:
+      'Convert raw PostgreSQL, MySQL, or SQLite CREATE TABLE DDL statements into Prisma, Drizzle ORM, or TypeORM models directly in your browser.',
+    overviewTitle: 'Translating SQL DDL into Prisma, Drizzle, and TypeORM models',
+    overviewParagraphs: [
+      'Moving an existing relational database onto modern TypeScript ORMs requires mapping SQL column types, nullability constraints, defaults, and foreign-key relations cleanly without altering live tables. Parsing CREATE TABLE statements locally converts VARCHAR, INTEGER, BIGINT, BOOLEAN, TIMESTAMPTZ, and JSONB columns into target ORM schema syntax while preserving original snake_case database names via table and column mappings.',
+      'Each ORM structures schemas differently: Prisma generates declarative schema.prisma models with @id, @unique, and @relation decorators; Drizzle ORM builds composable TypeScript pgTable/sqliteTable builders ready for SQL-like typed queries; and TypeORM emits class entities decorated with @Entity and @Column.',
+      'Running DDL translation client-side keeps proprietary production table schemas off remote servers while letting teams compare Drizzle, Prisma, and TypeORM definitions side by side during architecture planning.',
+    ],
+    useCasesTitle: 'Where teams convert SQL DDL to ORM schemas',
+    useCases: [
+      {
+        title: 'Multi-ORM evaluation',
+        detail: 'Compare how identical PostgreSQL tables translate across Prisma, Drizzle, and TypeORM before picking a stack.',
+      },
+      {
+        title: 'Brownfield codebase adoption',
+        detail: 'Import legacy SQL migration dumps into typed TypeScript models without hand-writing repetitive column types.',
+      },
+      {
+        title: 'Foreign-key relation scaffolding',
+        detail: 'Inspect REFERENCES clauses and map parent-child relations consistently across entities.',
+      },
+      {
+        title: 'CI migration baseline checks',
+        detail: 'Validate SQL column constraints alongside application-layer model types before releasing schema changes.',
+      },
+    ],
+    edgeCasesTitle: 'DDL conversion reminders',
+    edgeCases: [
+      'Composite primary keys use table-level constraints (@@id in Prisma or primaryKey() in Drizzle) rather than single-column flags.',
+      'Custom SQL ENUM types should be declared before referencing them in table columns.',
+      'Check PostgreSQL ON DELETE CASCADE behaviors manually in generated ORM relations.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Which ORMs are supported in output options?',
+        answer:
+          'You can switch between Prisma, Drizzle ORM, and TypeORM directly in the output target selector.',
+      },
+      {
+        question: 'Does this preserve NOT NULL and UNIQUE constraints?',
+        answer:
+          'Yes. Columns lacking NOT NULL emit optional fields, while UNIQUE indexes map to @unique or .unique() constraints.',
+      },
+      {
+        question: 'Can I keep existing snake_case SQL table names?',
+        answer:
+          'Yes. Generated schemas retain original SQL column and table names while giving TypeScript clean camelCase or PascalCase identifiers.',
+      },
+    ],
+  },
+
+  'regex-neural-generator': {
+    headerNote:
+      'Describe the text pattern you want to match in plain English to generate linear-time regular expressions with sample matches, rejections, and JS/Python code.',
+    overviewTitle: 'Synthesizing safe regular expressions from plain English rules',
+    overviewParagraphs: [
+      'Writing complex regular expressions from scratch often leads to fragile edge cases, unescaped dots, or accidental catastrophic backtracking (ReDoS). Describing intent in plain English—such as matching semantic versions, ISO dates, bearer tokens, kebab-case slugs, or IPv4 addresses—generates clean, pre-tested character classes alongside positive and negative test cases.',
+      'Inspecting the generated token breakdown explains exactly what anchors (^, $), non-capturing groups (?:...), and quantifiers are doing so developers can maintain or refine the rule confidently rather than treating regex strings as unreadable magic.',
+      'Ready-to-run JavaScript RegExp and Python re.compile() snippets let you drop validated rules directly into form validators, API middleware, and log extractors.',
+    ],
+    useCasesTitle: 'Common pattern generation tasks',
+    useCases: [
+      {
+        title: 'Input validation rules',
+        detail: 'Generate strict patterns for emails, URLs, hex colors, UUIDs, and kebab-case slugs with negative test samples.',
+      },
+      {
+        title: 'Data extraction & scraping',
+        detail: 'Build bounded patterns for dates, timestamps, currency strings, and quoted substrings.',
+      },
+      {
+        title: 'ReDoS safety reviews',
+        detail: 'Replace nested ambiguous quantifiers with bounded linear expressions that evaluate safely on untrusted input.',
+      },
+      {
+        title: 'Cross-language porting',
+        detail: 'Copy generated expressions formatted properly for both JavaScript and Python standard libraries.',
+      },
+    ],
+    edgeCasesTitle: 'Pattern generation caveats',
+    edgeCases: [
+      'Verify flag choices (g for global matching, i for case-insensitive matching) against your application requirements.',
+      'Complex password policies often read cleaner as separate length/character checks than one monolithic lookahead regex.',
+      'Always test generated expressions with empty strings and long near-miss inputs.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Why does the generator show both matching and rejected test samples?',
+        answer:
+          'Showing false-positive rejections verifies that your pattern rejects malformed input rather than matching overly broadly.',
+      },
+      {
+        question: 'Are generated patterns safe from catastrophic backtracking?',
+        answer:
+          'Patterns avoid nested ambiguous quantifiers like (a+)+ so input length scales linearly without stalling event loops.',
+      },
+      {
+        question: 'Can I customize flags like global or case-insensitive?',
+        answer:
+          'Yes. Adjust regex flags in the toolbar options before copying JavaScript or Python runtime snippets.',
+      },
+    ],
+  },
+
+  'schema-markup-generator': {
+    headerNote:
+      'Generate valid Schema.org JSON-LD scripts for Article, Product, FAQPage, Organization, and WebSite rich results ready to embed in HTML head tags.',
+    overviewTitle: 'Building Schema.org JSON-LD structured data for rich results',
+    overviewParagraphs: [
+      'Search engines parse JSON-LD (<script type="application/ld+json">) blocks to understand concrete entities—articles, authors, software tools, products, and FAQ pairs—independently of page CSS layout. Clean structured data increases eligibility for enhanced search snippets, breadcrumbs, and knowledge panel links without cluttering visible HTML.',
+      'Unlike inline Microdata attributes scattered across DOM tags, JSON-LD keeps Schema.org markup isolated inside one inspectable JSON object. Filling required fields such as headline, author, publisher logo, absolute HTTPS URLs, and valid ISO-8601 publication timestamps avoids missing-field warnings inside Google Rich Results Test.',
+      'Every property you declare inside JSON-LD should match visible on-page content accurately so crawlers never flag hidden or mismatched structured data.',
+    ],
+    useCasesTitle: 'Common JSON-LD schema deployments',
+    useCases: [
+      {
+        title: 'Technical articles & blogs',
+        detail: 'Emit Article or TechArticle schemas linking headline, excerpt, cover image, author, and publication dates.',
+      },
+      {
+        title: 'FAQ & documentation pages',
+        detail: 'Pair visible question-and-answer blocks with structured FAQPage Question/Answer pairs.',
+      },
+      {
+        title: 'Brand & organization identity',
+        detail: 'Declare Organization logo, homepage URL, and verified social profiles consistently across templates.',
+      },
+      {
+        title: 'Product & tool pages',
+        detail: 'Structure price, currency, category, and feature descriptions cleanly for search parsers.',
+      },
+    ],
+    edgeCasesTitle: 'Structured data validation tips',
+    edgeCases: [
+      'Always use full https:// URLs for url, image, and publisher logo fields; relative paths fail schema validators.',
+      'Every Question and acceptedAnswer inside FAQPage markup must be visible to users on the page.',
+      'Validate generated JSON-LD inside Google Rich Results Test after pasting into your page template.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Where should JSON-LD script tags be placed in an HTML page?',
+        answer:
+          'Google supports <script type="application/ld+json"> inside either <head> or <body>, though placing static schemas inside <head> or near the top of SSR output keeps rendering predictable.',
+      },
+      {
+        question: 'Can a single page include multiple JSON-LD schemas?',
+        answer:
+          'Yes. Pages commonly combine BreadcrumbList alongside Article or SoftwareApplication schemas.',
+      },
+      {
+        question: 'Does adding JSON-LD guarantee rich snippets immediately?',
+        answer:
+          'No—valid JSON-LD makes a page eligible for rich results, while final display depends on search quality signals and query intent.',
+      },
+    ],
+  },
+
+  'unit-test-builder': {
+    headerNote:
+      'Scaffold Vitest, Jest, or Pytest unit test suites from function signatures with Arrange-Act-Assert blocks, happy-path cases, and null/boundary assertions.',
+    overviewTitle: 'Scaffolding clean Arrange-Act-Assert unit tests from signatures',
+    overviewParagraphs: [
+      'Writing repetitive describe, it, and expect boilerplate often slows down test coverage on utility modules and data parsers. Extracting parameter names, inferred types, and edge conditions from an existing TypeScript, JavaScript, or Python function generates structured test skeletons organized cleanly into Arrange, Act, and Assert phases.',
+      'Generating boundary cases—empty strings, zero or negative numbers, undefined inputs, and async rejection checks—up front nudges developers to cover failure paths alongside the obvious happy path before shipping code.',
+      'Switching cleanly between Vitest, Jest, and Python Pytest conventions keeps generated assertions idiomatic for your project test runner.',
+    ],
+    useCasesTitle: 'Testing workflows accelerated',
+    useCases: [
+      {
+        title: 'Utility & parser coverage',
+        detail: 'Paste newly written helper functions to generate baseline edge-case suites in seconds.',
+      },
+      {
+        title: 'Legacy module test onboarding',
+        detail: 'Scaffold regression tests around untested JavaScript or Python business logic before refactoring.',
+      },
+      {
+        title: 'PR test checklists',
+        detail: 'Ensure boundary inputs like null, empty arrays, and invalid numbers are asserted consistently.',
+      },
+      {
+        title: 'Framework switching',
+        detail: 'Emit Jest/Vitest expect() suites or Python pytest assert functions from one code input.',
+      },
+    ],
+    edgeCasesTitle: 'Unit test writing reminders',
+    edgeCases: [
+      'Replace placeholder expected outputs with real domain assertions derived from business specifications.',
+      'Isolate external fetch calls, databases, and system clocks with mocks so unit tests stay deterministic.',
+      'Keep each test focused on one behavior rather than chaining unrelated assertions in a single case.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Which test frameworks are supported?',
+        answer:
+          'You can generate suites tailored for Vitest, Jest, or Python Pytest from the options bar.',
+      },
+      {
+        question: 'Does this support async functions returning Promises?',
+        answer:
+          'Yes. Async signatures emit await test handlers so Promise resolutions and rejections can be verified cleanly.',
+      },
+      {
+        question: 'Should generated test expectations be edited manually?',
+        answer:
+          'Yes. Always review generated sample inputs and verify exact expected return values for your function.',
+      },
+    ],
+  },
+
+  'prompt-optimizer': {
+    headerNote:
+      'Strip conversational filler and structure raw instructions into clean XML, Markdown, or Few-Shot specifications for repeatable code and text generation.',
+    overviewTitle: 'Structuring concise, deterministic LLM prompts without bloat',
+    overviewParagraphs: [
+      'Long conversational prompts packed with polite filler ("please do your best to help me...") waste context tokens and obscure the actual constraints a model needs to follow. Separating role context, task instructions, formatting constraints, and concrete input/output examples turns vague requests into predictable specifications.',
+      'XML tag delimiters (<context>, <instructions>, <output_format>) prevent user-supplied text from bleeding into system rules, while Markdown section headings work cleanly inside chat interfaces and documentation files, and Few-Shot templates anchor exact JSON or schema formatting with sample pairs.',
+      'Tightening instructions down to testable rules improves output consistency across API calls, evaluation benchmarks, and coding assistants.',
+    ],
+    useCasesTitle: 'Prompt engineering tasks',
+    useCases: [
+      {
+        title: 'System prompt hardening',
+        detail: 'Separate context data from formatting rules using XML tags before deploying production API calls.',
+      },
+      {
+        title: 'JSON & schema extraction',
+        detail: 'Convert loose prose requests into Few-Shot or structured constraint specs that avoid extra commentary.',
+      },
+      {
+        title: 'Token budget reduction',
+        detail: 'Remove redundant phrasing across frequently executed batch workflows to trim latency and token spend.',
+      },
+      {
+        title: 'Team prompt documentation',
+        detail: 'Format shared instructions cleanly in Markdown so teammates can review and version prompts in Git.',
+      },
+    ],
+    edgeCasesTitle: 'Prompt clarity reminders',
+    edgeCases: [
+      'Positive formatting rules ("Return JSON with keys id, status") outperform vague negative lists ("Do not write extra text").',
+      'Always wrap untrusted external text inside explicit delimiters so instructions stay isolated.',
+      'Test shortened prompts across 3-5 representative edge inputs before locking production templates.',
+    ],
+    extraFaqs: [
+      {
+        question: 'When should I choose XML tags vs. Markdown format?',
+        answer:
+          'Use XML tags when embedding multi-line code or user documents inside API prompts, and Markdown for shorter readable workflows.',
+      },
+      {
+        question: 'Does trimming filler words hurt output quality?',
+        answer:
+          'No—removing polite padding sharpens attention on concrete constraints, expected types, and output format.',
+      },
+      {
+        question: 'What does Few-Shot structuring add?',
+        answer:
+          'It creates explicit input/output example placeholders so models mirror your exact tone, delimiters, or JSON keys.',
+      },
+    ],
+  },
+
+  'canonical-hreflang-generator': {
+    headerNote:
+      'Generate self-referencing rel="canonical" links and reciprocal hreflang="lang-REGION" matrices with x-default fallbacks for multilingual and multi-region sites.',
+    overviewTitle: 'Implementing canonical and hreflang tags without conflicts',
+    overviewParagraphs: [
+      'International websites serving English, Spanish, French, German, or regional pricing variants risk duplicate-content cannibalization unless crawlers receive clear signals distinguishing language equivalents. Hreflang annotations map every localized page to its regional peers using BCP-47 language/country codes (such as en-US, en-GB, or es-MX) alongside an x-default fallback route.',
+      'For hreflang clusters to remain valid in Google Search Console, annotations must be strictly reciprocal: if the English page links to the French page, the French page must link back to itself and to the English page. Critically, every localized URL must declare a self-referencing rel="canonical" pointing to itself—never pointing all translations back to the English URL.',
+      'You can emit HTML <link rel="alternate"> tags for page heads or an HTTP Link / XML sitemap structure cleanly from one URL list.',
+    ],
+    useCasesTitle: 'International SEO configurations',
+    useCases: [
+      {
+        title: 'Multi-language SaaS landing pages',
+        detail: 'Wire bidirectional hreflang tags across localized /en, /es, /de, and /fr marketing pages.',
+      },
+      {
+        title: 'Regional store currency splits',
+        detail: 'Distinguish en-US, en-GB, and en-CA storefronts so search engines serve local currency URLs cleanly.',
+      },
+      {
+        title: 'x-default fallback configuration',
+        detail: 'Set a clear global selector or default language route for unmatched browser locales.',
+      },
+      {
+        title: 'International indexing audits',
+        detail: 'Verify return links and absolute HTTPS URLs before shipping localized Next.js metadata.',
+      },
+    ],
+    edgeCasesTitle: 'Hreflang mistakes to avoid',
+    edgeCases: [
+      'Never point canonical tags from /es/ or /de/ pages back to the English page—each localized variant must self-canonicalize.',
+      'Use underscores sparingly: BCP-47 requires hyphens (en-US, not en_US) and ISO 639-1 / ISO 3166-1 alpha-2 codes.',
+      'Missing reciprocal return tags on even one locale causes crawlers to ignore the entire cluster.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Can a page target only a language without a country code (like es instead of es-ES)?',
+        answer:
+          'Yes. Language-only codes (es, fr, de) target speakers globally, while language-region pairs (es-MX, en-GB) target specific countries.',
+      },
+      {
+        question: 'What URL should x-default point to?',
+        answer:
+          'Point x-default to your primary default version (often English) or a country/language selector page.',
+      },
+      {
+        question: 'Do hreflang tags need to include the current page itself?',
+        answer:
+          'Yes. Every page in the cluster must include a self-referencing hreflang entry alongside links to all alternate versions.',
+      },
+    ],
+  },
+
+  'robots-txt-generator': {
+    headerNote:
+      'Build clean robots.txt directives for Googlebot, Bingbot, and AI crawlers—blocking admin, auth, and query traps while keeping CSS/JS bundles and sitemaps open.',
+    overviewTitle: 'Configuring robots.txt crawl rules without blocking rendering',
+    overviewParagraphs: [
+      'Placed at the domain root (https://example.com/robots.txt), this plain-text file guides search engine crawlers on which path prefixes to skip so crawl budget concentrates on indexable pages rather than login forms, private dashboards, or sorted query parameters. Clean rules pair targeted Disallow prefixes with explicit Sitemap URLs so bots discover updated pages promptly.',
+      'A frequent technical SEO mistake is disallowing /_next/, /static/, or .css/.js asset directories, which prevents Googlebot from rendering pages visually and hurts indexing quality. Modern crawlers evaluate longest-matching Allow vs. Disallow rules, so keeping static asset paths open while disallowing /api/, /admin/, and /dashboard/ maintains full rendering.',
+      'Remember robots.txt controls crawling, not indexing secrecy: if a confidential URL is linked externally, block indexing via authentication or X-Robots-Tag: noindex rather than relying solely on robots.txt.',
+    ],
+    useCasesTitle: 'Common robots.txt setups',
+    useCases: [
+      {
+        title: 'Admin & private route protection',
+        detail: 'Keep crawlers out of /admin, /dashboard, /login, and /api endpoints cleanly.',
+      },
+      {
+        title: 'Query-string crawl trap blocking',
+        detail: 'Disallow faceted search or tracking parameters (such as /*?*sort=* or /*?*token=*) to preserve crawl budget.',
+      },
+      {
+        title: 'AI crawler policy rules',
+        detail: 'Set dedicated Allow or Disallow rules for GPTBot, OAI-SearchBot, ClaudeBot, and PerplexityBot.',
+      },
+      {
+        title: 'Staging vs. production guards',
+        detail: 'Block all bots on preview/staging subdomains while keeping production sitemaps declared clearly.',
+      },
+    ],
+    edgeCasesTitle: 'Robots.txt validation pitfalls',
+    edgeCases: [
+      'Never use robots.txt Disallow to try to remove an already-indexed URL that carries a noindex tag—crawlers cannot see meta noindex if blocked from crawling.',
+      'Always enter absolute https:// URLs in Sitemap: lines.',
+      'Rules are case-sensitive (/Admin differs from /admin) and apply strictly per host/subdomain.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Does Disallow: /api/ also block /_next/static/ assets?',
+        answer:
+          'No, each prefix matches independently; keep /_next/static/ and /_next/image allowed so Googlebot renders pages completely.',
+      },
+      {
+        question: 'How do I block a single page from Google search results reliably?',
+        answer:
+          'Allow crawling and serve <meta name="robots" content="noindex"> or an X-Robots-Tag: noindex HTTP header instead of robots.txt Disallow.',
+      },
+      {
+        question: 'Can I list multiple Sitemap lines in robots.txt?',
+        answer:
+          'Yes. You can declare multiple Sitemap: directives (for example sitemap.xml and rss.xml) at the bottom of the file.',
+      },
+    ],
+  },
+
+  'minifier-pro': {
+    headerNote:
+      'Compress CSS, JavaScript, HTML, and JSON source code directly in your browser by stripping comments, redundant whitespace, and trailing semicolons.',
+    overviewTitle: 'How code minification shrinks payloads and speeds delivery',
+    overviewParagraphs: [
+      'Source stylesheets, scripts, and HTML templates are formatted with generous indentation, explanatory comments, and line breaks so engineers can read them cleanly—bytes that browsers never need at runtime. Minification strips comments, collapses repeated whitespace, and removes optional separators before files are compressed with Gzip or Brotli over HTTPS.',
+      'Even modest 20% to 45% raw text reductions directly trim initial HTML/CSS inline style payloads, email template sizes, and embedded widget scripts where build bundlers like Webpack or Vite are unavailable.',
+      'Checking exact byte savings locally helps developers audit inline <style> snippets, SVG embeds, and JSON configuration strings before shipping static assets.',
+    ],
+    useCasesTitle: 'Where browser minification helps immediately',
+    useCases: [
+      {
+        title: 'Inline CSS & critical styles',
+        detail: 'Compress above-the-fold CSS blocks or email styles before pasting into HTML head tags.',
+      },
+      {
+        title: 'HTML embed & snippet cleanup',
+        detail: 'Strip template comments and whitespace from third-party CMS widgets and ad tags.',
+      },
+      {
+        title: 'Single-line JSON configs',
+        detail: 'Flatten pretty-printed JSON credentials or policies for .env variables and CLI flags.',
+      },
+      {
+        title: 'Quick JavaScript helper shrinking',
+        detail: 'Compact small standalone browser scripts without configuring a full Node build pipeline.',
+      },
+    ],
+    edgeCasesTitle: 'Minification safety tips',
+    edgeCases: [
+      'In JavaScript, missing statement semicolons before line breaks can break naive whitespace collapsing; ensure statements terminate cleanly with semicolons.',
+      'Double-quoted strings and regex literals are preserved carefully, while CSS calc(100% - 16px) operators keep required spaces.',
+      'Always keep unminified source files in version control and ship minified copies only to production outputs.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Does minification still help if my server uses Gzip or Brotli?',
+        answer:
+          'Yes. Stripping comments and redundant tokens lowers uncompressed parse size in the browser main thread and reduces compressed transfer size further.',
+      },
+      {
+        question: 'Can CSS comments containing licenses be preserved?',
+        answer:
+          'Standard comments are stripped for maximum savings; check license headers separately if distributing open-source vendor bundles.',
+      },
+      {
+        question: 'Is HTML minification safe around <pre> or <textarea> blocks?',
+        answer:
+          'Be cautious collapsing newlines inside preformatted tags—test rendered layout if your HTML contains code blocks.',
+      },
+    ],
+  },
+
+  'ai-syntax-debugger': {
+    headerNote:
+      'Analyze JavaScript, TypeScript, Python, and JSON snippets for bracket parity, accidental assignment in conditionals (= vs ===), and formatting bugs with inline diffs.',
+    overviewTitle: 'Pinpointing syntax anomalies and structural bracket mismatches',
+    overviewParagraphs: [
+      'Small syntax errors—an unclosed curly brace, mismatched square bracket, trailing comma in JSON, or writing = instead of === inside an if statement—can take longer to spot by eye than major architectural bugs. Running static lexical and bracket-stack checks locates the exact line and rule violation immediately without executing untrusted snippets.',
+      'Alongside reporting errors and warnings by line number, generating a unified inline diff shows exact recommended fixes (such as replacing loose == checks or assignment conditionals) next to the corrected code block so developers can review changes safely before pasting back into their editor.',
+      'Checking mixed snippets locally inside the browser keeps proprietary source functions private while providing fast diagnostics when working outside a full IDE.',
+    ],
+    useCasesTitle: 'Quick syntax troubleshooting tasks',
+    useCases: [
+      {
+        title: 'Unmatched brace hunting',
+        detail: 'Trace missing }, ), or ] delimiters in deeply nested callbacks, JSX blocks, and config objects.',
+      },
+      {
+        title: 'Conditional bug audits',
+        detail: 'Catch accidental assignment operators (=) and loose equality (==) inside JavaScript if conditions.',
+      },
+      {
+        title: 'JSON vs. JS literal cleanup',
+        detail: 'Spot trailing commas and invalid syntax before feeding payloads to API parsers.',
+      },
+      {
+        title: 'Snippet verification before PRs',
+        detail: 'Sanity-check documentation code blocks copied from tutorials or notes.',
+      },
+    ],
+    edgeCasesTitle: 'Static syntax checking boundaries',
+    edgeCases: [
+      'Heuristic scanning ignores braces inside quoted string literals and // comments cleanly, though complex template interpolations should also be verified in tsc or ESLint.',
+      'Logic bugs (off-by-one loops or wrong business formulas) require unit tests even when syntax parity passes 100%.',
+      'Select or paste complete function blocks for balanced bracket checks.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Does this execute or eval my pasted code?',
+        answer:
+          'No. Analysis runs statically on character tokens and line patterns—your code is never executed via eval().',
+      },
+      {
+        question: 'Why does the debugger flag if (x = null)?',
+        answer:
+          'A single = assigns null to x instead of comparing values, causing the conditional to misbehave silently; === performs strict comparison.',
+      },
+      {
+        question: 'Can it check both JavaScript and JSON snippets?',
+        answer:
+          'Yes. It flags common JavaScript conditional issues alongside unmatched brackets across JSON, TS, and C-style blocks.',
+      },
+    ],
+  },
+
+  'ai-summarizer': {
+    headerNote:
+      'Condense long articles, technical briefs, and meeting notes into concise key-sentence takeaways using client-side frequency scoring without external API leaks.',
+    overviewTitle: 'Extractive text summarization via term-frequency sentence scoring',
+    overviewParagraphs: [
+      'Reviewing lengthy engineering post-mortems, RFC proposals, or research articles often starts with pulling out the core thesis and high-signal sentences. Extractive summarization tokenizes the document, filters common English stop words, weights high-frequency domain terms along with opening and closing structural positions, and selects the highest-scoring original sentences in chronological order.',
+      'Because extractive synthesis lifts verbatim sentences from your input rather than inventing external claims, factual numbers, metrics, and technical terminology stay completely faithful to the source text.',
+      'Adjusting summary length between short, medium, and detailed presets lets readers skim key takeaways in seconds or keep deeper supporting context intact.',
+    ],
+    useCasesTitle: 'Practical document condensation tasks',
+    useCases: [
+      {
+        title: 'Technical spec & RFC skimming',
+        detail: 'Extract primary architectural decisions and metrics from multi-page engineering documents.',
+      },
+      {
+        title: 'Release note & changelog digests',
+        detail: 'Turn verbose engineering update logs into crisp bullet points for status emails.',
+      },
+      {
+        title: 'Confidential draft reviews',
+        detail: 'Summarize internal memos or legal terms locally in the browser without calling cloud AI endpoints.',
+      },
+      {
+        title: 'Meta description drafting',
+        detail: 'Condense finished blog drafts to surface core themes before crafting SEO meta summaries.',
+      },
+    ],
+    edgeCasesTitle: 'Summarization limits to remember',
+    edgeCases: [
+      'Extractive scoring requires multi-sentence prose (at least 4-5 sentences); single-line fragments cannot condense meaningfully.',
+      'Heavy bullet lists without punctuation periods are evaluated best when formatted as complete sentences.',
+      'Always verify critical dates or caveats directly in the full text when summarizing legal or medical material.',
+    ],
+    extraFaqs: [
+      {
+        question: 'Does this upload pasted documents to an external LLM API?',
+        answer:
+          'No. Sentence tokenization and keyword frequency scoring execute locally in JavaScript inside your browser tab.',
+      },
+      {
+        question: 'Why does it preserve original sentence wording instead of rewriting?',
+        answer:
+          'Extractive selection prevents factual hallucinations and keeps exact technical terms, numbers, and names intact.',
+      },
+      {
+        question: 'How does summary ratio change between Short and Detailed modes?',
+        answer:
+          'Short selects the top 2 highest-signal sentences, Medium picks around 3, and Detailed expands up to 5 key sentences.',
+      },
+    ],
+  },
+
+  'css-to-tailwind': {
+    headerNote:
+      'Convert standard CSS rules—flexbox, alignment, pixel margins, padding, radii, dimensions, and colors—into clean Tailwind CSS class strings in one click.',
+    overviewTitle: 'Mapping custom CSS declarations to Tailwind utility scales',
+    overviewParagraphs: [
+      'Moving components from traditional stylesheets to Tailwind CSS means converting property-value pairs into short utility classes while staying faithful to responsive layout alignment and spacing rhythm. Standard flex rules like display: flex; flex-direction: column; justify-content: center map cleanly to flex flex-col justify-center, while pixel padding and margins translate onto Tailwind 0.25rem steps (16px -> p-4, 24px -> p-6).',
+      'Where legacy CSS uses custom pixel dimensions, brand hex colors, or one-off font sizes not covered by named scale keys, arbitrary bracket syntax such as bg-[#FF8A00] or text-[15px] preserves exact visual appearance without forcing custom tailwind.config extensions.',
+      'Converting blocks rule by rule lets front-end teams purge dead CSS sheets steadily and standardize JSX styling across pages.',
+    ],
+    useCasesTitle: 'Front-end refactoring workflows',
+    useCases: [
+      {
+        title: 'Component library conversions',
+        detail: 'Rewrite legacy button, card, and banner CSS files into self-contained React Tailwind classes.',
+      },
+      {
+        title: 'Figma CSS inspect cleanup',
+        detail: 'Paste raw CSS properties from design handoffs to generate idiomatic Tailwind utilities quickly.',
+      },
+      {
+        title: 'Design system auditing',
+        detail: 'Spot irregular padding values (such as 15px vs 16px) during conversion so components align to 4px spacing.',
+      },
+      {
+        title: 'Eliminating CSS cascade conflicts',
+        detail: 'Replace fragile global class names with scoped utility tokens inside multi-page apps.',
+      },
+    ],
+    edgeCasesTitle: 'CSS-to-Tailwind translation notes',
+    edgeCases: [
+      'Complex CSS properties like multi-stop linear gradients or box-shadows may still require custom utilities or arbitrary values.',
+      'Hover, focus, and dark-mode variants (hover:, dark:) should be prefixed manually onto converted utilities.',
+      'Shorthand declarations like margin: 0 auto map directly to mx-auto.',
+    ],
+    extraFaqs: [
+      {
+        question: 'How are pixel spacing values converted to Tailwind numbers?',
+        answer:
+          'Tailwind spaces utilities in 4px increments (1 unit = 4px = 0.25rem), so 16px becomes 4, 24px becomes 6, and off-scale numbers emit bracketed values.',
+      },
+      {
+        question: 'Does it support hex and RGB background colors?',
+        answer:
+          'Yes. Background and text color properties translate into bracket utilities such as bg-[#...] and text-[#...].',
+      },
+      {
+        question: 'Can I paste inline CSS declarations without a selector wrapper?',
+        answer:
+          'Yes. Both wrapped CSS rulesets (.card { ... }) and bare property lines convert cleanly.',
+      },
+    ],
+  },
+
+  'cron-parser': {
+    headerNote:
+      'Decode 5-field POSIX or 6-field cron expressions and macros (@daily, @hourly) into plain English schedules alongside the next 5 UTC execution timestamps.',
+    overviewTitle: 'Reading cron expression fields and verifying UTC run schedules',
+    overviewParagraphs: [
+      'Scheduled jobs in Linux crontab, GitHub Actions, Kubernetes CronJobs, and cloud schedulers rely on compact 5-field strings (Minute, Hour, Day-of-Month, Month, Day-of-Week) where a misplaced asterisk or day-of-week index can silently trigger tasks at the wrong hour or every minute instead of hourly.',
+      'Translating expressions like */15 9-17 * * 1-5 into readable English ("At every 15th minute past hours 9 through 17 on weekdays") and previewing the next five exact UTC timestamps verifies step intervals (/), ranges (-), lists (,), and Sunday numbering (0 or 7) before pushing CI or server crontabs.',
+      'Shorthand macros such as @hourly, @daily, @weekly, and @monthly expand automatically so teams can confirm exact execution boundaries.',
+    ],
+    useCasesTitle: 'DevOps & scheduling checks',
+    useCases: [
+      {
+        title: 'GitHub Actions & CI schedules',
+        detail: 'Verify workflow cron strings run at off-peak UTC hours before committing YAML updates.',
+      },
+      {
+        title: 'Database backup verification',
+        detail: 'Preview the next 5 UTC timestamps to confirm nightly snapshots do not overlap peak traffic.',
+      },
+      {
+        title: 'Kubernetes CronJob debugging',
+        detail: 'Decode complex step/range schedules left in legacy manifests cleanly.',
+      },
+      {
+        title: 'Macro validation',
+        detail: 'Check exact expanded fields for @midnight, @weekly, and @hourly shortcuts.',
+      },
+    ],
+    edgeCasesTitle: 'Cron scheduling quirks to check',
+    edgeCases: [
+      'Cloud schedulers like GitHub Actions and Kubernetes evaluate cron expressions in UTC—convert local team hours carefully.',
+      'In standard Vixie cron, specifying both Day-of-Month and Day-of-Week acts as OR (runs on either condition), not AND.',
+      'Notice Linux crontab uses 5 fields starting at minute, whereas Quartz/AWS EventBridge sometimes include seconds or ? placeholders.',
+    ],
+    extraFaqs: [
+      {
+        question: 'What does */15 in the minute field mean?',
+        answer:
+          'The slash operator defines step intervals—*/15 in minutes runs at minutes 0, 15, 30, and 45 of every matching hour.',
+      },
+      {
+        question: 'Are Day-of-Week numbers 0-based or 1-based?',
+        answer:
+          'Standard cron uses 0 and 7 for Sunday, 1 for Monday, through 6 for Saturday.',
+      },
+      {
+        question: 'Does */5 * * * * run in local time or UTC?',
+        answer:
+          'This parser calculates exact UTC timestamps, matching the standard default used by GitHub Actions, Vercel, and cloud container schedulers.',
+      },
+    ],
+  },
 };
 
 export function getToolGuide(slug: string): ToolGuide | undefined {

@@ -9,6 +9,8 @@ interface ToolsDirectoryViewProps {
   tools: ToolDefinition[];
   initialQuery?: string;
   initialCategory?: string;
+  headingTitle?: string;
+  headingSubtitle?: string;
 }
 
 const CATEGORY_TABS: Array<{ id: string; label: string }> = [
@@ -139,6 +141,8 @@ export function ToolsDirectoryView({
   tools,
   initialQuery = '',
   initialCategory = 'all',
+  headingTitle = 'Developer and web tools',
+  headingSubtitle = 'Code converters, formatters, encoders, and SEO tools for everyday work.',
 }: ToolsDirectoryViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>(
@@ -193,11 +197,11 @@ export function ToolsDirectoryView({
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-2">
         <div className="space-y-2.5 max-w-2xl">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white leading-[1.12]">
-            Developer and web tools
+            {headingTitle}
           </h1>
 
           <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-            Code converters, formatters, encoders, and SEO tools for everyday work.
+            {headingSubtitle}
           </p>
         </div>
 
@@ -209,7 +213,7 @@ export function ToolsDirectoryView({
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedCategory(tab.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold active:scale-[0.98] disabled:opacity-50 transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-brand text-slate-950 font-bold'
                     : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300'

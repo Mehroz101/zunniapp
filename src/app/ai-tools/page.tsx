@@ -14,16 +14,16 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Tools Directory | TOOLty',
+  title: 'AI Tools & Code Automation Utilities',
   description:
-    'Browse free developer utilities, file formatters, code converters, and SEO tools directly in your browser.',
+    'Run browser-based AI syntax debuggers, prompt optimizers, unit test builders, regex generators, readability scorers, and code transpilers with zero signup.',
   alternates: {
     canonical: 'https://toolty.online/ai-tools',
   },
   openGraph: {
-    title: 'Tools Directory | TOOLty',
+    title: 'AI Tools & Code Automation Utilities | TOOLty',
     description:
-      'Browse free developer utilities, file formatters, code converters, and SEO tools.',
+      'Browser-based syntax debugging, prompt optimization, unit test scaffolding, regex synthesis, and automated text utilities.',
     url: 'https://toolty.online/ai-tools',
     siteName: 'TOOLty',
     images: [{ url: '/og-default.png', width: 1200, height: 630 }],
@@ -31,17 +31,38 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tools Directory | TOOLty',
+    title: 'AI Tools & Code Automation Utilities | TOOLty',
     description:
-      'Browse free developer utilities, file formatters, code converters, and SEO tools.',
+      'Browser-based syntax debugging, prompt optimization, unit test scaffolding, regex synthesis, and text utilities.',
     images: ['/og-default.png'],
   },
   other: buildGeoMetaTags({
     summary:
-      'A searchable directory of free browser-based developer tools, converters, and calculators.',
-    entities: ['TOOLty', 'Tools Directory', 'Developer Utilities'],
+      'Curated browser-based AI automation, prompt structuring, syntax debugging, and code generation utilities.',
+    entities: ['TOOLty', 'AI Tools', 'Code Automation', 'Prompt Optimizer', 'Unit Test Builder'],
   }),
 };
+
+const AI_SUITE_SLUGS = new Set([
+  'ai-syntax-debugger',
+  'prompt-optimizer',
+  'regex-neural-generator',
+  'unit-test-builder',
+  'ai-summarizer',
+  'readability-checker',
+  'html-to-python-ast',
+  'sql-to-schema-orm',
+  'js-to-ts',
+  'json-to-typescript',
+  'svg-to-jsx',
+  'curl-to-code',
+  'schema-markup-generator',
+  'canonical-hreflang-generator',
+  'meta-tag-analyzer',
+  'heading-structure-analyzer',
+  'keyword-density-checker',
+  'minifier-pro',
+]);
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -85,17 +106,18 @@ export default async function AIToolsArchivePage() {
       primaryGroup: 'ai-utilities',
     }));
 
-  const tools = [...registryTools, ...mappedDbTools];
+  const aiFocusedRegistry = registryTools.filter((t) => AI_SUITE_SLUGS.has(t.slug));
+  const tools = [...aiFocusedRegistry, ...mappedDbTools];
 
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', item: 'https://toolty.online' },
-    { name: 'AI Tools', item: 'https://toolty.online/ai-tools' },
+    { name: 'AI & Automation Tools', item: 'https://toolty.online/ai-tools' },
   ]);
 
   const collectionSchema = buildCollectionPageSchema({
-    name: 'TOOLty Developer Tools Directory',
+    name: 'TOOLty AI & Code Automation Tools',
     description:
-      'Browser-based code converters, formatters, validators, and technical SEO tools.',
+      'Browser-based prompt optimizers, syntax debuggers, unit test builders, regex generators, and automated developer utilities.',
     url: 'https://toolty.online/ai-tools',
     items: tools.map((t) => ({
       name: t.name,
@@ -128,10 +150,110 @@ export default async function AIToolsArchivePage() {
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-300 dark:text-slate-600" />
-            <span className="text-slate-900 dark:text-white font-semibold">Tools Directory</span>
+            <span className="text-slate-900 dark:text-white font-semibold">AI &amp; Code Automation</span>
           </nav>
 
-          <ToolsDirectoryView tools={tools} />
+          <ToolsDirectoryView
+            tools={tools}
+            headingTitle="AI and code automation tools"
+            headingSubtitle="Prompt structuring, syntax diagnostics, unit test scaffolding, regex synthesis, and automated AST transpilers running locally in your browser."
+          />
+
+          <section className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800 space-y-10">
+            <div className="max-w-[70ch] space-y-3.5">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
+                How TOOLty organizes AI and code automation utilities
+              </h2>
+              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                This curated hub focuses specifically on high-leverage automation helpers: tools that clean unstructured instructions, infer static types, scaffold Vitest or Pytest test suites, detect syntax defects before commits, and synthesize linear-time regular expressions without sending source code to third-party APIs.
+              </p>
+              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                Unlike generic cloud playgrounds that throttle requests behind login walls, every utility in this suite executes deterministically inside your browser tab using AST heuristics, schema inference, and frequency scoring so teams can test sensitive snippets safely.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Prompt &amp; Text Engineering
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Structure raw instructions into XML or Few-Shot blocks with Prompt Optimizer Pro, summarize memos locally, and measure Flesch-Kincaid clarity.
+                </p>
+                <Link href="/tools/prompt-optimizer" className="inline-block text-xs font-semibold text-brand hover:underline">
+                  Open Prompt Optimizer
+                </Link>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Syntax &amp; Test Generation
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Spot assignment-in-conditional bugs, bracket imbalances, and generate starter Arrange-Act-Assert unit tests for TypeScript and Python.
+                </p>
+                <Link href="/tools/unit-test-builder" className="inline-block text-xs font-semibold text-brand hover:underline">
+                  Open Unit Test Builder
+                </Link>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Schema &amp; Type Inference
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Convert SQL DDL into Prisma or Drizzle models, infer strict Zod and TypeScript interfaces from JSON payloads, and clean raw SVG graphics.
+                </p>
+                <Link href="/ai-tools/coding" className="inline-block text-xs font-semibold text-brand hover:underline">
+                  Browse Coding Category
+                </Link>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-5 space-y-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  SEO &amp; Content Diagnostics
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Generate JSON-LD rich result schemas, canonical hreflang clusters, and audit HTML head tags across staging builds.
+                </p>
+                <Link href="/ai-tools/seo" className="inline-block text-xs font-semibold text-brand hover:underline">
+                  Browse SEO Category
+                </Link>
+              </div>
+            </div>
+
+            <div className="max-w-[70ch] space-y-4">
+              <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
+                Common questions about AI &amp; automation tools
+              </h2>
+              <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+                <div className="py-4 space-y-1">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    How is /ai-tools different from the full /tools directory?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    /tools indexes every encoding converter, formatter, and network parser across the site, while /ai-tools highlights prompt structuring, automated syntax checks, regex synthesis, test scaffolding, and schema inference workflows.
+                  </p>
+                </div>
+                <div className="py-4 space-y-1">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Do these utilities store prompts or proprietary code snippets?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    No. Analysis, text summarization, regex synthesis, and schema compilation run client-side inside your browser session without logging input payloads.
+                  </p>
+                </div>
+                <div className="py-4 space-y-1">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Can I combine outputs across tools in one workflow?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Yes. Many teams infer TypeScript interfaces from JSON payloads first, scaffold unit tests from exported function signatures, and minify production assets before deployment.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
 
