@@ -1344,6 +1344,7 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       'Writing repetitive describe, it, and expect boilerplate often slows down test coverage on utility modules and data parsers. Extracting parameter names, inferred types, and edge conditions from an existing TypeScript, JavaScript, or Python function generates structured test skeletons organized cleanly into Arrange, Act, and Assert phases.',
       'Generating boundary cases—empty strings, zero or negative numbers, undefined inputs, and async rejection checks—up front nudges developers to cover failure paths alongside the obvious happy path before shipping code.',
       'Switching cleanly between Vitest, Jest, and Python Pytest conventions keeps generated assertions idiomatic for your project test runner.',
+      'Reviewing generated test cases side by side with implementation code often reveals hidden assumptions—such as mutated input arrays, unguarded division by zero, or unhandled promise rejections—before those bugs reach CI.',
     ],
     useCasesTitle: 'Testing workflows accelerated',
     useCases: [

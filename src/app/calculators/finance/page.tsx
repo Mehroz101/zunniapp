@@ -76,6 +76,9 @@ export default function FinanceCalculatorsPage() {
               <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 Every model pairs instant percentage breakdowns with explicit equations and assumption checks so you can sanity-check APR terms, FICA payroll withholdings, marketing ROAS thresholds, and rental property Cap Rates before signing contracts or allocating budgets.
               </p>
+              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                Using consistent variables (nominal vs. inflation-adjusted returns, gross vs. net margins, and principal vs. cumulative interest) makes it easier to compare competing loans, investments, and pricing tiers without spreadsheet formula mistakes.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -147,6 +150,14 @@ export default function FinanceCalculatorsPage() {
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     Never. All salary, loan payoff, and cash-flow calculations execute locally inside browser JavaScript without saving user records.
+                  </p>
+                </div>
+                <div className="py-4 space-y-1">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    How do effective tax rates differ from top marginal brackets?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Under progressive brackets, only income above each threshold is taxed at the higher rate, so effective overall tax rates sit noticeably below your top marginal bracket.
                   </p>
                 </div>
                 <div className="py-4 space-y-1">
