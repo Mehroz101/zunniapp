@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -23,6 +23,18 @@ export default function DashboardPage() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isRevalidating, setIsRevalidating] = useState(false);
   const [revalidateStatus, setRevalidateStatus] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string>('Administrator');
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user?.email) {
+          setAdminEmail(String(data.user.email));
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -110,7 +122,7 @@ export default function DashboardPage() {
               Welcome, Administrator
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-mono">
-              Signed in as: <span className="font-bold text-slate-900 dark:text-white">zunnorainrajpoot7@gmail.com</span>
+              Signed in as: <span className="font-bold text-slate-900 dark:text-white">{adminEmail}</span>
             </p>
           </div>
 
@@ -194,7 +206,7 @@ export default function DashboardPage() {
             <div className="space-y-2 font-mono text-xs">
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
                 <span className="text-slate-500">Authorized Master Email:</span>
-                <span className="font-bold text-slate-900 dark:text-white">zunnorainrajpoot7@gmail.com</span>
+                <span className="font-bold text-slate-900 dark:text-white">{adminEmail}</span>
               </div>
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
                 <span className="text-slate-500">Session Cookie Name:</span>
