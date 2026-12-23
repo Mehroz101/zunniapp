@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
 import { getArticlePublicPath, getCmsArticles } from '@/lib/cms';
+import { getCachedContentCategories } from '@/lib/data';
 import { slugify } from '@/lib/utils';
 import {
   buildCollectionPageSchema,
@@ -47,35 +47,14 @@ export const metadata: Metadata = {
   }),
 };
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
-interface BlogArchivePageProps {
-  searchParams?: Promise<{ category?: string }>;
-}
-
-export default async function BlogArchivePage({ searchParams }: BlogArchivePageProps) {
-  const resolvedParams = searchParams ? await searchParams : {};
-  const defaultCategory = resolvedParams?.category || 'all';
+export default async function BlogArchivePage() {
   let rawCategories: Array<any> = [];
 
   const [cmsPosts, prismaCats] = await Promise.all([
     getCmsArticles('ALL', null),
-    prisma.contentCategory
-      .findMany({
-        where: { isActive: true },
-        include: {
-          _count: {
-            select: {
-              posts: {
-                where: { status: 'PUBLISHED' },
-              },
-            },
-          },
-        },
-        orderBy: { displayOrder: 'asc' },
-      })
-      .catch(() => []),
+    getCachedContentCategories(),
   ]);
   rawCategories = prismaCats;
 
@@ -210,7 +189,6 @@ export default async function BlogArchivePage({ searchParams }: BlogArchivePageP
           <BlogFilterGrid
             initialPosts={posts}
             categories={categories}
-            defaultCategory={defaultCategory}
           />
         </section>
 

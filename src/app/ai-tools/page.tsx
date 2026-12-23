@@ -5,7 +5,7 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { ToolsDirectoryView } from '@/components/tools/ToolsDirectoryView';
 import { getAllTools } from '@/lib/tools/registry';
-import { prisma } from '@/lib/prisma';
+import { getCachedPublishedDbTools } from '@/lib/data';
 import { ToolDefinition } from '@/lib/tools/types';
 import {
   buildCollectionPageSchema,
@@ -64,20 +64,11 @@ const AI_SUITE_SLUGS = new Set([
   'minifier-pro',
 ]);
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 export default async function AIToolsArchivePage() {
   const registryTools = getAllTools();
-  let dbTools: any[] = [];
-  try {
-    dbTools = await prisma.tool.findMany({
-      where: { status: 'PUBLISHED' },
-      include: { category: true },
-    });
-  } catch (e) {
-    // DB fallback
-  }
+  const dbTools = await getCachedPublishedDbTools().catch(() => []);
 
   const registrySlugs = new Set(registryTools.map((t) => t.slug));
   const mappedDbTools: ToolDefinition[] = dbTools

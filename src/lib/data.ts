@@ -1,4 +1,6 @@
+import { cache } from 'react';
 import { prisma } from './prisma';
+import { withSwrCache, invalidateSwrCache } from './swrCache';
 
 export interface LiveTool {
   id: string;
@@ -56,7 +58,11 @@ export const CATEGORY_ACCENTS: Record<string, { color: string; bgGlow: string }>
   data: { color: 'from-amber-600 to-orange-500', bgGlow: 'rgba(255, 138, 0, 0.15)' },
 };
 
-export async function fetchLiveLandingData() {
+export function invalidateDataCache(): void {
+  invalidateSwrCache('data:');
+}
+
+async function fetchLiveLandingDataUncached() {
   try {
     const [rawTools, rawCategories, rawPosts, totalTools, totalPosts, totalCategories] =
       await Promise.all([
@@ -146,3 +152,93 @@ export async function fetchLiveLandingData() {
     };
   }
 }
+
+export const fetchLiveLandingData = cache(async function fetchLiveLandingData() {
+  return withSwrCache('data:landing', fetchLiveLandingDataUncached, {
+    freshMs: 120_000,
+    staleMs: 30 * 60_000,
+  });
+});
+
+export const getCachedPublishedDbTools = cache(async function getCachedPublishedDbTools() {
+  return withSwrCache(
+    'data:published-tools',
+    async () => {
+      try {
+        return await prisma.tool.findMany({
+          where: { status: 'PUBLISHED' },
+          include: { category: true, tags: true },
+          orderBy: [{ isFeatured: 'desc' }, { viewCount: 'desc' }],
+        });
+      } catch {
+        return [];
+      }
+    },
+    { freshMs: 120_000, staleMs: 30 * 60_000 }
+  );
+});
+
+export const getCachedToolCategories = cache(async function getCachedToolCategories() {
+  return withSwrCache(
+    'data:tool-categories',
+    async () => {
+      try {
+        return await prisma.toolCategory.findMany({
+          where: { isActive: true },
+          include: { _count: { select: { tools: { where: { status: 'PUBLISHED' } } } } },
+          orderBy: { displayOrder: 'asc' },
+        });
+      } catch {
+        return [];
+      }
+    },
+    { freshMs: 120_000, staleMs: 30 * 60_000 }
+  );
+});
+
+export const getCachedDbToolBySlug = cache(async function getCachedDbToolBySlug(slug: string) {
+  const allTools = await getCachedPublishedDbTools();
+  const match = allTools.find((t) => t.slug === slug);
+  if (match) return match;
+
+  return withSwrCache(
+    `data:tool:${slug}`,
+    async () => {
+      try {
+        return await prisma.tool.findUnique({
+          where: { slug },
+          include: { category: true },
+        });
+      } catch {
+        return null;
+      }
+    },
+    { freshMs: 120_000, staleMs: 30 * 60_000 }
+  );
+});
+
+export const getCachedContentCategories = cache(async function getCachedContentCategories() {
+  return withSwrCache(
+    'data:content-categories',
+    async () => {
+      try {
+        return await prisma.contentCategory.findMany({
+          where: { isActive: true },
+          include: {
+            _count: {
+              select: {
+                posts: {
+                  where: { status: 'PUBLISHED' },
+                },
+              },
+            },
+          },
+          orderBy: { displayOrder: 'asc' },
+        });
+      } catch {
+        return [];
+      }
+    },
+    { freshMs: 120_000, staleMs: 30 * 60_000 }
+  );
+});

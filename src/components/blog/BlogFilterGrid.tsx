@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Search,
   X,
@@ -52,6 +53,17 @@ interface BlogFilterGridProps {
 
 const ITEMS_PER_PAGE = 12;
 
+function BlogQuerySync({ onSync }: { onSync: (category: string) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const cat = searchParams.get('category');
+    if (cat) {
+      onSync(cat);
+    }
+  }, [searchParams, onSync]);
+  return null;
+}
+
 export function BlogFilterGrid({
   initialPosts,
   categories,
@@ -61,6 +73,11 @@ export function BlogFilterGrid({
   const [selectedCategory, setSelectedCategory] = useState<string>(defaultCategory || 'all');
   const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
+
+  const handleSyncCategory = useCallback((cat: string) => {
+    setSelectedCategory(cat);
+    setCurrentPage(1);
+  }, []);
 
   // Filter & Sort Logic
   const filteredPosts = useMemo(() => {
@@ -123,6 +140,11 @@ export function BlogFilterGrid({
 
   return (
     <div className="space-y-8">
+      {!defaultCategory && (
+        <Suspense fallback={null}>
+          <BlogQuerySync onSync={handleSyncCategory} />
+        </Suspense>
+      )}
       {/* ── Search & Filter Controls Bar ── */}
       <div className="space-y-4 pb-6 border-b border-slate-200/80 dark:border-slate-800">
         {/* Top: Instant Search Input + Sort Dropdown */}

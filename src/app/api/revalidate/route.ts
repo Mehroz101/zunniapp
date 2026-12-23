@@ -1,6 +1,8 @@
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from '@/lib/auth';
+import { invalidateCmsCache } from '@/lib/cms';
+import { invalidateDataCache } from '@/lib/data';
 
 export async function POST(request: NextRequest) {
   try {
@@ -40,8 +42,13 @@ export async function POST(request: NextRequest) {
       if (p.startsWith('/')) {
         revalidatePath(p);
         revalidated.push(p);
+        if (p.startsWith('/blog/')) {
+          invalidateCmsCache(p.replace('/blog/', ''));
+        }
       }
     }
+    invalidateCmsCache();
+    invalidateDataCache();
 
     return NextResponse.json({
       success: true,

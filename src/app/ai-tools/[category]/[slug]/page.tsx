@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { getCachedDbToolBySlug } from '@/lib/data';
 import { getToolBySlug } from '@/lib/tools/registry';
 import { getCanonicalSiteUrl } from '@/lib/seo';
 
@@ -11,25 +11,13 @@ interface PageProps {
   }>;
 }
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const siteUrl = getCanonicalSiteUrl();
   const reg = getToolBySlug(slug);
-  let dbTool: { name?: string; tagline?: string; description?: string; status?: string } | null = null;
-
-  if (!reg) {
-    try {
-      dbTool = await prisma.tool.findUnique({
-        where: { slug },
-        select: { name: true, tagline: true, description: true, status: true },
-      });
-    } catch {
-      // Ignore DB fallback errors
-    }
-  }
+  const dbTool = !reg ? await getCachedDbToolBySlug(slug).catch(() => null) : null;
 
   const name = reg?.name || (dbTool?.status === 'PUBLISHED' ? dbTool.name : undefined);
   const description =
@@ -64,16 +52,9 @@ export default async function LegacyCategoryToolRedirectPage({ params }: PagePro
     permanentRedirect(`/tools/${reg.slug}`);
   }
 
-  try {
-    const dbTool = await prisma.tool.findUnique({
-      where: { slug },
-      select: { slug: true, status: true },
-    });
-    if (dbTool && dbTool.status === 'PUBLISHED') {
-      permanentRedirect(`/tools/${dbTool.slug}`);
-    }
-  } catch {
-    // DB offline fallback
+  const dbTool = await getCachedDbToolBySlug(slug).catch(() => null);
+  if (dbTool && dbTool.status === 'PUBLISHED') {
+    permanentRedirect(`/tools/${dbTool.slug}`);
   }
 
   notFound();

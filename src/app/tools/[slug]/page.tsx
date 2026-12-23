@@ -18,7 +18,7 @@ import { ToolView } from '@/components/tools/ToolView';
 import { RelatedBlogStrip } from '@/components/blog/RelatedBlogStrip';
 import { getCmsArticles, type CmsArticle } from '@/lib/cms';
 import { findRelevantArticles } from '@/lib/tools/relatedArticles';
-import { prisma } from '@/lib/prisma';
+import { getCachedDbToolBySlug } from '@/lib/data';
 import { getToolBySlug, getAllTools } from '@/lib/tools/registry';
 import {
   buildSoftwareApplicationSchema,
@@ -30,25 +30,15 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 // ─────────────────────────────────────────────
 // Dynamic SEO & OpenGraph Generation
 // ─────────────────────────────────────────────
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  let dbTool: any = null;
-  try {
-    dbTool = await prisma.tool.findUnique({
-      where: { slug },
-      include: { category: true },
-    });
-  } catch (e) {
-    // Graceful fallback
-  }
-
   const tool = getToolBySlug(slug);
+  const dbTool = await getCachedDbToolBySlug(slug).catch(() => null);
   const publishedDbTool = dbTool?.status === 'PUBLISHED' ? dbTool : null;
   const name = publishedDbTool?.name || tool?.name;
   const tagline = publishedDbTool?.tagline || tool?.tagline;
@@ -94,16 +84,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ToolDetailPage({ params }: PageProps) {
   const { slug } = await params;
 
-  // 1. Fetch from Database first
-  let dbTool: any = null;
-  try {
-    dbTool = await prisma.tool.findUnique({
-      where: { slug },
-      include: { category: true },
-    });
-  } catch (e) {
-    // Graceful fallback
-  }
+  const dbTool = await getCachedDbToolBySlug(slug).catch(() => null);
 
   // 2. Fetch from static registry if available
   let tool = getToolBySlug(slug);

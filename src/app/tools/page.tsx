@@ -4,7 +4,7 @@ import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { ToolsDirectoryView } from '@/components/tools/ToolsDirectoryView';
 import { getAllTools } from '@/lib/tools/registry';
-import { prisma } from '@/lib/prisma';
+import { getCachedPublishedDbTools } from '@/lib/data';
 import { ToolDefinition } from '@/lib/tools/types';
 import { buildCollectionPageSchema, buildBreadcrumbSchema } from '@/lib/seo';
 
@@ -33,27 +33,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
-interface ToolsHubPageProps {
-  searchParams?: Promise<{ category?: string; q?: string }>;
-}
-
-export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) {
-  const resolvedParams = searchParams ? await searchParams : {};
-  const initialCategory = resolvedParams?.category || 'all';
-  const initialQuery = resolvedParams?.q || '';
+export default async function ToolsHubPage() {
   const registryTools = getAllTools();
-  let dbTools: any[] = [];
-  try {
-    dbTools = await prisma.tool.findMany({
-      where: { status: 'PUBLISHED' },
-      include: { category: true },
-    });
-  } catch (e) {
-    // DB fallback
-  }
+  const dbTools = await getCachedPublishedDbTools().catch(() => []);
 
   const registrySlugs = new Set(registryTools.map((t) => t.slug));
   const mappedDbTools: ToolDefinition[] = dbTools
@@ -119,11 +103,7 @@ export default async function ToolsHubPage({ searchParams }: ToolsHubPageProps) 
       <main className="flex-1 pt-28 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Interactive Tools Directory */}
-          <ToolsDirectoryView
-            tools={tools}
-            initialCategory={initialCategory}
-            initialQuery={initialQuery}
-          />
+          <ToolsDirectoryView tools={tools} />
 
           <section className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800 space-y-10">
             <div className="max-w-[70ch] space-y-3.5">

@@ -1,7 +1,9 @@
+import { cache } from 'react';
 import { prisma } from './prisma';
 import { connectToDatabase } from './db/mongodb';
 import { Article } from '@/models/Article';
 import { slugify } from './utils';
+import { withSwrCache, getSwrCachePeek, invalidateSwrCache } from './swrCache';
 
 export type CmsContentType = 'BLOG';
 
@@ -209,9 +211,16 @@ function mapRawArticle(raw: Record<string, any>): CmsArticle {
  * 3) Local MongoDB (Prisma Post + Mongoose Article)
  * 4) Legacy backend API fallback
  */
-export async function getCmsArticleBySlug(slug: string): Promise<CmsArticle | null> {
-  const cleanSlug = decodeURIComponent(slug).trim();
+export function invalidateCmsCache(slug?: string): void {
+  invalidateSwrCache('cms:all');
+  if (slug) {
+    invalidateSwrCache(`cms:slug:${decodeURIComponent(slug).trim().toLowerCase()}`);
+  } else {
+    invalidateSwrCache('cms:slug:');
+  }
+}
 
+async function fetchCmsArticleBySlugUncached(cleanSlug: string): Promise<CmsArticle | null> {
   // 1. Direct Cloudflare D1 (if configured)
   const d1Rows = await queryD1Direct<Record<string, any>>(
     `SELECT a.*, c.name as categoryName
@@ -308,13 +317,33 @@ export async function getCmsArticleBySlug(slug: string): Promise<CmsArticle | nu
 }
 
 /**
- * Fetches published blog articles across D1/Dashboard and MongoDB.
+ * Fetches a single published blog article by slug (or ID), hitting the warm SWR RAM cache first.
  */
-export async function getCmsArticles(
-  _contentType: CmsContentType | 'ALL' = 'ALL',
-  limit: number | null = 60
-): Promise<CmsArticle[]> {
-  const effectiveLimit = typeof limit === 'number' && limit > 0 ? limit : null;
+export const getCmsArticleBySlug = cache(async function getCmsArticleBySlug(
+  slug: string
+): Promise<CmsArticle | null> {
+  const cleanSlug = decodeURIComponent(slug).trim();
+  const normalized = cleanSlug.toLowerCase();
+
+  // Fast RAM hit from master article list if already warmed and includes body content
+  const cachedAll = getSwrCachePeek<CmsArticle[]>('cms:all');
+  if (cachedAll) {
+    const match = cachedAll.find(
+      (item) => item.slug.toLowerCase() === normalized || item.id === cleanSlug
+    );
+    if (match && match.content.trim().length > 0) {
+      return match;
+    }
+  }
+
+  return withSwrCache(
+    `cms:slug:${normalized}`,
+    () => fetchCmsArticleBySlugUncached(cleanSlug),
+    { freshMs: 120_000, staleMs: 30 * 60_000 }
+  );
+});
+
+async function fetchAllCmsArticlesUncached(): Promise<CmsArticle[]> {
   const results = new Map<string, CmsArticle>();
   const addItem = (item: CmsArticle) => {
     const key = item.slug.toLowerCase();
@@ -323,69 +352,80 @@ export async function getCmsArticles(
     }
   };
 
-  // 1. Direct D1 (if env vars present)
-  let loadedFromD1 = false;
-  const d1Sql = effectiveLimit !== null
-    ? `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC LIMIT ?;`
-    : `SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC;`;
-  const d1Params = effectiveLimit !== null ? [effectiveLimit] : [];
-  const d1Rows = await queryD1Direct<Record<string, any>>(d1Sql, d1Params);
-  if (d1Rows) {
-    loadedFromD1 = true;
-    d1Rows.forEach((r) => addItem(mapRawArticle(r)));
-  }
+  // Run primary D1/Dashboard feed alongside MongoDB fallbacks in parallel instead of serially
+  const primaryTask = (async () => {
+    const d1Sql =
+      "SELECT a.*, c.name as categoryName FROM Article a LEFT JOIN Category c ON a.categoryId = c.id WHERE UPPER(a.status) = 'PUBLISHED' ORDER BY COALESCE(a.publishedAt, a.createdAt) DESC;";
+    const d1Rows = await queryD1Direct<Record<string, any>>(d1Sql, []);
+    if (d1Rows) {
+      return d1Rows.map((r) => mapRawArticle(r));
+    }
 
-  // 2. Dashboard Public D1 Feed
-  if (!loadedFromD1) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
-      const qs = new URLSearchParams({ limit: effectiveLimit !== null ? String(effectiveLimit) : 'all' });
-      const res = await fetch(`${getDashboardApiBase()}/api/public/posts?${qs}`, {
+      const res = await fetch(`${getDashboardApiBase()}/api/public/posts?limit=all`, {
         cache: 'no-store',
         signal: controller.signal,
       });
-      clearTimeout(timeoutId);
       if (res.ok) {
         const json = (await res.json()) as { success?: boolean; data?: Array<Record<string, any>> };
         if (json.success && Array.isArray(json.data)) {
-          json.data.forEach((r) => addItem(mapRawArticle(r)));
+          return json.data.map((r) => mapRawArticle(r));
         }
       }
     } catch {
       // Non-fatal
+    } finally {
+      clearTimeout(timeoutId);
     }
-  }
+    return [] as CmsArticle[];
+  })();
 
-  // 3. MongoDB Prisma Posts
-  try {
-    const prismaPosts = await prisma.post.findMany({
+  const prismaTask = prisma.post
+    .findMany({
       where: { status: 'PUBLISHED' },
       include: { contentCategory: true, author: true },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      ...(effectiveLimit !== null ? { take: effectiveLimit } : {}),
-    });
-    prismaPosts.forEach((p) => addItem(mapRawArticle(p as unknown as Record<string, any>)));
-  } catch {
-    // Non-fatal
-  }
+    })
+    .then((rows) => rows.map((p) => mapRawArticle(p as unknown as Record<string, any>)))
+    .catch(() => [] as CmsArticle[]);
 
-  // 4. MongoDB Mongoose Articles
-  try {
+  const mongooseTask = (async () => {
     await connectToDatabase();
-    const query = Article.find({ status: 'published' }).sort({ createdAt: -1 });
-    if (effectiveLimit !== null) {
-      query.limit(effectiveLimit);
-    }
-    const docs = (await query.lean()) as Array<Record<string, any>>;
-    docs.forEach((d) => addItem(mapRawArticle(d)));
-  } catch {
-    // Non-fatal
-  }
+    const docs = (await Article.find({ status: 'published' })
+      .sort({ createdAt: -1 })
+      .lean()) as Array<Record<string, any>>;
+    return docs.map((d) => mapRawArticle(d));
+  })().catch(() => [] as CmsArticle[]);
 
-  const allItems = Array.from(results.values());
-  return effectiveLimit !== null ? allItems.slice(0, effectiveLimit) : allItems;
+  const [primaryItems, prismaItems, mongooseItems] = await Promise.all([
+    primaryTask,
+    prismaTask,
+    mongooseTask,
+  ]);
+
+  primaryItems.forEach(addItem);
+  prismaItems.forEach(addItem);
+  mongooseItems.forEach(addItem);
+
+  return Array.from(results.values());
 }
+
+/**
+ * Fetches published blog articles across D1/Dashboard and MongoDB via shared SWR RAM cache.
+ */
+export const getCmsArticles = cache(async function getCmsArticles(
+  _contentType: CmsContentType | 'ALL' = 'ALL',
+  limit: number | null = 60
+): Promise<CmsArticle[]> {
+  const effectiveLimit = typeof limit === 'number' && limit > 0 ? limit : null;
+  const allItems = await withSwrCache('cms:all', fetchAllCmsArticlesUncached, {
+    freshMs: 120_000,
+    staleMs: 30 * 60_000,
+  });
+  return effectiveLimit !== null ? allItems.slice(0, effectiveLimit) : allItems;
+});
 
 /**
  * Extracts Markdown (`##`) and HTML (`<h2>`, `<h3>`) headings for Table of Contents.

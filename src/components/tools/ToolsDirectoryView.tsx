@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Search, ArrowRight } from 'lucide-react';
 import { ToolDefinition } from '@/lib/tools/types';
 
@@ -137,6 +138,22 @@ const SUITE_TOOL_METADATA: Record<string, ToolBadgeInfo> = {
   },
 };
 
+function ToolsQuerySync({
+  onSync,
+}: {
+  onSync: (category: string | null, query: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const cat = searchParams.get('category');
+    const q = searchParams.get('q');
+    if (cat !== null || q !== null) {
+      onSync(cat, q);
+    }
+  }, [searchParams, onSync]);
+  return null;
+}
+
 export function ToolsDirectoryView({
   tools,
   initialQuery = '',
@@ -148,6 +165,11 @@ export function ToolsDirectoryView({
   const [selectedCategory, setSelectedCategory] = useState<string>(
     normalizeToolsCategoryParam(initialCategory)
   );
+
+  const handleQuerySync = useCallback((cat: string | null, q: string | null) => {
+    if (cat !== null) setSelectedCategory(normalizeToolsCategoryParam(cat));
+    if (q !== null) setQuery(q);
+  }, []);
 
   const allOrderedTools = useMemo(() => {
     const toolsMap = new Map<string, ToolDefinition>();
@@ -194,6 +216,9 @@ export function ToolsDirectoryView({
 
   return (
     <div className="space-y-8">
+      <Suspense fallback={null}>
+        <ToolsQuerySync onSync={handleQuerySync} />
+      </Suspense>
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-2">
         <div className="space-y-2.5 max-w-2xl">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white leading-[1.12]">

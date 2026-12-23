@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
+import { getCachedPublishedDbTools, getCachedToolCategories } from '@/lib/data';
 import {
   buildCollectionPageSchema,
   buildBreadcrumbSchema,
@@ -24,8 +24,7 @@ interface PageProps {
   }>;
 }
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 120;
 
 const STATIC_CATEGORY_FALLBACKS: Record<string, { name: string; description: string }> = {
   coding: {
@@ -63,18 +62,15 @@ const STATIC_CATEGORY_FALLBACKS: Record<string, { name: string; description: str
 };
 
 async function resolveCategoryMeta(slug: string) {
-  try {
-    const dbCat = await prisma.toolCategory.findUnique({ where: { slug } });
-    if (dbCat && dbCat.isActive) {
-      return {
-        id: dbCat.id,
-        name: dbCat.name,
-        slug: dbCat.slug,
-        description: dbCat.description || undefined,
-      };
-    }
-  } catch {
-    // Fall back gracefully if MongoDB is unavailable
+  const dbCategories = await getCachedToolCategories().catch(() => []);
+  const dbCat = dbCategories.find((c) => c.slug === slug && c.isActive);
+  if (dbCat) {
+    return {
+      id: dbCat.id,
+      name: dbCat.name,
+      slug: dbCat.slug,
+      description: dbCat.description || undefined,
+    };
   }
 
   const staticCat = STATIC_CATEGORY_FALLBACKS[slug.toLowerCase()];
@@ -150,24 +146,10 @@ export default async function CategoryToolsPage({ params }: PageProps) {
     notFound();
   }
 
-  let dbTools: Array<any> = [];
-  let dbCategories: Array<any> = [];
-  try {
-    [dbTools, dbCategories] = await Promise.all([
-      prisma.tool.findMany({
-        where: { status: 'PUBLISHED' },
-        include: { category: true, tags: true },
-        orderBy: [{ isFeatured: 'desc' }, { viewCount: 'desc' }],
-      }),
-      prisma.toolCategory.findMany({
-        where: { isActive: true },
-        include: { _count: { select: { tools: { where: { status: 'PUBLISHED' } } } } },
-        orderBy: { displayOrder: 'asc' },
-      }),
-    ]);
-  } catch {
-    // Fallback seamlessly to built-in registry
-  }
+  const [dbTools, dbCategories] = await Promise.all([
+    getCachedPublishedDbTools().catch(() => []),
+    getCachedToolCategories().catch(() => []),
+  ]);
 
   const toolsMap = new Map<string, DirectoryTool>();
   for (const reg of getAllTools()) {

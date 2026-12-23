@@ -10,7 +10,7 @@ import { getCmsArticles, type CmsArticle } from '@/lib/cms';
 import { findRelevantArticles } from '@/lib/tools/relatedArticles';
 import { buildSoftwareApplicationSchema, buildBreadcrumbSchema } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: 'Hex Code to Pantone Converter — Nearest PMS Color Matcher | TOOLty',

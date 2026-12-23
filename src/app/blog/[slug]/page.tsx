@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { buildArticlePageMetadata, UnifiedArticlePage } from '@/lib/article-page';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 120;
 
 interface PageProps {
   params: Promise<{ slug: string }>;

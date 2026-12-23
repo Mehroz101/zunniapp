@@ -6,13 +6,9 @@ import dynamic from 'next/dynamic';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { DesktopMegaMenu } from './DesktopMegaMenu';
 
 export { BrandLogo as AiLogo };
-
-const DesktopMegaMenu = dynamic(
-  () => import('./DesktopMegaMenu').then((mod) => mod.DesktopMegaMenu),
-  { ssr: false }
-);
 
 const MobileDrawer = dynamic(
   () => import('./MobileDrawer').then((mod) => mod.MobileDrawer),
