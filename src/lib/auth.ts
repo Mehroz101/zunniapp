@@ -3,19 +3,40 @@
 // Strict Master Credentials & Web Crypto JWT Verification
 // ─────────────────────────────────────────────
 
-export const ALLOWED_ADMIN_EMAILS = [
-  'zunnorain7@gmail.com',
-  'zunnorainrajpoot7@gmail.com',
-  ...(process.env.ADMIN_EMAIL ? [process.env.ADMIN_EMAIL.trim().toLowerCase()] : []),
-];
+function parseAllowedAdminEmails(): string[] {
+  const raw = process.env.ADMIN_EMAIL || '';
+  return raw
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export const ALLOWED_ADMIN_EMAILS: string[] = parseAllowedAdminEmails();
 
 export const MASTER_ADMIN_CREDENTIALS = {
-  email: process.env.ADMIN_EMAIL || 'zunnorain7@gmail.com',
-  password: process.env.ADMIN_PASSWORD || 'Rajpoot786$$',
-  allowedEmails: ALLOWED_ADMIN_EMAILS,
+  get email(): string {
+    return parseAllowedAdminEmails()[0] || '';
+  },
+  get password(): string {
+    return (process.env.ADMIN_PASSWORD || '').trim();
+  },
+  get allowedEmails(): string[] {
+    return parseAllowedAdminEmails();
+  },
 };
 
-const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'toolty_enterprise_admin_secret_jwt_2026_secure';
+function getJwtSecret(): string {
+  return (process.env.ADMIN_JWT_SECRET || '').trim();
+}
+
+export function isAdminAuthConfigured(): boolean {
+  return (
+    parseAllowedAdminEmails().length > 0 &&
+    Boolean((process.env.ADMIN_PASSWORD || '').trim()) &&
+    Boolean(getJwtSecret())
+  );
+}
+
 export const ADMIN_COOKIE_NAME = 'admin_session';
 
 // Helper to convert string to BufferSource
@@ -52,9 +73,13 @@ function base64UrlDecode(str: string): string {
 }
 
 async function getCryptoKey(): Promise<CryptoKey> {
+  const secret = getJwtSecret();
+  if (!secret) {
+    throw new Error('ADMIN_JWT_SECRET is not configured');
+  }
   return crypto.subtle.importKey(
     'raw',
-    strToBuffer(JWT_SECRET),
+    strToBuffer(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign', 'verify']
@@ -90,7 +115,7 @@ export async function createAdminSessionToken(email: string = MASTER_ADMIN_CREDE
  * Verifies a JWT session token in Edge and Node runtimes
  */
 export async function verifyAdminSessionToken(token?: string | null): Promise<{ valid: boolean; email?: string }> {
-  if (!token || typeof token !== 'string') {
+  if (!token || typeof token !== 'string' || !getJwtSecret()) {
     return { valid: false };
   }
 

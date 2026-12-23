@@ -44,8 +44,11 @@ export default function DashboardPage() {
       const res = await fetch('/api/revalidate', {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer toolty_secure_revalidate_secret_2026',
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          paths: ['/', '/blog', '/tools', '/calculators', '/ai-tools'],
+        }),
       });
       const data = await res.json();
       if (res.ok && data.revalidated) {

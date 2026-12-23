@@ -3,12 +3,29 @@ import {
   MASTER_ADMIN_CREDENTIALS,
   ADMIN_COOKIE_NAME,
   createAdminSessionToken,
+  isAdminAuthConfigured,
 } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+function timingSafeMatch(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 export async function POST(request: Request) {
   try {
+    if (!isAdminAuthConfigured()) {
+      return NextResponse.json(
+        { success: false, error: 'Admin authentication is not configured in server environment.' },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const { email, password } = body;
 
@@ -21,7 +38,7 @@ export async function POST(request: Request) {
 
     const trimmedEmail = String(email).trim().toLowerCase();
     const isEmailAllowed = MASTER_ADMIN_CREDENTIALS.allowedEmails.includes(trimmedEmail);
-    const isPasswordValid = String(password) === MASTER_ADMIN_CREDENTIALS.password;
+    const isPasswordValid = timingSafeMatch(String(password), MASTER_ADMIN_CREDENTIALS.password);
 
     if (!isEmailAllowed || !isPasswordValid) {
       return NextResponse.json(

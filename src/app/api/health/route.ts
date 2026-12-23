@@ -14,8 +14,8 @@ export async function GET() {
     await prisma.toolCategory.count();
     dbLatencyMs = Date.now() - dbPingStart;
     dbStatus = 'connected';
-  } catch (error) {
-    dbStatus = `unreachable: ${(error as Error).message}`;
+  } catch {
+    dbStatus = 'unreachable';
   }
 
   const isHealthy = dbStatus === 'connected';
