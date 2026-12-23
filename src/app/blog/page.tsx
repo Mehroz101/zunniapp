@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { getArticlePublicPath, getCmsArticles } from '@/lib/cms';
+import { getCmsArticles } from '@/lib/cms';
 import { getCachedContentCategories } from '@/lib/data';
 import { slugify } from '@/lib/utils';
 import {
@@ -58,10 +58,10 @@ export default async function BlogArchivePage() {
   ]);
   rawCategories = prismaCats;
 
-  // 2. Serialize posts across D1/Dashboard and MongoDB with canonical format URLs
+  // 2. Serialize minimal directory metadata to keep initial RSC flight payload compact
   const posts: DirectoryPost[] = cmsPosts.map((p) => {
     const catSlug = slugify(p.categoryName || 'general');
-    const postTags = (p.tags || []).map((t) => ({
+    const postTags = (p.tags || []).slice(0, 3).map((t) => ({
       id: t,
       name: t,
       slug: slugify(t),
@@ -71,11 +71,9 @@ export default async function BlogArchivePage() {
       id: p.id,
       title: p.title,
       slug: p.slug,
-      href: getArticlePublicPath(p.slug, p.contentType),
-      contentType: p.contentType,
       coverImage: p.coverImage || p.seoMeta?.ogImage || null,
-      excerpt: p.excerpt,
-      readingTimeMins: p.readingTimeMins || 3,
+      excerpt: '',
+      readingTimeMins: 3,
       publishedAt: p.publishedAt || p.createdAt || null,
       viewCount: p.viewCount || 0,
       category: {
@@ -83,10 +81,10 @@ export default async function BlogArchivePage() {
         name: p.categoryName || 'General',
         slug: catSlug,
       },
-      author: {
-        id: 'editorial',
-        name: p.authorName || 'TOOLty Editorial',
-      },
+      author:
+        p.authorName && p.authorName !== 'TOOLty Editorial'
+          ? { id: 'author', name: p.authorName }
+          : null,
       tags: postTags,
     };
   });

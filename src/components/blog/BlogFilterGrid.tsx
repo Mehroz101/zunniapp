@@ -248,7 +248,7 @@ export function BlogFilterGrid({
       {/* ── Articles Card Grid (4 per row, minimal half-image + full title) ── */}
       {filteredPosts.length > 0 ? (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          {paginatedPosts.map((post) => (
+          {paginatedPosts.map((post, idx) => (
             <Link
               key={post.id}
               href={post.href || `/blog/${post.slug}`}
@@ -261,8 +261,9 @@ export function BlogFilterGrid({
                   <img
                     src={post.coverImage}
                     alt={post.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                    loading={idx < 4 ? 'eager' : 'lazy'}
+                    fetchPriority={idx < 4 ? 'high' : undefined}
+                    className="h-full w-full object-cover object-center motion-safe:transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 via-orange-50/40 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 px-3 text-center">

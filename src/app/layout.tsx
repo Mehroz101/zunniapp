@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { ScrollToTopOnRouteChange } from '@/components/ui/ScrollToTopOnRouteChange';
 
 // ── Fonts Configuration ────────────────────────
 const sansFont = Plus_Jakarta_Sans({
@@ -160,6 +161,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen max-w-full overflow-x-clip bg-white dark:bg-[#05070c] text-slate-900 dark:text-slate-100 font-sans antialiased text-rendering-optimizeLegibility selection:bg-[#FF8A00]/30 selection:text-slate-950 transition-colors duration-200">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <ScrollToTopOnRouteChange />
           {children}
         </ThemeProvider>
       </body>
