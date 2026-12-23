@@ -1,9 +1,81 @@
 import { cache } from 'react';
+import http from 'node:http';
+import https from 'node:https';
 import { prisma } from './prisma';
 import { connectToDatabase } from './db/mongodb';
 import { Article } from '@/models/Article';
 import { slugify } from './utils';
 import { withSwrCache, getSwrCachePeek, invalidateSwrCache } from './swrCache';
+
+interface NativeFetchOptions {
+  method?: 'GET' | 'POST';
+  headers?: Record<string, string>;
+  body?: string;
+  timeoutMs?: number;
+}
+
+/**
+ * Native Node HTTP/HTTPS JSON requester that bypasses Next.js fetch patching
+ * so ISR routes are never tainted as dynamic and >2MB payloads never hit Next Data Cache errors.
+ */
+async function fetchJsonNative<T = any>(
+  rawUrl: string,
+  options: NativeFetchOptions = {}
+): Promise<T | null> {
+  const timeoutMs = options.timeoutMs ?? 6000;
+  return new Promise((resolve) => {
+    let urlObj: URL;
+    try {
+      urlObj = new URL(rawUrl);
+    } catch {
+      resolve(null);
+      return;
+    }
+
+    const client = urlObj.protocol === 'http:' ? http : https;
+    const req = client.request(
+      urlObj,
+      {
+        method: options.method || 'GET',
+        headers: {
+          Accept: 'application/json',
+          ...(options.headers || {}),
+          ...(options.body ? { 'Content-Length': Buffer.byteLength(options.body).toString() } : {}),
+        },
+        timeout: timeoutMs,
+      },
+      (res) => {
+        if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
+          res.resume();
+          resolve(null);
+          return;
+        }
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+        res.on('end', () => {
+          try {
+            const text = Buffer.concat(chunks).toString('utf8');
+            resolve(JSON.parse(text) as T);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(null);
+    });
+    req.on('error', () => {
+      resolve(null);
+    });
+    if (options.body) {
+      req.write(options.body);
+    }
+    req.end();
+  });
+}
 
 export type CmsContentType = 'BLOG';
 
@@ -57,9 +129,7 @@ async function queryD1Direct<T = Record<string, any>>(
   if (!accountId || !databaseId || !token) return null;
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch(
+    const json = await fetchJsonNative<{ success?: boolean; result?: Array<{ results?: T[] }> }>(
       `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`,
       {
         method: 'POST',
@@ -68,14 +138,10 @@ async function queryD1Direct<T = Record<string, any>>(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ sql, params }),
-        cache: 'no-store',
-        signal: controller.signal,
+        timeoutMs: 4000,
       }
     );
-    clearTimeout(timeoutId);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { success?: boolean; result?: Array<{ results?: T[] }> };
-    if (!json.success) return null;
+    if (!json?.success) return null;
     return json.result?.[0]?.results || [];
   } catch {
     return null;
@@ -236,18 +302,12 @@ async function fetchCmsArticleBySlugUncached(cleanSlug: string): Promise<CmsArti
 
   // 2. Dashboard Public D1 Feed
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4500);
-    const res = await fetch(
+    const json = await fetchJsonNative<{ success?: boolean; data?: Record<string, any> }>(
       `${getDashboardApiBase()}/api/public/posts/${encodeURIComponent(cleanSlug)}`,
-      { cache: 'no-store', signal: controller.signal }
+      { timeoutMs: 4500 }
     );
-    clearTimeout(timeoutId);
-    if (res.ok) {
-      const json = (await res.json()) as { success?: boolean; data?: Record<string, any> };
-      if (json.success && json.data) {
-        return mapRawArticle(json.data);
-      }
+    if (json?.success && json.data) {
+      return mapRawArticle(json.data);
     }
   } catch (err) {
     console.warn('[CMS] Dashboard public post fetch failed:', (err as Error)?.message);
@@ -294,19 +354,13 @@ async function fetchCmsArticleBySlugUncached(cleanSlug: string): Promise<CmsArti
   // 5. Legacy backend API fallback
   if (process.env.NEXT_PUBLIC_API_URL) {
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000);
       const apiUrl = process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      const res = await fetch(`${apiUrl}/posts/${encodeURIComponent(cleanSlug)}`, {
-        cache: 'no-store',
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-      if (res.ok) {
-        const json = (await res.json()) as { success?: boolean; data?: Record<string, any> };
-        if (json.success && json.data && (!json.data.status || String(json.data.status).toUpperCase() === 'PUBLISHED')) {
-          return mapRawArticle(json.data);
-        }
+      const json = await fetchJsonNative<{ success?: boolean; data?: Record<string, any> }>(
+        `${apiUrl}/posts/${encodeURIComponent(cleanSlug)}`,
+        { timeoutMs: 3000 }
+      );
+      if (json?.success && json.data && (!json.data.status || String(json.data.status).toUpperCase() === 'PUBLISHED')) {
+        return mapRawArticle(json.data);
       }
     } catch {
       // Non-fatal
@@ -361,23 +415,16 @@ async function fetchAllCmsArticlesUncached(): Promise<CmsArticle[]> {
       return d1Rows.map((r) => mapRawArticle(r));
     }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(`${getDashboardApiBase()}/api/public/posts?limit=all`, {
-        cache: 'no-store',
-        signal: controller.signal,
-      });
-      if (res.ok) {
-        const json = (await res.json()) as { success?: boolean; data?: Array<Record<string, any>> };
-        if (json.success && Array.isArray(json.data)) {
-          return json.data.map((r) => mapRawArticle(r));
-        }
+      const json = await fetchJsonNative<{ success?: boolean; data?: Array<Record<string, any>> }>(
+        `${getDashboardApiBase()}/api/public/posts?limit=all`,
+        { timeoutMs: 8000 }
+      );
+      if (json?.success && Array.isArray(json.data)) {
+        return json.data.map((r) => mapRawArticle(r));
       }
     } catch {
       // Non-fatal
-    } finally {
-      clearTimeout(timeoutId);
     }
     return [] as CmsArticle[];
   })();

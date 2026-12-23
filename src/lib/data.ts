@@ -201,6 +201,11 @@ export const getCachedDbToolBySlug = cache(async function getCachedDbToolBySlug(
   const match = allTools.find((t) => t.slug === slug);
   if (match) return match;
 
+  // If the full published tools catalog loaded from DB and didn't include this slug, skip extra roundtrip
+  if (allTools.length > 0) {
+    return null;
+  }
+
   return withSwrCache(
     `data:tool:${slug}`,
     async () => {

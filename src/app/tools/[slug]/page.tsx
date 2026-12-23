@@ -32,6 +32,10 @@ interface PageProps {
 
 export const revalidate = 120;
 
+export function generateStaticParams() {
+  return getAllTools().map((t) => ({ slug: t.slug }));
+}
+
 // ─────────────────────────────────────────────
 // Dynamic SEO & OpenGraph Generation
 // ─────────────────────────────────────────────

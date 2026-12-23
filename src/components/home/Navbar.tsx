@@ -55,13 +55,10 @@ export function Navbar() {
     clearDebounce();
   }, [clearDebounce]);
 
-  const handleToggle = useCallback(
-    (menuKey: string) => {
-      clearDebounce();
-      setActiveDropdown((prev) => (prev === menuKey ? null : menuKey));
-    },
-    [clearDebounce]
-  );
+  const handleCloseDropdown = useCallback(() => {
+    clearDebounce();
+    setActiveDropdown(null);
+  }, [clearDebounce]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -109,13 +106,13 @@ export function Navbar() {
             {NAV_TRIGGERS.map((menu) => {
               const isOpen = activeDropdown === menu.key;
               return (
-                <button
+                <Link
                   key={menu.key}
-                  type="button"
-                  onClick={() => handleToggle(menu.key)}
+                  href={menu.href}
+                  onClick={handleCloseDropdown}
                   onMouseEnter={() => handleTriggerEnter(menu.key)}
                   onFocus={() => handleTriggerEnter(menu.key)}
-                  className={`inline-flex items-center gap-1 text-[13px] font-semibold px-3 py-1.5 rounded-full transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1 text-[13px] font-semibold px-3 py-1.5 rounded-full transition-colors duration-150 whitespace-nowrap ${
                     isOpen
                       ? 'text-slate-950 dark:text-white bg-slate-100 dark:bg-slate-800'
                       : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
@@ -125,11 +122,11 @@ export function Navbar() {
                 >
                   <span>{menu.label}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                    className={`w-3.5 h-3.5 text-slate-400 motion-safe:transition-transform duration-150 ${
                       isOpen ? 'rotate-180 text-[#FF8A00]' : ''
                     }`}
                   />
-                </button>
+                </Link>
               );
             })}
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCalculatorBySlug } from '@/lib/config/calculators';
+import { getCalculatorBySlug, getAllCalculators } from '@/lib/config/calculators';
 import { CalculatorWorkbench } from '@/components/calculators/CalculatorWorkbench';
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
@@ -14,6 +14,10 @@ interface PageProps {
 }
 
 export const revalidate = 120;
+
+export function generateStaticParams() {
+  return getAllCalculators().map((c) => ({ slug: c.slug }));
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;

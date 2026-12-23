@@ -26,6 +26,10 @@ interface PageProps {
 
 export const revalidate = 120;
 
+export function generateStaticParams() {
+  return Object.keys(STATIC_CATEGORY_FALLBACKS).map((category) => ({ category }));
+}
+
 const STATIC_CATEGORY_FALLBACKS: Record<string, { name: string; description: string }> = {
   coding: {
     name: 'Code Converters & Transpilers',
